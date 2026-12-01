@@ -1,0 +1,98 @@
+"""Openverse fetcher for demo photos (run by .github/workflows/demo-photos.yml).
+
+request.json: {"mode": "candidates" | "final", "items": [{"key", "q", "kind": "product"|"wide", "pick": 0}]}
+candidates: top 4 matches per item -> cand/<key>-<i>.jpg thumbnails + cand.json
+final:      the picked match per item -> public/demo/photos/<key>.webp + credits.json
+Only CC0 / public-domain photographs are used.
+"""
+import io, json, os, time, urllib.parse, urllib.request
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+UA = {"User-Agent": "angelpage-demo-fetch/1.0 (+https://www.angelpage.shop)"}
+
+
+def get(url, tries=3):
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+                return r.read()
+        except Exception as e:
+            err = e
+            time.sleep(3 * (k + 1))
+    raise err
+
+
+def search(q, kind):
+    params = {"q": q, "license": "cc0,pdm", "category": "photograph", "page_size": "20", "mature": "false"}
+    if kind == "wide":
+        params["aspect_ratio"] = "wide"
+    data = json.loads(get("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(params)))
+    out = []
+    for r in data.get("results", []):
+        if (r.get("width") or 0) < 900 or (r.get("height") or 0) < 700:
+            continue
+        out.append({k: r.get(k) for k in ("id", "title", "url", "thumbnail", "creator", "license", "license_version", "foreign_landing_url", "source", "width", "height")})
+    return out
+
+
+def cover(im, w, h):
+    im = im.convert("RGB")
+    s = max(w / im.width, h / im.height)
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+
+def main():
+    req = json.load(open(os.path.join(HERE, "request.json")))
+    cand_dir = os.path.join(HERE, "cand")
+    os.makedirs(cand_dir, exist_ok=True)
+    cand_path = os.path.join(HERE, "cand.json")
+    cands = json.load(open(cand_path)) if os.path.exists(cand_path) else {}
+    if req["mode"] == "candidates":
+        for it in req["items"]:
+            if it["key"] in cands and not it.get("refresh"):
+                continue
+            try:
+                res = search(it["q"], it.get("kind", "product"))
+            except Exception as e:
+                print("search failed", it["key"], e)
+                continue
+            kept = []
+            for r in res:
+                if len(kept) == 4:
+                    break
+                try:
+                    im = Image.open(io.BytesIO(get(r["thumbnail"] or r["url"])))
+                    im.thumbnail((360, 360))
+                    im.convert("RGB").save(os.path.join(cand_dir, f"{it['key']}-{len(kept)}.jpg"), quality=78)
+                    kept.append(r)
+                except Exception as e:
+                    print("thumb failed", it["key"], e)
+            cands[it["key"]] = kept
+            print(it["key"], len(kept))
+            time.sleep(1.2)
+        json.dump(cands, open(cand_path, "w"), indent=1)
+    else:
+        out_dir = os.path.join(ROOT, "public", "demo", "photos")
+        os.makedirs(out_dir, exist_ok=True)
+        credits = {}
+        for it in req["items"]:
+            r = cands[it["key"]][it.get("pick", 0)]
+            try:
+                im = Image.open(io.BytesIO(get(r["url"])))
+            except Exception as e:
+                print("download failed", it["key"], e)
+                continue
+            w, h = (1600, 900) if it.get("kind") == "wide" else (1000, 1250)
+            cover(im, w, h).save(os.path.join(out_dir, f"{it['key']}.webp"), "WEBP", quality=82, method=6)
+            credits[it["key"]] = r
+            print("ok", it["key"])
+            time.sleep(0.5)
+        json.dump(credits, open(os.path.join(HERE, "credits.json"), "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

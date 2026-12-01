@@ -1,0 +1,370 @@
+{
+ "mode": "candidates",
+ "items": [
+  {
+   "key": "women-dress",
+   "q": "floral dress hanging",
+   "kind": "product"
+  },
+  {
+   "key": "women-trench",
+   "q": "trench coat",
+   "kind": "product"
+  },
+  {
+   "key": "women-skirt",
+   "q": "pleated skirt",
+   "kind": "product"
+  },
+  {
+   "key": "women-cardigan",
+   "q": "knit cardigan",
+   "kind": "product"
+  },
+  {
+   "key": "women-jeans",
+   "q": "wide leg jeans",
+   "kind": "product"
+  },
+  {
+   "key": "women-blouse",
+   "q": "silk blouse",
+   "kind": "product"
+  },
+  {
+   "key": "men-shirt",
+   "q": "blue oxford shirt",
+   "kind": "product"
+  },
+  {
+   "key": "men-chinos",
+   "q": "chino trousers",
+   "kind": "product"
+  },
+  {
+   "key": "men-overcoat",
+   "q": "men wool overcoat",
+   "kind": "product"
+  },
+  {
+   "key": "men-jeans",
+   "q": "denim jeans folded",
+   "kind": "product"
+  },
+  {
+   "key": "men-denim-jacket",
+   "q": "denim jacket",
+   "kind": "product"
+  },
+  {
+   "key": "men-tee",
+   "q": "striped t-shirt",
+   "kind": "product"
+  },
+  {
+   "key": "kids-romper",
+   "q": "baby romper clothes",
+   "kind": "product"
+  },
+  {
+   "key": "kids-raincoat",
+   "q": "child yellow raincoat",
+   "kind": "product"
+  },
+  {
+   "key": "kids-dungarees",
+   "q": "kids dungarees",
+   "kind": "product"
+  },
+  {
+   "key": "kids-trainers",
+   "q": "kids sneakers",
+   "kind": "product"
+  },
+  {
+   "key": "kids-backpack",
+   "q": "kids backpack",
+   "kind": "product"
+  },
+  {
+   "key": "kids-jumper",
+   "q": "children knitted sweater",
+   "kind": "product"
+  },
+  {
+   "key": "cl-hoodie",
+   "q": "grey hoodie",
+   "kind": "product"
+  },
+  {
+   "key": "cl-puffer",
+   "q": "puffer jacket",
+   "kind": "product"
+  },
+  {
+   "key": "cl-jumpsuit",
+   "q": "jumpsuit woman",
+   "kind": "product"
+  },
+  {
+   "key": "cl-swimshorts",
+   "q": "swim shorts",
+   "kind": "product"
+  },
+  {
+   "key": "cl-tee",
+   "q": "t-shirt on hanger",
+   "kind": "product"
+  },
+  {
+   "key": "cl-gingham",
+   "q": "gingham dress",
+   "kind": "product"
+  },
+  {
+   "key": "sh-chelsea",
+   "q": "chelsea boots leather",
+   "kind": "product"
+  },
+  {
+   "key": "sh-trainers",
+   "q": "white sneakers",
+   "kind": "product"
+  },
+  {
+   "key": "sh-heels",
+   "q": "high heels shoes",
+   "kind": "product"
+  },
+  {
+   "key": "sh-sandals",
+   "q": "leather sandals",
+   "kind": "product"
+  },
+  {
+   "key": "sh-loafers",
+   "q": "leather loafers",
+   "kind": "product"
+  },
+  {
+   "key": "sh-clogs",
+   "q": "wooden clogs",
+   "kind": "product"
+  },
+  {
+   "key": "bag-tote",
+   "q": "canvas tote bag",
+   "kind": "product"
+  },
+  {
+   "key": "bag-crossbody",
+   "q": "leather handbag",
+   "kind": "product"
+  },
+  {
+   "key": "bag-backpack",
+   "q": "backpack",
+   "kind": "product"
+  },
+  {
+   "key": "bag-clutch",
+   "q": "clutch bag",
+   "kind": "product"
+  },
+  {
+   "key": "bag-duffel",
+   "q": "duffel bag travel",
+   "kind": "product"
+  },
+  {
+   "key": "bag-bucket",
+   "q": "leather shoulder bag",
+   "kind": "product"
+  },
+  {
+   "key": "acc-sunglasses",
+   "q": "sunglasses",
+   "kind": "product"
+  },
+  {
+   "key": "acc-scarf",
+   "q": "wool scarf",
+   "kind": "product"
+  },
+  {
+   "key": "acc-wallet",
+   "q": "leather wallet",
+   "kind": "product"
+  },
+  {
+   "key": "acc-belt",
+   "q": "leather belt",
+   "kind": "product"
+  },
+  {
+   "key": "acc-cap",
+   "q": "baseball cap",
+   "kind": "product"
+  },
+  {
+   "key": "acc-brooch",
+   "q": "vintage brooch",
+   "kind": "product"
+  },
+  {
+   "key": "jw-ring",
+   "q": "diamond ring",
+   "kind": "product"
+  },
+  {
+   "key": "jw-pendant",
+   "q": "pendant necklace",
+   "kind": "product"
+  },
+  {
+   "key": "jw-hoops",
+   "q": "gold hoop earrings",
+   "kind": "product"
+  },
+  {
+   "key": "jw-bangle",
+   "q": "bracelet jewelry",
+   "kind": "product"
+  },
+  {
+   "key": "jw-pearls",
+   "q": "pearl necklace",
+   "kind": "product"
+  },
+  {
+   "key": "jw-watch",
+   "q": "wrist watch",
+   "kind": "product"
+  },
+  {
+   "key": "hm-vase",
+   "q": "ceramic vase",
+   "kind": "product"
+  },
+  {
+   "key": "hm-lamp",
+   "q": "table lamp",
+   "kind": "product"
+  },
+  {
+   "key": "hm-mugs",
+   "q": "ceramic mugs",
+   "kind": "product"
+  },
+  {
+   "key": "hm-cushion",
+   "q": "cushion pillow sofa",
+   "kind": "product"
+  },
+  {
+   "key": "hm-teapot",
+   "q": "teapot",
+   "kind": "product"
+  },
+  {
+   "key": "hm-planter",
+   "q": "potted plant terracotta",
+   "kind": "product"
+  },
+  {
+   "key": "bk-classic1",
+   "q": "old books stack",
+   "kind": "product"
+  },
+  {
+   "key": "bk-classic2",
+   "q": "vintage hardcover book",
+   "kind": "product"
+  },
+  {
+   "key": "bk-classic3",
+   "q": "children book reading",
+   "kind": "product"
+  },
+  {
+   "key": "bk-classic4",
+   "q": "open book pages",
+   "kind": "product"
+  },
+  {
+   "key": "bk-classic5",
+   "q": "books on shelf",
+   "kind": "product"
+  },
+  {
+   "key": "bk-cookbooks",
+   "q": "cookbook kitchen",
+   "kind": "product"
+  },
+  {
+   "key": "el-headphones",
+   "q": "headphones",
+   "kind": "product"
+  },
+  {
+   "key": "el-phone",
+   "q": "smartphone",
+   "kind": "product"
+  },
+  {
+   "key": "el-laptop",
+   "q": "laptop on desk",
+   "kind": "product"
+  },
+  {
+   "key": "el-tablet",
+   "q": "tablet device",
+   "kind": "product"
+  },
+  {
+   "key": "el-monitor",
+   "q": "computer monitor desk",
+   "kind": "product"
+  },
+  {
+   "key": "el-desklamp",
+   "q": "desk lamp",
+   "kind": "product"
+  },
+  {
+   "key": "ev-coats",
+   "q": "winter coats rack",
+   "kind": "wide"
+  },
+  {
+   "key": "ev-meals",
+   "q": "food bank volunteers",
+   "kind": "wide"
+  },
+  {
+   "key": "ev-library",
+   "q": "school library books",
+   "kind": "wide"
+  },
+  {
+   "key": "ev-beach",
+   "q": "beach cleanup",
+   "kind": "wide"
+  },
+  {
+   "key": "ev-animals",
+   "q": "shelter dog",
+   "kind": "wide"
+  },
+  {
+   "key": "ev-popup",
+   "q": "second hand clothing market",
+   "kind": "wide"
+  },
+  {
+   "key": "ev-qa",
+   "q": "video call laptop",
+   "kind": "wide"
+  }
+ ]
+}
