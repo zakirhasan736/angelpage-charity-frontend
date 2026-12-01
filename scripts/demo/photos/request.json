@@ -1,140 +1,138 @@
 {
- "mode": "pool",
+ "mode": "unsplash_pool",
  "items": [
   {
    "key": "women",
    "queries": [
-    "dress",
-    "women fashion",
-    "coat",
+    "women dress fashion",
     "blouse",
-    "skirt",
-    "knitwear",
-    "jeans"
+    "pleated skirt",
+    "trench coat woman",
+    "knit cardigan",
+    "women jeans",
+    "floral dress"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "men",
    "queries": [
     "men shirt",
     "men jacket",
-    "jeans",
-    "t-shirt",
-    "sweater",
-    "flannel",
-    "men fashion"
+    "men jeans",
+    "men t-shirt",
+    "men sweater",
+    "men coat",
+    "flannel shirt"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "children",
    "queries": [
-    "baby clothes",
     "kids clothes",
-    "kids shoes",
-    "teddy bear",
-    "children jacket",
-    "baby shoes"
+    "baby clothes flat lay",
+    "kids raincoat",
+    "kids sneakers",
+    "kids backpack",
+    "children sweater"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "clothing",
    "queries": [
     "hoodie",
-    "folded clothes",
-    "clothes hanger",
-    "jacket",
-    "sweater",
-    "shirt"
+    "puffer jacket",
+    "jumpsuit",
+    "swim shorts",
+    "white t-shirt",
+    "gingham dress",
+    "denim jacket"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "shoes",
    "queries": [
     "sneakers",
-    "shoes",
-    "boots",
+    "chelsea boots",
     "high heels",
-    "sandals",
-    "leather shoes"
+    "leather sandals",
+    "loafers",
+    "clogs shoes"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "bags",
    "queries": [
-    "handbag",
-    "bag",
-    "backpack",
-    "leather bag",
     "tote bag",
-    "purse"
+    "leather crossbody bag",
+    "backpack",
+    "clutch bag",
+    "duffel bag",
+    "handbag"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "accessories",
    "queries": [
     "sunglasses",
-    "wallet",
-    "belt",
-    "hat",
-    "scarf",
-    "cap",
-    "gloves"
+    "wool scarf",
+    "leather wallet",
+    "leather belt",
+    "baseball cap",
+    "brooch"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "jewellery",
    "queries": [
-    "ring",
-    "necklace",
-    "earrings",
+    "ring jewelry",
+    "pendant necklace",
+    "hoop earrings",
     "bracelet",
-    "watch",
-    "jewelry"
+    "pearl necklace",
+    "wrist watch"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "homeware",
    "queries": [
-    "vase",
-    "lamp",
-    "mug",
-    "teapot",
-    "plant pot",
-    "candle",
+    "ceramic vase",
+    "table lamp",
+    "ceramic mugs",
     "cushion",
-    "bowl"
+    "teapot",
+    "terracotta plant pot"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "books",
    "queries": [
-    "books",
-    "book",
+    "classic book",
     "old books",
-    "bookshelf",
-    "reading book",
+    "stack of books",
+    "hardcover book",
+    "children book",
     "cookbook"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "electronics",
@@ -142,32 +140,28 @@
     "headphones",
     "smartphone",
     "laptop",
-    "camera",
     "tablet",
-    "keyboard",
-    "speaker"
+    "computer monitor",
+    "desk lamp"
    ],
-   "limit": 26,
-   "per": 5
+   "limit": 28,
+   "per": 4
   },
   {
    "key": "events",
    "queries": [
-    "volunteers",
-    "donation",
-    "food donation",
-    "library",
-    "beach cleanup",
-    "dog shelter",
-    "thrift store",
-    "flea market",
-    "video call",
-    "winter coat"
+    "winter coat donation",
+    "food bank volunteers",
+    "school library",
+    "beach cleanup volunteers",
+    "shelter dog",
+    "thrift store clothing rack",
+    "video call laptop"
    ],
-   "limit": 30,
+   "limit": 28,
    "per": 4,
-   "kind": "wide"
+   "orientation": "landscape"
   }
  ],
- "run": 3
+ "run": 4
 }

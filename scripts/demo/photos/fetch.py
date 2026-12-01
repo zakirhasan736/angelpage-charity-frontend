@@ -51,6 +51,63 @@ def main():
     os.makedirs(cand_dir, exist_ok=True)
     cand_path = os.path.join(HERE, "cand.json")
     cands = json.load(open(cand_path)) if os.path.exists(cand_path) else {}
+    if req["mode"] == "unsplash_pool":
+        udir = os.path.join(HERE, "upool")
+        os.makedirs(udir, exist_ok=True)
+        upath = os.path.join(HERE, "upool.json")
+        upool = json.load(open(upath)) if os.path.exists(upath) else {}
+        for it in req["items"]:
+            if it["key"] in upool and not it.get("refresh"):
+                continue
+            seen, kept = set(), []
+            for q in it["queries"]:
+                url = "https://unsplash.com/napi/search/photos?" + urllib.parse.urlencode({"query": q, "per_page": 20, "orientation": it.get("orientation", "portrait")})
+                try:
+                    data = json.loads(get(url))
+                except Exception as e:
+                    print("unsplash failed", q, e)
+                    continue
+                n = 0
+                for r in data.get("results", []):
+                    # Unsplash+ photos need a paid licence: skip them
+                    if r.get("premium") or r.get("plus") or r["id"] in seen or n >= it.get("per", 4) or len(kept) >= it.get("limit", 28):
+                        continue
+                    try:
+                        im = Image.open(io.BytesIO(get(r["urls"]["thumb"])))
+                        im.thumbnail((240, 240))
+                        im.convert("RGB").save(os.path.join(udir, f"{it['key']}-{len(kept)}.jpg"), quality=75)
+                        kept.append({"id": r["id"], "q": q, "raw": r["urls"]["raw"], "alt": r.get("alt_description") or r.get("description") or "",
+                                     "creator": (r.get("user") or {}).get("name"), "creator_url": ((r.get("user") or {}).get("links") or {}).get("html"),
+                                     "page": (r.get("links") or {}).get("html"), "license": "Unsplash License"})
+                        seen.add(r["id"])
+                        n += 1
+                    except Exception as e:
+                        print("thumb failed", e)
+                time.sleep(1.0)
+            upool[it["key"]] = kept
+            print(it["key"], len(kept))
+        json.dump(upool, open(upath, "w"), indent=1)
+        return
+    if req["mode"] == "unsplash_final":
+        upool = json.load(open(os.path.join(HERE, "upool.json")))
+        out_dir = os.path.join(ROOT, "public", "demo", "photos")
+        os.makedirs(out_dir, exist_ok=True)
+        credits = {}
+        for it in req["items"]:
+            r = upool[it["src"]][it["i"]]
+            wide = it.get("kind") == "wide"
+            try:
+                im = Image.open(io.BytesIO(get(r["raw"] + "&fm=jpg&q=85&w=" + ("1800" if wide else "1300"))))
+            except Exception as e:
+                print("download failed", it["out"], e)
+                continue
+            w, h = (1600, 900) if wide else (1000, 1250)
+            cover(im, w, h).save(os.path.join(out_dir, f"{it['out']}.webp"), "WEBP", quality=82, method=6)
+            credits[it["out"]] = r
+            print("ok", it["out"])
+            time.sleep(0.4)
+        json.dump(credits, open(os.path.join(HERE, "credits.json"), "w"), indent=1)
+        return
     if req["mode"] == "pool":
         pool_dir = os.path.join(HERE, "pool")
         os.makedirs(pool_dir, exist_ok=True)
