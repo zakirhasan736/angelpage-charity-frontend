@@ -24,14 +24,14 @@ def get(url, tries=3):
     raise err
 
 
-def search(q, kind):
-    params = {"q": q, "license": "cc0,pdm", "category": "photograph", "page_size": "20", "mature": "false"}
+def search(q, kind, page=1):
+    params = {"q": q, "license": "cc0,pdm", "category": "photograph", "page_size": "20", "mature": "false", "page": str(page)}
     if kind == "wide":
         params["aspect_ratio"] = "wide"
     data = json.loads(get("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(params)))
     out = []
     for r in data.get("results", []):
-        if (r.get("width") or 0) < 900 or (r.get("height") or 0) < 700:
+        if (r.get("width") or 0) < 640 or (r.get("height") or 0) < 640:
             continue
         out.append({k: r.get(k) for k in ("id", "title", "url", "thumbnail", "creator", "license", "license_version", "foreign_landing_url", "source", "width", "height")})
     return out
@@ -51,6 +51,60 @@ def main():
     os.makedirs(cand_dir, exist_ok=True)
     cand_path = os.path.join(HERE, "cand.json")
     cands = json.load(open(cand_path)) if os.path.exists(cand_path) else {}
+    if req["mode"] == "pool":
+        pool_dir = os.path.join(HERE, "pool")
+        os.makedirs(pool_dir, exist_ok=True)
+        pool_path = os.path.join(HERE, "pool.json")
+        pool = json.load(open(pool_path)) if os.path.exists(pool_path) else {}
+        for it in req["items"]:
+            if it["key"] in pool and not it.get("refresh"):
+                continue
+            seen, kept = set(), []
+            for q in it["queries"]:
+                try:
+                    res = search(q, it.get("kind", "product"))
+                except Exception as e:
+                    print("search failed", q, e)
+                    continue
+                n = 0
+                for r in res:
+                    if r["id"] in seen or n >= it.get("per", 5) or len(kept) >= it.get("limit", 24):
+                        continue
+                    try:
+                        im = Image.open(io.BytesIO(get(r["thumbnail"] or r["url"])))
+                        im.thumbnail((240, 240))
+                        im.convert("RGB").save(os.path.join(pool_dir, f"{it['key']}-{len(kept)}.jpg"), quality=75)
+                        r["q"] = q
+                        kept.append(r)
+                        seen.add(r["id"])
+                        n += 1
+                    except Exception as e:
+                        print("thumb failed", e)
+                time.sleep(1.1)
+            pool[it["key"]] = kept
+            print(it["key"], len(kept))
+        json.dump(pool, open(pool_path, "w"), indent=1)
+        return
+    if req["mode"] == "final_pool":
+        pool = json.load(open(os.path.join(HERE, "pool.json")))
+        out_dir = os.path.join(ROOT, "public", "demo", "photos")
+        os.makedirs(out_dir, exist_ok=True)
+        credits = {}
+        for it in req["items"]:
+            src = cands if it.get("from") == "cand" else pool
+            r = src[it["src"]][it["i"]]
+            try:
+                im = Image.open(io.BytesIO(get(r["url"])))
+            except Exception as e:
+                print("download failed", it["out"], e)
+                continue
+            w, h = (1600, 900) if it.get("kind") == "wide" else (1000, 1250)
+            cover(im, w, h).save(os.path.join(out_dir, f"{it['out']}.webp"), "WEBP", quality=82, method=6)
+            credits[it["out"]] = r
+            print("ok", it["out"])
+            time.sleep(0.4)
+        json.dump(credits, open(os.path.join(HERE, "credits.json"), "w"), indent=1)
+        return
     if req["mode"] == "candidates":
         for it in req["items"]:
             if it["key"] in cands and not it.get("refresh"):
