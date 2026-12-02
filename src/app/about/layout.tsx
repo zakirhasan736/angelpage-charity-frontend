@@ -25,6 +25,7 @@ export default function AboutLayout({ children }: { children: ReactNode }) {
         ]}
         title="About"
         description={description}
+        hideNav
       />
       {children}
     </>

@@ -1,0 +1,73 @@
+.ap-info-hero {
+  background:
+    radial-gradient(
+      55% 90% at 90% 10%,
+      rgba(176, 127, 208, 0.25),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 60% at 0% 100%,
+      rgba(97, 17, 146, 0.07),
+      transparent 70%
+    ),
+    #fbf8fd;
+  border-bottom: 1px solid #f0e9f4;
+}
+.ap-info-accent {
+  background: linear-gradient(100deg, #611192 10%, #a24fd1 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+}
+.ap-info-card {
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #ece6f0;
+}
+.ap-info-dark {
+  background:
+    radial-gradient(
+      120% 140% at 100% 0%,
+      rgba(162, 79, 209, 0.55),
+      transparent 55%
+    ),
+    linear-gradient(135deg, #22033a 0%, #611192 100%);
+}
+.ap-faq-item[open] {
+  box-shadow:
+    inset 0 0 0 1px #dccbe8,
+    0 18px 40px -28px rgba(59, 5, 92, 0.35);
+}
+.ap-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.ap-faq-item[open] .ap-faq-icon {
+  transform: rotate(45deg);
+  background: #611192;
+  color: #fff;
+}
+.ap-field {
+  height: 52px;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid #e2dde5;
+  background: #fff;
+  padding: 0 16px;
+  font-size: 15px;
+  color: #0b0112;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+textarea.ap-field {
+  height: auto;
+  min-height: 150px;
+  padding: 14px 16px;
+  resize: vertical;
+}
+.ap-field:focus {
+  border-color: #611192;
+  box-shadow: 0 0 0 3px rgba(97, 17, 146, 0.12);
+}
