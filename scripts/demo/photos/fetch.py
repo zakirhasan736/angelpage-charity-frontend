@@ -51,6 +51,50 @@ def main():
     os.makedirs(cand_dir, exist_ok=True)
     cand_path = os.path.join(HERE, "cand.json")
     cands = json.load(open(cand_path)) if os.path.exists(cand_path) else {}
+    if req["mode"] in ("pexels_pool", "pexels_final"):
+        # Pexels License: free for commercial use, no attribution required.
+        # IDs were picked from pexels.com search results (pexels-ids.json).
+        ids = json.load(open(os.path.join(HERE, "pexels-ids.json")))
+        cdn = "https://images.pexels.com/photos/{0}/pexels-photo-{0}.jpeg?auto=compress&cs=tinysrgb&w={1}"
+        if req["mode"] == "pexels_pool":
+            pdir = os.path.join(HERE, "pexpool")
+            os.makedirs(pdir, exist_ok=True)
+            for k, lst in ids.items():
+                for i, pid in enumerate(lst):
+                    path = os.path.join(pdir, f"{k}-{i}.jpg")
+                    if os.path.exists(path):
+                        continue
+                    try:
+                        im = Image.open(io.BytesIO(get(cdn.format(pid, 300))))
+                        im.thumbnail((240, 240))
+                        im.convert("RGB").save(path, quality=75)
+                    except Exception as e:
+                        open(os.path.join(HERE, "debug.txt"), "a").write(f"pexels {pid}: {e!r}\n")
+                print(k)
+            return
+        out_dir = os.path.join(ROOT, "public", "demo", "photos")
+        os.makedirs(out_dir, exist_ok=True)
+        credits = {}
+        for it in req["items"]:
+            pid = ids[it["src"]][it["i"]]
+            wide = it.get("kind") == "wide"
+            try:
+                im = Image.open(io.BytesIO(get(cdn.format(pid, 1800 if wide else 1400)))).convert("RGB")
+            except Exception as e:
+                print("download failed", it["out"], e)
+                continue
+            w, h = (1600, 900) if wide else (1000, 1250)
+            sc = max(w / im.width, h / im.height)
+            im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+            fx, fy = it.get("focus") or (0.5, 0.5)
+            x = min(max(0, int(im.width * fx - w / 2)), im.width - w)
+            y = min(max(0, int(im.height * fy - h / 2)), im.height - h)
+            im.crop((x, y, x + w, y + h)).save(os.path.join(out_dir, f"{it['out']}.webp"), "WEBP", quality=82, method=6)
+            credits[it["out"]] = {"pexels_id": pid, "page": f"https://www.pexels.com/photo/{pid}/", "license": "Pexels License"}
+            print("ok", it["out"])
+            time.sleep(0.3)
+        json.dump(credits, open(os.path.join(HERE, "credits.json"), "w"), indent=1)
+        return
     if req["mode"] == "wp_pool":
         wdir = os.path.join(HERE, "wpool")
         os.makedirs(wdir, exist_ok=True)
