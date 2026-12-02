@@ -8,12 +8,12 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { ProductCardSkeleton } from '@/components/common/loading/Skeleton';
 // import { ToastService } from '@/components/elements/notifications/ToastService';
 
-const CharityStoreListing = ({
-  storefrontid,
-}) => {
+const CharityStoreListing = ({ storefrontid }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -32,6 +32,7 @@ const CharityStoreListing = ({
   useEffect(() => {
     const fetchProducts = async () => {
       setLoading(true);
+      setLoadError(false);
       try {
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/storefront/${storefrontid}/products`
@@ -40,19 +41,19 @@ const CharityStoreListing = ({
           throw new Error('Failed to fetch products');
         }
         const data = await response.json();
-        setProducts(data.charity.listedProducts);
-        setFilteredProducts(data.charity.listedProducts);
+        setProducts(data.charity?.listedProducts || []);
+        setFilteredProducts(data.charity?.listedProducts || []);
         // ToastService.success('Products loaded successfully.');
       } catch (error) {
         console.error('Error fetching products:', error);
-        // ToastService.error('Error loading products.');
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
     };
 
     fetchProducts();
-  }, [storefrontid]);
+  }, [storefrontid, reloadKey]);
 
   // Effect to filter and sort products whenever filters or search change
   useEffect(() => {
@@ -179,7 +180,11 @@ const CharityStoreListing = ({
   }));
 
   const setCategory = cat =>
-    setFilters(prev => ({ ...prev, category: cat ? [cat] : [], subCategory: [] }));
+    setFilters(prev => ({
+      ...prev,
+      category: cat ? [cat] : [],
+      subCategory: [],
+    }));
 
   return (
     <section className="products-lists-section bg-[#FAF8FB] pt-8 pb-16 max-[767px]:pt-4 max-[767px]:pb-8">
@@ -188,7 +193,10 @@ const CharityStoreListing = ({
         <div className="flex items-center gap-3 max-[767px]:flex-wrap">
           <label className="relative flex-1 max-[767px]:basis-full">
             <span className="sr-only">Search this storefront</span>
-            <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#8A888C]" aria-hidden />
+            <Search
+              className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#8A888C]"
+              aria-hidden
+            />
             <input
               type="search"
               value={searchQuery}
@@ -205,7 +213,9 @@ const CharityStoreListing = ({
             <SlidersHorizontal className="h-4 w-4" aria-hidden />
             Filters
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-[#611192] px-2 py-0.5 text-[11px] text-white">{activeFilterCount}</span>
+              <span className="rounded-full bg-[#611192] px-2 py-0.5 text-[11px] text-white">
+                {activeFilterCount}
+              </span>
             )}
           </button>
           <label className="relative max-[767px]:flex-1">
@@ -220,7 +230,14 @@ const CharityStoreListing = ({
               <option value="price-desc">Price: high to low</option>
               <option value="name-asc">Name: A to Z</option>
             </select>
-            <svg className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-[#6B686E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <svg
+              className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-[#6B686E]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
               <path d="m6 9 6 6 6-6" />
             </svg>
           </label>
@@ -230,14 +247,18 @@ const CharityStoreListing = ({
         {categories.length > 1 && (
           <div className="ap-no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4">
             {[null, ...categories].map(cat => {
-              const active = cat ? filters.category.includes(cat) : filters.category.length === 0;
+              const active = cat
+                ? filters.category.includes(cat)
+                : filters.category.length === 0;
               return (
                 <button
                   key={cat || 'all'}
                   type="button"
                   onClick={() => setCategory(cat)}
                   className={`h-9 shrink-0 rounded-full px-4 text-[13px] font-medium capitalize transition ${
-                    active ? 'bg-[#0B0112] text-white' : 'bg-white text-[#474648] ring-1 ring-[#ECE8EE] hover:ring-[#611192]/40'
+                    active
+                      ? 'bg-[#0B0112] text-white'
+                      : 'bg-white text-[#474648] ring-1 ring-[#ECE8EE] hover:ring-[#611192]/40'
                   }`}
                 >
                   {cat || 'All items'}
@@ -263,7 +284,14 @@ const CharityStoreListing = ({
             ))}
             <button
               type="button"
-              onClick={() => setFilters({ category: [], subCategory: [], brand: [], condition: [] })}
+              onClick={() =>
+                setFilters({
+                  category: [],
+                  subCategory: [],
+                  brand: [],
+                  condition: [],
+                })
+              }
               className="text-[12px] font-medium text-[#6B686E] underline underline-offset-2"
             >
               Clear all
@@ -272,7 +300,8 @@ const CharityStoreListing = ({
         )}
 
         <p className="mt-6 mb-4 text-[13px] text-[#6B686E]">
-          {filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'items'}
+          {filteredProducts.length}{' '}
+          {filteredProducts.length === 1 ? 'item' : 'items'}
           {searchQuery ? ` for “${searchQuery}”` : ''}
         </p>
 
@@ -283,10 +312,30 @@ const CharityStoreListing = ({
               <ProductCardSkeleton key={i} />
             ))}
           </div>
+        ) : loadError ? (
+          <div className="rounded-[24px] bg-white px-6 py-16 text-center ring-1 ring-[#ECE8EE]">
+            <p className="font-primary text-[24px] text-[#0B0112]">
+              Couldn&apos;t load items
+            </p>
+            <p className="mt-2 text-[14px] text-[#6B686E]">
+              This is usually temporary.
+            </p>
+            <button
+              type="button"
+              onClick={() => setReloadKey(k => k + 1)}
+              className="mt-5 inline-flex h-11 items-center rounded-full bg-[#611192] px-6 text-[14px] font-semibold text-white"
+            >
+              Try again
+            </button>
+          </div>
         ) : currentProducts.length === 0 ? (
           <div className="rounded-[24px] bg-white px-6 py-16 text-center ring-1 ring-[#ECE8EE]">
-            <p className="font-primary text-[24px] text-[#0B0112]">No items match</p>
-            <p className="mt-2 text-[14px] text-[#6B686E]">Try a different search or clear your filters.</p>
+            <p className="font-primary text-[24px] text-[#0B0112]">
+              No items match
+            </p>
+            <p className="mt-2 text-[14px] text-[#6B686E]">
+              Try a different search or clear your filters.
+            </p>
           </div>
         ) : (
           <div className="ap-store-grid">
@@ -296,10 +345,15 @@ const CharityStoreListing = ({
 
         {totalPages > 1 && (
           <div className="mt-10 flex flex-col items-center gap-3">
-            <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
             <p className="text-[12px] text-[#8A888C]">
-              Showing {startIndex + 1}–{Math.min(startIndex + productsPerPage, filteredProducts.length)} of{' '}
-              {filteredProducts.length}
+              Showing {startIndex + 1}–
+              {Math.min(startIndex + productsPerPage, filteredProducts.length)}{' '}
+              of {filteredProducts.length}
             </p>
           </div>
         )}
@@ -307,7 +361,12 @@ const CharityStoreListing = ({
 
       {/* filter drawer: right panel on desktop, bottom sheet on phones */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-[1000]" role="dialog" aria-modal="true" aria-label="Filters">
+        <div
+          className="fixed inset-0 z-[1000]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Filters"
+        >
           <button
             type="button"
             className="absolute inset-0 bg-[#0B0112]/40 backdrop-blur-[2px]"
@@ -336,7 +395,14 @@ const CharityStoreListing = ({
             <div className="flex gap-3 border-t border-[#ECE8EE] px-6 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
               <button
                 type="button"
-                onClick={() => setFilters({ category: [], subCategory: [], brand: [], condition: [] })}
+                onClick={() =>
+                  setFilters({
+                    category: [],
+                    subCategory: [],
+                    brand: [],
+                    condition: [],
+                  })
+                }
                 className="h-12 flex-1 rounded-full border border-[#DCD5E0] text-[14px] font-medium text-[#0B0112]"
               >
                 Clear

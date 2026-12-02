@@ -1,0 +1,76 @@
+/* ---------- Find a charity ---------- */
+.ap-fac-hero {
+  background:
+    radial-gradient(
+      55% 70% at 88% 25%,
+      rgba(176, 127, 208, 0.3),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 50% at 0% 100%,
+      rgba(97, 17, 146, 0.08),
+      transparent 70%
+    ),
+    #fbf8fd;
+}
+.ap-hero-accent {
+  background: linear-gradient(100deg, #611192 10%, #a24fd1 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+}
+.ap-monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--font-primary, 'Lustria', serif);
+  line-height: 1;
+  overflow: hidden;
+}
+/* not absolutely placed: needs its own box for the highlight */
+.ap-monogram:not(.absolute) {
+  position: relative;
+}
+.ap-monogram::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 80% 15%,
+    rgba(255, 255, 255, 0.28),
+    transparent 45%
+  );
+}
+.ap-fac-stack {
+  width: 330px;
+  box-shadow: 0 28px 60px -30px rgba(59, 5, 92, 0.5);
+  transition: transform 0.4s;
+}
+.ap-fac-stack--0 {
+  left: -10px;
+  top: 30px;
+  transform: rotate(-8deg);
+  z-index: 1;
+}
+.ap-fac-stack--1 {
+  right: -10px;
+  top: 0;
+  transform: rotate(7deg);
+  z-index: 2;
+}
+.ap-fac-stack--2 {
+  left: 70px;
+  top: 150px;
+  transform: rotate(-1.5deg);
+  z-index: 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ap-fac-hero:hover .ap-fac-stack--0 {
+    transform: rotate(-9deg) translateX(-8px);
+  }
+  .ap-fac-hero:hover .ap-fac-stack--1 {
+    transform: rotate(8deg) translateX(8px);
+  }
+}
