@@ -1,0 +1,116 @@
+.ap-legal-hero {
+  background:
+    radial-gradient(
+      50% 90% at 92% 10%,
+      rgba(176, 127, 208, 0.22),
+      transparent 70%
+    ),
+    #fbf8fd;
+  border-bottom: 1px solid #f0e9f4;
+}
+.ap-legal-anchor {
+  scroll-margin-top: 96px;
+}
+
+/* Body text: normalise the existing policy markup (h4 + p, h2 + p, lists, tables) */
+.ap-legal-prose {
+  color: #3d3845;
+  font-family: var(--secondary-font);
+}
+.ap-legal-prose .term-info-item,
+.ap-legal-prose > section {
+  margin: 0 !important;
+}
+.ap-legal-prose h2,
+.ap-legal-prose h4 {
+  font-family: var(--primary-font) !important;
+  font-weight: 400 !important;
+  font-size: 26px !important;
+  line-height: 1.25 !important;
+  color: #0b0112 !important;
+  margin: 48px 0 14px !important;
+  padding-top: 28px;
+  border-top: 1px solid #f0ebf3;
+}
+.ap-legal-prose > :first-child h2:first-child,
+.ap-legal-prose > :first-child h4:first-child {
+  margin-top: 0 !important;
+  padding-top: 0;
+  border-top: 0;
+}
+.ap-legal-prose h3,
+.ap-legal-prose h5 {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  color: #0b0112 !important;
+  margin: 24px 0 8px !important;
+}
+.ap-legal-prose p,
+.ap-legal-prose li {
+  font-size: 16px !important;
+  line-height: 1.8 !important;
+  letter-spacing: 0 !important;
+  color: #3d3845 !important;
+  font-weight: 400 !important;
+}
+.ap-legal-prose p {
+  display: block !important;
+  margin: 0 0 14px !important;
+}
+.ap-legal-prose ul,
+.ap-legal-prose ol {
+  margin: 0 0 16px !important;
+  padding-left: 22px !important;
+}
+.ap-legal-prose ul {
+  list-style: disc !important;
+}
+.ap-legal-prose ol {
+  list-style: decimal !important;
+}
+.ap-legal-prose li {
+  margin: 4px 0 !important;
+}
+.ap-legal-prose li::marker {
+  color: #611192;
+}
+.ap-legal-prose strong,
+.ap-legal-prose b {
+  color: #0b0112;
+  font-weight: 600;
+}
+.ap-legal-prose a {
+  color: #611192 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ap-legal-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ap-legal-prose th {
+  background: #f8f5fa;
+  text-align: left;
+  font-weight: 600;
+  color: #0b0112;
+}
+.ap-legal-prose th,
+.ap-legal-prose td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f0ebf3;
+  vertical-align: top;
+}
+@media (max-width: 767px) {
+  .ap-legal-prose h2,
+  .ap-legal-prose h4 {
+    font-size: 22px !important;
+    margin-top: 36px !important;
+    padding-top: 22px;
+  }
+  .ap-legal-prose p,
+  .ap-legal-prose li {
+    font-size: 15px !important;
+    line-height: 1.75 !important;
+  }
+}

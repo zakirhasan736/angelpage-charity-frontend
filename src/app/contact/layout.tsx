@@ -25,6 +25,7 @@ export default function ContactLayout({ children }: { children: ReactNode }) {
         ]}
         title="Contact"
         description={description}
+        hideNav
       />
       {children}
     </>
