@@ -18,6 +18,7 @@ import {
   ChevronUp,
   Eye,
   Heart,
+  MessageCircle,
   Pause,
   Play,
   Plus,
@@ -33,6 +34,7 @@ import { buildReelsUrl } from '@/lib/slugs';
 import { canPostStories, compactCount, postStoryHref } from '@/lib/community';
 import { PROVIDER_META, isExternal, playerUrl } from '@/lib/socialVideo';
 import ProviderIcon from './ProviderIcon';
+import ReelComments from './ReelComments';
 
 export type ReelItem = {
   _id: string;
@@ -44,6 +46,8 @@ export type ReelItem = {
   authorName?: string;
   authorAvatar?: string;
   viewCount?: number;
+  likeCount?: number;
+  commentCount?: number;
   charityId?: string;
   charityName?: string | null;
   charityProfileImage?: string | null;
@@ -77,18 +81,11 @@ const KINDS = [
   { id: 'photo', label: 'Photos' },
 ];
 
-const LIKES_KEY = 'ap-reel-likes';
 const isVideo = (r: ReelItem) =>
   !isExternal(r.media) &&
   (['video', 'reel'].includes(r.media?.mediaType) || r.kind === 'reel');
 
-const readLikes = (): Record<string, boolean> => {
-  try {
-    return JSON.parse(localStorage.getItem(LIKES_KEY) || '{}');
-  } catch {
-    return {};
-  }
-};
+const API = process.env.NEXT_PUBLIC_API_URL;
 
 interface ReelsFeedClientProps {
   initialItems: ReelItem[];
@@ -126,13 +123,71 @@ export default function ReelsFeedClient({
   const [active, setActive] = useState(0);
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(false);
+  // liked = this account's likes (from the server); counts = what everyone sees
   const [likes, setLikes] = useState<Record<string, boolean>>({});
+  const [counts, setCounts] = useState<
+    Record<string, { likes: number; comments: number }>
+  >({});
+  const [commentsFor, setCommentsFor] = useState<ReelItem | null>(null);
+  const [authPrompt, setAuthPrompt] = useState<{
+    id: string;
+    action: 'like' | 'comment';
+  } | null>(null);
   const [burst, setBurst] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const firstLoad = useRef(true);
 
-  useEffect(() => setLikes(readLikes()), []);
+  const token = (session as { token?: string } | null)?.token;
+  const sessionUser = (session?.user || {}) as {
+    id?: string;
+    role?: string;
+    charityId?: string;
+  };
+  // comments by charity staff are posted as their charity
+  const myId =
+    sessionUser.charityId && /CHARITY/.test(sessionUser.role || '')
+      ? sessionUser.charityId
+      : sessionUser.id;
+  const isAdmin = /ADMIN/.test(sessionUser.role || '');
+
+  useEffect(() => {
+    setCounts(prev => {
+      const next = { ...prev };
+      items.forEach(r => {
+        if (!next[r._id])
+          next[r._id] = {
+            likes: r.likeCount || 0,
+            comments: r.commentCount || 0,
+          };
+      });
+      return next;
+    });
+  }, [items]);
+
+  // which of these reels this account has liked
+  useEffect(() => {
+    if (!token || !items.length) {
+      setLikes({});
+      return;
+    }
+    let cancelled = false;
+    axios
+      .get(`${API}/gallery/likes/mine`, {
+        params: { ids: items.map(r => r._id).join(',') },
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      .then(r => {
+        if (cancelled) return;
+        const map: Record<string, boolean> = {};
+        (r.data?.liked || []).forEach((id: string) => (map[id] = true));
+        setLikes(map);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [token, items]);
 
   // refetch when the filters change (the server already rendered the first set)
   useEffect(() => {
@@ -214,6 +269,7 @@ export default function ReelsFeedClient({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.closest('input, textarea, select')) return;
+      if (e.key === 'Escape') setAuthPrompt(null);
       if (e.key === 'ArrowDown' || e.key === 'j') {
         e.preventDefault();
         scrollTo(Math.min(active + 1, items.length - 1));
@@ -230,16 +286,52 @@ export default function ReelsFeedClient({
     return () => window.removeEventListener('keydown', onKey);
   }, [active, items.length, scrollTo]);
 
-  const toggleLike = (id: string, force?: boolean) => {
-    setLikes(prev => {
-      const next = { ...prev, [id]: force ?? !prev[id] };
-      try {
-        localStorage.setItem(LIKES_KEY, JSON.stringify(next));
-      } catch {
-        /* private mode */
-      }
-      return next;
-    });
+  const loginHref = (slug?: string) =>
+    `/auth/login?callbackUrl=${encodeURIComponent(buildReelsUrl({ item: slug }))}`;
+
+  const toggleLike = async (id: string, force?: boolean) => {
+    if (!token) {
+      setAuthPrompt({ id, action: 'like' });
+      return;
+    }
+    const was = Boolean(likes[id]);
+    const want = force ?? !was;
+    if (want === was) return;
+    // optimistic, then reconcile with the server's count
+    setLikes(prev => ({ ...prev, [id]: want }));
+    setCounts(prev => ({
+      ...prev,
+      [id]: {
+        likes: Math.max(0, (prev[id]?.likes || 0) + (want ? 1 : -1)),
+        comments: prev[id]?.comments || 0,
+      },
+    }));
+    try {
+      const r = await axios.post(
+        `${API}/gallery/${id}/like`,
+        { liked: want },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setLikes(prev => ({ ...prev, [id]: r.data.liked }));
+      setCounts(prev => ({
+        ...prev,
+        [id]: { likes: r.data.likeCount, comments: prev[id]?.comments || 0 },
+      }));
+    } catch {
+      setLikes(prev => ({ ...prev, [id]: was }));
+      setCounts(prev => ({
+        ...prev,
+        [id]: {
+          likes: Math.max(0, (prev[id]?.likes || 0) + (want ? -1 : 1)),
+          comments: prev[id]?.comments || 0,
+        },
+      }));
+    }
+  };
+
+  const openComments = (r: ReelItem) => {
+    setPaused(true);
+    setCommentsFor(r);
   };
 
   const share = async (r: ReelItem) => {
@@ -480,6 +572,7 @@ export default function ReelsFeedClient({
                       className="relative aspect-[9/16] h-full max-h-[calc(100dvh-48px)] overflow-hidden rounded-[28px] bg-[#1A0B26] shadow-[0_30px_80px_rgba(0,0,0,0.5)] md:aspect-auto md:max-h-none md:w-full md:rounded-none"
                       onDoubleClick={() => {
                         toggleLike(r._id, true);
+                        if (!token) return;
                         setBurst(r._id);
                         setTimeout(() => setBurst(null), 700);
                       }}
@@ -675,7 +768,10 @@ export default function ReelsFeedClient({
                           muted={muted}
                           copied={copied === r._id}
                           charityHref={charityHref}
+                          likeCount={counts[r._id]?.likes || 0}
+                          commentCount={counts[r._id]?.comments || 0}
                           onLike={() => toggleLike(r._id)}
+                          onComment={() => openComments(r)}
                           onShare={() => share(r)}
                           onMute={() => setMuted(m => !m)}
                         />
@@ -691,7 +787,10 @@ export default function ReelsFeedClient({
                         muted={muted}
                         copied={copied === r._id}
                         charityHref={charityHref}
+                        likeCount={counts[r._id]?.likes || 0}
+                        commentCount={counts[r._id]?.comments || 0}
                         onLike={() => toggleLike(r._id)}
+                        onComment={() => openComments(r)}
                         onShare={() => share(r)}
                         onMute={() => setMuted(m => !m)}
                       />
@@ -717,6 +816,82 @@ export default function ReelsFeedClient({
           )}
         </div>
       </div>
+
+      {commentsFor ? (
+        <ReelComments
+          key={commentsFor._id}
+          itemId={commentsFor._id}
+          title={commentsFor.title}
+          token={token}
+          myId={myId}
+          isAdmin={isAdmin}
+          loginHref={loginHref(commentsFor.slug)}
+          onClose={() => {
+            setCommentsFor(null);
+            setPaused(false);
+          }}
+          onCount={n =>
+            setCounts(prev => ({
+              ...prev,
+              [commentsFor._id]: {
+                likes: prev[commentsFor._id]?.likes || 0,
+                comments: n,
+              },
+            }))
+          }
+        />
+      ) : null}
+
+      {authPrompt ? (
+        <div
+          className="absolute inset-0 z-[70] flex items-end justify-center p-4 sm:p-0"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sign in"
+        >
+          <div
+            aria-hidden
+            onClick={() => setAuthPrompt(null)}
+            className="absolute inset-0 bg-black/55"
+          />
+          <div className="relative mb-6 w-full max-w-[400px] rounded-[24px] bg-white p-6 text-center text-[#0B0112] shadow-[0_30px_80px_rgba(0,0,0,0.45)] sm:mb-0 sm:max-w-none sm:rounded-b-none sm:pb-[calc(24px+env(safe-area-inset-bottom))]">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F2E8F8]">
+              <Heart
+                className="h-6 w-6 fill-[#FF4D7E] text-[#FF4D7E]"
+                aria-hidden
+              />
+            </span>
+            <p className="mt-3 font-primary text-[24px] leading-tight">
+              Sign in to{' '}
+              {authPrompt.action === 'like' ? 'like this story' : 'comment'}
+            </p>
+            <p className="mt-1.5 text-[14px] text-[#5C5560]">
+              Anyone can watch. Likes, comments and posting need a free account.
+            </p>
+            <div className="mt-5 flex gap-3">
+              <Link
+                href={loginHref(items.find(x => x._id === authPrompt.id)?.slug)}
+                className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#611192] text-[15px] font-semibold text-white"
+              >
+                Sign in
+              </Link>
+              <Link
+                href={`/auth/register?callbackUrl=${encodeURIComponent(buildReelsUrl({ item: items.find(x => x._id === authPrompt.id)?.slug }))}`}
+                className="flex h-12 flex-1 items-center justify-center rounded-full text-[15px] font-semibold ring-1 ring-[#E2DDE5]"
+              >
+                Create account
+              </Link>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAuthPrompt(null)}
+              className="mt-3 text-[14px] font-medium text-[#5C5560] hover:text-[#0B0112]"
+            >
+              Not now
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -728,7 +903,10 @@ function ActionButtons({
   muted,
   copied,
   charityHref,
+  likeCount,
+  commentCount,
   onLike,
+  onComment,
   onShare,
   onMute,
 }: {
@@ -738,7 +916,10 @@ function ActionButtons({
   muted: boolean;
   copied: boolean;
   charityHref: string | null;
+  likeCount: number;
+  commentCount: number;
   onLike: () => void;
+  onComment: () => void;
   onShare: () => void;
   onMute: () => void;
 }) {
@@ -761,7 +942,20 @@ function ActionButtons({
           />
         </button>
         <span className="text-[11.5px] font-medium text-white/80">
-          {liked ? 'Liked' : 'Like'}
+          {likeCount ? compactCount(likeCount) : liked ? 'Liked' : 'Like'}
+        </span>
+      </div>
+      <div className="flex flex-col items-center gap-1">
+        <button
+          type="button"
+          onClick={onComment}
+          aria-label="Comments"
+          className={btn}
+        >
+          <MessageCircle className="h-6 w-6" aria-hidden />
+        </button>
+        <span className="text-[11.5px] font-medium text-white/80">
+          {commentCount ? compactCount(commentCount) : 'Comment'}
         </span>
       </div>
       <div className="flex flex-col items-center gap-1">
