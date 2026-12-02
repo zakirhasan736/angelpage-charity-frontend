@@ -50,6 +50,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { affiliatePartner, affiliateLinkProps } from '@/lib/affiliate';
+import './product-detail.css';
 
 const ProductSinglepage = ({
   productSlug: productSlugProp,
@@ -194,9 +195,7 @@ const ProductSinglepage = ({
     ? [product.seller?.firstName, product.seller?.lastName]
         .filter(Boolean)
         .join(' ') || 'Angelpage seller'
-    : product.seller?.charityName ||
-      charityName ||
-      (product.isDemo ? 'Angelpage sample' : 'Charity shop');
+    : product.seller?.charityName || charityName || 'Charity shop';
   const sellerImage =
     (isUserSeller
       ? product.seller?.profileImage
@@ -228,13 +227,15 @@ const ProductSinglepage = ({
   const ofPrice = amount =>
     priceNum > 0 ? Math.round((Number(amount) / priceNum) * 100) : 0;
 
+  // Sample items look like normal listings but can't be bought yet (checkout refuses them too)
   const buyButton = product.isDemo ? (
-    <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
-      <p className="text-[14px] font-semibold text-[#0B0112]">Sample listing</p>
-      <p className="mt-0.5 text-[12px] text-[#6B686E]">
-        This item shows how listings look. It isn&apos;t for sale.
-      </p>
-    </div>
+    <button
+      type="button"
+      disabled
+      className="inline-flex h-13 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#EFEAF2] text-[15px] font-semibold text-[#8A888C]"
+    >
+      Coming soon
+    </button>
   ) : isSold ? (
     <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
       <p className="text-[14px] font-semibold text-[#0B0112]">
@@ -327,7 +328,7 @@ const ProductSinglepage = ({
   };
 
   return (
-    <section className="product-singlepage-section bg-white pb-20 sm:pb-[150px]">
+    <section className="product-singlepage-section bg-white pb-20 sm:pb-[190px]">
       {/* top bar (desktop/tablet) */}
       <div className="custom-container flex items-center justify-between gap-4 pt-6 pb-5 sm:hidden">
         <nav aria-label="Breadcrumb" className="min-w-0">
@@ -380,178 +381,174 @@ const ProductSinglepage = ({
 
           {/* buy column */}
           <div className="sticky top-6 md:static sm:relative sm:z-10 sm:-mt-7 sm:rounded-t-[28px] sm:bg-white sm:px-5 sm:pt-6">
-            {/* eyebrow + title */}
-            <div className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
-              {product.brand ? (
-                <span className="text-[#611192]">{product.brand}</span>
-              ) : null}
-              {product.brand && product.category ? (
-                <span aria-hidden>·</span>
-              ) : null}
-              {product.category ? (
-                <Link href={categoryHref} className="hover:text-[#611192]">
-                  {product.subcategory || product.category}
-                </Link>
-              ) : null}
-            </div>
-            {product.isDemo ? (
-              <p className="mt-3 inline-flex rounded-full bg-[#0B0112] px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-white uppercase">
-                Sample listing
-              </p>
-            ) : null}
-            <h1 className="ap-display mt-2 text-[40px] leading-[1.1] laptop-m:text-[34px] sm:text-[28px]">
-              {product.name}
-            </h1>
+            <div className="ap-buybox">
+              {/* eyebrow + title */}
+              <div className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
+                {product.brand ? (
+                  <span className="text-[#611192]">{product.brand}</span>
+                ) : null}
+                {product.brand && product.category ? (
+                  <span aria-hidden>·</span>
+                ) : null}
+                {product.category ? (
+                  <Link href={categoryHref} className="hover:text-[#611192]">
+                    {product.subcategory || product.category}
+                  </Link>
+                ) : null}
+              </div>
+              <h1 className="ap-display mt-2 text-[34px] leading-[1.15] laptop-m:text-[30px] sm:text-[27px]">
+                {product.name}
+              </h1>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <p className="text-[32px] leading-none font-semibold tracking-tight text-[#0B0112] sm:text-[28px]">
-                {money(priceNum)}
-              </p>
-              {reviews.reviewCount > 0 ? (
-                <a
-                  href="#reviews"
-                  className="inline-flex items-center gap-1.5 text-[14px] text-[#474648] hover:text-[#611192]"
-                >
-                  <Star
-                    className="h-4 w-4 fill-[#F5A524] text-[#F5A524]"
-                    aria-hidden
-                  />
-                  <span className="font-semibold text-[#0B0112]">
-                    {reviews.averageRating}
-                  </span>
-                  <span className="underline decoration-[#D8D1DD] underline-offset-4">
-                    {reviews.reviewCount} reviews
-                  </span>
-                </a>
-              ) : null}
-            </div>
-
-            {/* quick facts */}
-            {quickFacts.length ? (
-              <dl className="mt-6 grid grid-cols-4 overflow-hidden rounded-2xl border border-[#EEEAF0] sm:grid-cols-2">
-                {quickFacts.map(([Icon, label, value], i) => (
-                  <div
-                    key={label}
-                    className={`px-4 py-3.5 ${i ? 'border-l border-[#EEEAF0]' : ''} sm:border-l-0 sm:[&:nth-child(2n)]:border-l sm:[&:nth-child(n+3)]:border-t`}
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <p className="text-[32px] leading-none font-semibold tracking-tight text-[#0B0112] sm:text-[28px]">
+                  {money(priceNum)}
+                </p>
+                {reviews.reviewCount > 0 ? (
+                  <a
+                    href="#reviews"
+                    className="inline-flex items-center gap-1.5 text-[14px] text-[#474648] hover:text-[#611192]"
                   >
-                    <dt className="flex items-center gap-1.5 text-[11px] font-medium text-[#8A888C]">
+                    <Star
+                      className="h-4 w-4 fill-[#F5A524] text-[#F5A524]"
+                      aria-hidden
+                    />
+                    <span className="font-semibold text-[#0B0112]">
+                      {reviews.averageRating}
+                    </span>
+                    <span className="underline decoration-[#D8D1DD] underline-offset-4">
+                      {reviews.reviewCount} reviews
+                    </span>
+                  </a>
+                ) : null}
+              </div>
+
+              {/* quick facts */}
+              {quickFacts.length ? (
+                <dl className="mt-5 flex flex-wrap gap-2">
+                  {quickFacts.map(([Icon, label, value]) => (
+                    <div
+                      key={label}
+                      className="ap-fact"
+                      title={`${label}: ${value}`}
+                    >
                       <Icon
-                        className="h-3.5 w-3.5 text-[#611192]"
+                        className="h-4 w-4 shrink-0 text-[#611192]"
                         aria-hidden
                       />
-                      {label}
-                    </dt>
-                    <dd
-                      className="mt-1 truncate text-[14px] font-semibold text-[#0B0112] first-letter:uppercase"
-                      title={String(value)}
-                    >
-                      {value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
+                      <dt className="text-[#8A888C]">{label}</dt>
+                      <dd className="truncate font-semibold text-[#0B0112] first-letter:uppercase">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
 
-            {/* impact */}
-            <div className="mt-5 overflow-hidden rounded-[22px] bg-gradient-to-br from-[#3B055C] to-[#611192] p-5 text-white">
-              <div className="flex items-start gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-                  <HeartHandshake className="h-5 w-5" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[22px] leading-tight font-semibold text-white!">
-                    {money(split.charityProfit)}{' '}
-                    <span className="text-[15px] font-normal text-white/80">
-                      goes to charity
-                    </span>
-                  </p>
-                  <p className="mt-0.5 truncate text-[13px] text-white/75">
-                    {charityName
-                      ? `Supporting ${charityName}`
-                      : 'Supporting a verified charity'}
-                  </p>
+              {/* impact */}
+              <div className="ap-impact mt-5 overflow-hidden rounded-[22px] p-5 text-white">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+                    <HeartHandshake className="h-5 w-5" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[22px] leading-tight font-semibold text-white!">
+                      {money(split.charityProfit)}{' '}
+                      <span className="text-[15px] font-normal text-white/80">
+                        goes to charity
+                      </span>
+                    </p>
+                    <p className="mt-0.5 truncate text-[13px] text-white/75">
+                      {charityName
+                        ? `Supporting ${charityName}`
+                        : 'Supporting a verified charity'}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div
-                className="mt-4 flex h-2 overflow-hidden rounded-full bg-white/15"
-                aria-hidden
-              >
-                <span className="flex-1 bg-white" />
-                {split.sellerProfit > 0 ? (
+                <div
+                  className="mt-4 flex h-2 overflow-hidden rounded-full bg-white/15"
+                  aria-hidden
+                >
+                  <span className="flex-1 bg-white" />
+                  {split.sellerProfit > 0 ? (
+                    <span
+                      className="ml-[2px] bg-[#6FE0C3]"
+                      style={{ width: `${split.sellerSharePercent}%` }}
+                    />
+                  ) : null}
                   <span
-                    className="ml-[2px] bg-[#6FE0C3]"
-                    style={{ width: `${split.sellerSharePercent}%` }}
+                    className="ml-[2px] bg-[#F7C77E]"
+                    style={{ width: `${split.platformFeePercent}%` }}
                   />
-                ) : null}
-                <span
-                  className="ml-[2px] bg-[#F7C77E]"
-                  style={{ width: `${split.platformFeePercent}%` }}
-                />
-              </div>
-              <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/80">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-white" aria-hidden />
-                  <dt>Charity {ofPrice(split.charityProfit)}%</dt>
                 </div>
-                {split.sellerProfit > 0 ? (
+                <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/80">
                   <div className="flex items-center gap-1.5">
                     <span
-                      className="h-2 w-2 rounded-full bg-[#6FE0C3]"
+                      className="h-2 w-2 rounded-full bg-white"
+                      aria-hidden
+                    />
+                    <dt>Charity {ofPrice(split.charityProfit)}%</dt>
+                  </div>
+                  {split.sellerProfit > 0 ? (
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 rounded-full bg-[#6FE0C3]"
+                        aria-hidden
+                      />
+                      <dt>
+                        Seller {ofPrice(split.sellerProfit)}% ·{' '}
+                        {money(split.sellerProfit)}
+                      </dt>
+                    </div>
+                  ) : null}
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className="h-2 w-2 rounded-full bg-[#F7C77E]"
                       aria-hidden
                     />
                     <dt>
-                      Seller {ofPrice(split.sellerProfit)}% ·{' '}
-                      {money(split.sellerProfit)}
+                      Platform {split.platformFeePercent}% ·{' '}
+                      {money(split.platformFee)}
                     </dt>
                   </div>
-                ) : null}
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className="h-2 w-2 rounded-full bg-[#F7C77E]"
-                    aria-hidden
+                </dl>
+              </div>
+
+              {/* actions */}
+              <div className="mt-5 flex items-stretch gap-3 sm:hidden">
+                <div className="flex-1">{buyButton}</div>
+                <span
+                  className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full ring-1 ring-[#E2DDE5]"
+                  title="Save"
+                >
+                  <FavoriteButton
+                    itemId={String(resolvedProductId)}
+                    type="Product"
                   />
-                  <dt>
-                    Platform {split.platformFeePercent}% ·{' '}
-                    {money(split.platformFee)}
-                  </dt>
-                </div>
-              </dl>
-            </div>
+                </span>
+              </div>
 
-            {/* actions */}
-            <div className="mt-5 flex items-stretch gap-3 sm:hidden">
-              <div className="flex-1">{buyButton}</div>
-              <span
-                className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full ring-1 ring-[#E2DDE5]"
-                title="Save"
-              >
-                <FavoriteButton
-                  itemId={String(resolvedProductId)}
-                  type="Product"
-                />
-              </span>
+              {/* trust */}
+              <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#5C5560]">
+                {(partner
+                  ? [
+                      [ShieldCheck, `Sold by ${partner.name}`],
+                      [Lock, `${partner.name} buyer protection`],
+                      [BadgeCheck, 'Commission to charity'],
+                    ]
+                  : [
+                      [ShieldCheck, 'Secure checkout'],
+                      [Lock, 'Payment held until delivery'],
+                      [BadgeCheck, 'Verified charity'],
+                    ]
+                ).map(([Icon, label]) => (
+                  <li key={label} className="flex items-center gap-1.5">
+                    <Icon className="h-4 w-4 text-[#00977A]" aria-hidden />
+                    {label}
+                  </li>
+                ))}
+              </ul>
             </div>
-
-            {/* trust */}
-            <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#5C5560]">
-              {(partner
-                ? [
-                    [ShieldCheck, `Sold by ${partner.name}`],
-                    [Lock, `${partner.name} buyer protection`],
-                    [BadgeCheck, 'Commission to charity'],
-                  ]
-                : [
-                    [ShieldCheck, 'Secure checkout'],
-                    [Lock, 'Payment held until delivery'],
-                    [BadgeCheck, 'Verified charity'],
-                  ]
-              ).map(([Icon, label]) => (
-                <li key={label} className="flex items-center gap-1.5">
-                  <Icon className="h-4 w-4 text-[#00977A]" aria-hidden />
-                  {label}
-                </li>
-              ))}
-            </ul>
 
             {/* seller */}
             <div className="mt-6 flex items-center gap-3 rounded-[22px] bg-[#F8F5FA] p-4">
@@ -684,7 +681,7 @@ const ProductSinglepage = ({
       {/* phone buy bar (above the bottom tab bar) */}
       <div
         className="fixed inset-x-0 z-[60] hidden items-center gap-3 border-t border-[#ECE8EE] bg-white/95 px-4 py-3 backdrop-blur-md sm:flex"
-        style={{ bottom: 'calc(66px + env(safe-area-inset-bottom))' }}
+        style={{ bottom: 'calc(88px + env(safe-area-inset-bottom))' }}
       >
         <div className="min-w-0 shrink-0">
           <p className="text-[19px] leading-none font-semibold text-[#0B0112]">
@@ -833,48 +830,90 @@ function ProductGallery({ images, name, resolvedProductId, onBack }) {
     const n = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
     if (n !== index) setIndex(n);
   };
-  const shown = images.slice(0, 5);
-  const extra = count - shown.length;
 
   return (
     <div>
-      {/* desktop / tablet stack */}
+      {/* desktop / tablet: thumbnails + one large photo */}
       <div
-        className={`grid gap-3 sm:hidden ${count > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}
+        className={`grid gap-4 sm:hidden ${count > 1 ? 'grid-cols-[76px_minmax(0,1fr)]' : 'grid-cols-1'}`}
       >
-        {shown.map((img, n) => (
+        {count > 1 ? (
+          <div
+            className="ap-no-scrollbar flex max-h-[680px] flex-col gap-3 overflow-y-auto"
+            role="tablist"
+            aria-label="Photos"
+          >
+            {images.map((img, n) => (
+              <button
+                key={`${img.url}-t${n}`}
+                type="button"
+                role="tab"
+                aria-selected={n === index}
+                aria-label={`Photo ${n + 1} of ${count}`}
+                onClick={() => setIndex(n)}
+                className={`relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-2xl bg-[#F6EEFA] transition ${n === index ? 'ring-2 ring-[#611192] ring-offset-2' : 'opacity-70 hover:opacity-100'}`}
+              >
+                <Image
+                  src={img.url}
+                  alt=""
+                  fill
+                  sizes="76px"
+                  className="object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div className="group relative aspect-[4/5] overflow-hidden rounded-[28px] bg-[#F6EEFA]">
           <button
-            key={`${img.url}-${n}`}
             type="button"
-            onClick={() => setViewer(n)}
-            aria-label={`Open photo ${n + 1} of ${count}`}
-            className={`group relative overflow-hidden rounded-[24px] bg-[#F6EEFA] ${n === 0 ? (count > 1 ? 'col-span-2 aspect-[4/5]' : 'aspect-[4/5]') : n === shown.length - 1 && (shown.length - 1) % 2 === 1 ? 'col-span-2 aspect-[4/3]' : 'aspect-[4/5]'}`}
+            onClick={() => setViewer(index)}
+            aria-label={`Open photo ${index + 1} full screen`}
+            className="absolute inset-0 cursor-zoom-in"
           >
             <Image
-              src={img.url}
-              alt={img.altText || name}
+              key={images[index]?.url}
+              src={images[index]?.url}
+              alt={images[index]?.altText || name}
               fill
-              priority={n === 0}
-              sizes={
-                n === 0
-                  ? '(max-width: 991px) 100vw, 56vw'
-                  : '(max-width: 991px) 50vw, 28vw'
-              }
-              className="object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
+              priority
+              sizes="(max-width: 991px) 100vw, 50vw"
+              className="ap-fade-in object-cover"
             />
-            {n === 0 ? (
-              <span className="absolute right-4 bottom-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[12px] font-semibold text-[#0B0112] opacity-0 shadow backdrop-blur transition group-hover:opacity-100">
-                <Expand className="h-3.5 w-3.5" aria-hidden /> View{' '}
-                {count > 1 ? `all ${count}` : 'full screen'}
-              </span>
-            ) : null}
-            {n === shown.length - 1 && extra > 0 ? (
-              <span className="absolute inset-0 flex items-center justify-center bg-[#0B0112]/45 text-[18px] font-semibold text-white">
-                +{extra} more
-              </span>
-            ) : null}
           </button>
-        ))}
+          {count > 1 ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setIndex((index - 1 + count) % count)}
+                aria-label="Previous photo"
+                className="absolute top-1/2 left-4 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0B0112] opacity-0 shadow-[0_6px_18px_rgba(11,1,18,0.15)] backdrop-blur transition group-hover:opacity-100 focus-visible:opacity-100"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIndex((index + 1) % count)}
+                aria-label="Next photo"
+                className="absolute top-1/2 right-4 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0B0112] opacity-0 shadow-[0_6px_18px_rgba(11,1,18,0.15)] backdrop-blur transition group-hover:opacity-100 focus-visible:opacity-100"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden />
+              </button>
+            </>
+          ) : null}
+          <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between">
+            {count > 1 ? (
+              <span className="rounded-full bg-[#0B0112]/70 px-3 py-1 text-[12px] font-semibold text-white backdrop-blur">
+                {index + 1} / {count}
+              </span>
+            ) : (
+              <span />
+            )}
+            <span className="flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[12px] font-semibold text-[#0B0112] shadow backdrop-blur">
+              <Expand className="h-3.5 w-3.5" aria-hidden /> Full screen
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* phone: swipe rail */}
