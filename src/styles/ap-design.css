@@ -1175,19 +1175,38 @@
   background: #fff;
   margin-bottom: 12px;
   padding-bottom: 0 !important;
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
 }
 .ap-checkout .address-wrapper-box-item:has(input[type='radio']:checked) {
   border-color: #611192;
   box-shadow: 0 0 0 1px #611192;
   background: #fbf7fd;
 }
-.ap-checkout .address-wrapper-box-head { padding: 12px 12px 0 18px !important; }
-.ap-checkout .address-cont-wrapper-box-area { padding: 4px 18px 16px !important; }
-.ap-checkout .address-cont-wrapper-box-area .forms-bold { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-.ap-checkout input[type='radio'] { accent-color: #611192; width: 18px; height: 18px; }
-.ap-checkout input[type='checkbox'] { accent-color: #611192; }
-.ap-checkout .address-info-wrapper input:not([type='radio']):not([type='checkbox']),
+.ap-checkout .address-wrapper-box-head {
+  padding: 12px 12px 0 18px !important;
+}
+.ap-checkout .address-cont-wrapper-box-area {
+  padding: 4px 18px 16px !important;
+}
+.ap-checkout .address-cont-wrapper-box-area .forms-bold {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ap-checkout input[type='radio'] {
+  accent-color: #611192;
+  width: 18px;
+  height: 18px;
+}
+.ap-checkout input[type='checkbox'] {
+  accent-color: #611192;
+}
+.ap-checkout
+  .address-info-wrapper
+  input:not([type='radio']):not([type='checkbox']),
 .ap-checkout .payment-section input:not([type='radio']):not([type='checkbox']),
 .ap-checkout .address-info-wrapper select,
 .ap-checkout .payment-section select {
@@ -1210,13 +1229,27 @@
   box-shadow: 0 0 0 3px rgba(97, 17, 146, 0.12);
 }
 .ap-checkout .address-info-wrapper label,
-.ap-checkout .payment-section label { font-size: 13px; font-weight: 500; color: #2a2730; }
-.ap-checkout .ap-embedded .info-area-head { margin-top: -52px; margin-bottom: 18px; }
-.ap-checkout .ap-checkout-billing .payment-section { padding-top: 0 !important; }
-.ap-checkout .ap-checkout-billing .title-line-area-section { padding-bottom: 6px !important; margin-top: -26px; }
+.ap-checkout .payment-section label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #2a2730;
+}
+.ap-checkout .ap-embedded .info-area-head {
+  margin-top: -52px;
+  margin-bottom: 18px;
+}
+.ap-checkout .ap-checkout-billing .payment-section {
+  padding-top: 0 !important;
+}
+.ap-checkout .ap-checkout-billing .title-line-area-section {
+  padding-bottom: 6px !important;
+  margin-top: -26px;
+}
 .ap-checkout .accend-link,
 .ap-checkout .address-info-wrapper button,
-.ap-checkout .payment-section button { font-weight: 600; }
+.ap-checkout .payment-section button {
+  font-weight: 600;
+}
 
 /* ---------- Order confirmation ---------- */
 .ap-confirm-hero::before,
@@ -1227,37 +1260,129 @@
   pointer-events: none;
 }
 .ap-confirm-hero::before {
-  width: 420px; height: 420px; right: -140px; top: -180px;
-  background: radial-gradient(circle, rgba(176, 127, 208, 0.55), transparent 65%);
+  width: 420px;
+  height: 420px;
+  right: -140px;
+  top: -180px;
+  background: radial-gradient(
+    circle,
+    rgba(176, 127, 208, 0.55),
+    transparent 65%
+  );
 }
 .ap-confirm-hero::after {
-  width: 300px; height: 300px; left: -120px; bottom: -200px;
+  width: 300px;
+  height: 300px;
+  left: -120px;
+  bottom: -200px;
   background: radial-gradient(circle, rgba(97, 17, 146, 0.9), transparent 70%);
 }
-.ap-confirm-tick { animation: ap-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; box-shadow: 0 0 0 8px rgba(255,255,255,0.12); }
-@keyframes ap-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ap-confirm-tick { animation: none; } }
+.ap-confirm-tick {
+  animation: ap-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.12);
+}
+@keyframes ap-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-confirm-tick {
+    animation: none;
+  }
+}
 
-.ap-confirm-steps { list-style: none; margin: 0; padding: 0; }
-.ap-confirm-steps li { position: relative; display: flex; gap: 14px; padding-bottom: 20px; }
-.ap-confirm-steps li:last-child { padding-bottom: 0; }
+.ap-confirm-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ap-confirm-steps li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 20px;
+}
+.ap-confirm-steps li:last-child {
+  padding-bottom: 0;
+}
 .ap-confirm-steps li:not(:last-child)::before {
-  content: ''; position: absolute; left: 15px; top: 34px; bottom: 2px; width: 2px; background: #ece4f1;
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 34px;
+  bottom: 2px;
+  width: 2px;
+  background: #ece4f1;
 }
 .ap-confirm-steps__dot {
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 32px; height: 32px; border-radius: 9999px; background: #f2e8f8; color: #611192;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: #f2e8f8;
+  color: #611192;
 }
-.ap-confirm-steps li.is-done .ap-confirm-steps__dot { background: #611192; color: #fff; }
+.ap-confirm-steps li.is-done .ap-confirm-steps__dot {
+  background: #611192;
+  color: #fff;
+}
 
 .ap-confirm-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  height: 46px; padding: 0 22px; border-radius: 9999px;
-  border: 1px solid #d9cde2; background: #fff; color: #3b055c;
-  font-size: 14px; font-weight: 600; transition: background 0.15s, border-color 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  border: 1px solid #d9cde2;
+  background: #fff;
+  color: #3b055c;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
-.ap-confirm-btn:hover { border-color: #611192; background: #fbf7fd; }
-.ap-confirm-btn--primary { background: #611192; border-color: #611192; color: #fff; }
-.ap-confirm-btn--primary:hover { background: #3b055c; border-color: #3b055c; }
-.ap-checkout .address-item-area .address-wrapper-box-item { border-radius: 18px !important; overflow: hidden; }
-.ap-checkout .address-item-area .address-wrapper-box-item:not(:has(input[type='radio'])) { background: #fbf8fd; border-color: #ece4f1; }
+.ap-confirm-btn:hover {
+  border-color: #611192;
+  background: #fbf7fd;
+}
+.ap-confirm-btn--primary {
+  background: #611192;
+  border-color: #611192;
+  color: #fff;
+}
+.ap-confirm-btn--primary:hover {
+  background: #3b055c;
+  border-color: #3b055c;
+}
+.ap-checkout .address-item-area .address-wrapper-box-item {
+  border-radius: 18px !important;
+  overflow: hidden;
+}
+.ap-checkout
+  .address-item-area
+  .address-wrapper-box-item:not(:has(input[type='radio'])) {
+  background: #fbf8fd;
+  border-color: #ece4f1;
+}
+.ap-pay-panel {
+  box-shadow:
+    0 1px 0 rgba(11, 1, 18, 0.04),
+    0 24px 60px -28px rgba(59, 5, 92, 0.35);
+}
+.ap-pay-panel__head {
+  background: linear-gradient(110deg, #3b055c 0%, #611192 70%, #8a3cbf 100%);
+}
+.ap-checkout .ap-card-box .StripeElement {
+  padding: 6px 0;
+}

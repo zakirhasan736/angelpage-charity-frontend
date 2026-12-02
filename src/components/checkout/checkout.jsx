@@ -27,19 +27,23 @@ import { CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { ToastService } from '@/components/elements/notifications/ToastService';
-import { fetchCart, hydrateGuestCart, clearGuestCart } from '../../store/cartSlice';
+import {
+  fetchCart,
+  hydrateGuestCart,
+  clearGuestCart,
+} from '../../store/cartSlice';
 import ShippingCarriersModal from './ShippingCarriersModal';
 import GuestPaymentMethods from './GuestPaymentMethods';
 import { storeGuestOrderToken } from '@/utils/guestOrderToken';
-import {
-  toStripeCountryCode,
-  getAddressPostcode,
-} from '@/utils/ukValidation';
+import { toStripeCountryCode, getAddressPostcode } from '@/utils/ukValidation';
 import { calculateProfitSplit } from '@/lib/profitSplit';
-import { formatMarketMoney, preferredCountryName } from '@/lib/marketPreference';
+import {
+  formatMarketMoney,
+  preferredCountryName,
+} from '@/lib/marketPreference';
 import { useLocale } from '@/i18n/LocaleProvider';
 
-const cartLineSplit = (item) => {
+const cartLineSplit = item => {
   const total = (item?.quantity || 0) * (item?.productId?.price || 0);
   const pct = item?.productId?.sellerSharePercent ?? 0;
   return calculateProfitSplit(total, pct);
@@ -168,7 +172,9 @@ const BasketPage = () => {
 
     if (isGuestCheckout) {
       if (!guestEmail.trim() || !guestName.trim()) {
-        ToastService.error('Please enter your name and email for guest checkout.');
+        ToastService.error(
+          'Please enter your name and email for guest checkout.'
+        );
         return;
       }
     }
@@ -285,11 +291,12 @@ const BasketPage = () => {
         storeGuestOrderToken(order._id, guestToken);
       }
 
-      const guestAuthConfig = isGuestCheckout && guestToken
-        ? { headers: { 'X-Guest-Order-Token': guestToken } }
-        : token
-          ? { headers: { Authorization: `Bearer ${token}` } }
-          : undefined;
+      const guestAuthConfig =
+        isGuestCheckout && guestToken
+          ? { headers: { 'X-Guest-Order-Token': guestToken } }
+          : token
+            ? { headers: { Authorization: `Bearer ${token}` } }
+            : undefined;
 
       const result = await stripe.confirmCardPayment(clientSecret, {
         payment_method: {
@@ -325,7 +332,10 @@ const BasketPage = () => {
             paymentConfirmed: false,
             ...(isGuestCheckout && guestToken ? { guestToken } : {}),
           },
-          guestAuthConfig || (token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)
+          guestAuthConfig ||
+            (token
+              ? { headers: { Authorization: `Bearer ${token}` } }
+              : undefined)
         );
         ToastService.error(result.error.message);
         return;
@@ -343,7 +353,10 @@ const BasketPage = () => {
             paymentConfirmedAt: result.paymentIntent.created * 1000,
             ...(isGuestCheckout && guestToken ? { guestToken } : {}),
           },
-          guestAuthConfig || (token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)
+          guestAuthConfig ||
+            (token
+              ? { headers: { Authorization: `Bearer ${token}` } }
+              : undefined)
         );
         if (isGuestCheckout) {
           dispatch(clearGuestCart());
@@ -376,7 +389,7 @@ const BasketPage = () => {
         seller: acc.seller + split.sellerProfit,
       };
     },
-    { charity: 0, platform: 0, seller: 0 },
+    { charity: 0, platform: 0, seller: 0 }
   );
 
   const charityProfit = cartTotals.charity;
@@ -405,7 +418,9 @@ const BasketPage = () => {
   ];
   const itemCount = cartItems.reduce((n, i) => n + (i.quantity || 0), 0);
   const shareOf = n =>
-    totalProductPrice > 0 ? Math.max(0, Math.round((n / totalProductPrice) * 100)) : 0;
+    totalProductPrice > 0
+      ? Math.max(0, Math.round((n / totalProductPrice) * 100))
+      : 0;
 
   const payLabel = loading ? 'Processing…' : `Pay ${money(grandTotal)}`;
   const PayButton = ({ className = '' }) => (
@@ -435,7 +450,13 @@ const BasketPage = () => {
             <li key={item.productId?._id} className="flex items-center gap-3">
               <span className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xl bg-[#F6EEFA]">
                 {item.productId?.images?.[0]?.url ? (
-                  <Image src={item.productId.images[0].url} alt="" fill sizes="48px" className="object-cover" />
+                  <Image
+                    src={item.productId.images[0].url}
+                    alt=""
+                    fill
+                    sizes="48px"
+                    className="object-cover"
+                  />
                 ) : null}
                 {item.quantity > 1 ? (
                   <span className="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0B0112] px-1 text-[10px] font-semibold text-white">
@@ -452,19 +473,27 @@ const BasketPage = () => {
             </li>
           ))}
           {cartItems.length > 4 ? (
-            <li className="text-[13px] text-[#6B686E]">and {cartItems.length - 4} more</li>
+            <li className="text-[13px] text-[#6B686E]">
+              and {cartItems.length - 4} more
+            </li>
           ) : null}
         </ul>
 
         <dl className="mt-5 space-y-2.5 border-t border-[#F0EBF2] pt-4 text-[14px]">
           <div className="flex justify-between">
-            <dt className="text-[#5C5560]">Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})</dt>
-            <dd className="text-[#0B0112] tabular-nums">{money(totalProductPrice)}</dd>
+            <dt className="text-[#5C5560]">
+              Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
+            </dt>
+            <dd className="text-[#0B0112] tabular-nums">
+              {money(totalProductPrice)}
+            </dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-[#5C5560]">Delivery</dt>
             <dd className="text-[#0B0112] tabular-nums">
-              {shippingSelection.carrierCode ? money(shipmentCost) : 'Arranged by seller'}
+              {shippingSelection.carrierCode
+                ? money(shipmentCost)
+                : 'Arranged by seller'}
             </dd>
           </div>
           <div className="flex items-baseline justify-between border-t border-[#F0EBF2] pt-3">
@@ -481,12 +510,21 @@ const BasketPage = () => {
           <HeartHandshake className="h-5 w-5" aria-hidden />
           {money(charityProfit)} goes to charity
         </p>
-        <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-white/15" aria-hidden>
+        <div
+          className="mt-3 flex h-2 overflow-hidden rounded-full bg-white/15"
+          aria-hidden
+        >
           <span className="flex-1 bg-white" />
           {sellerProfit > 0 ? (
-            <span className="ml-[2px] bg-[#6FE0C3]" style={{ width: `${shareOf(sellerProfit)}%` }} />
+            <span
+              className="ml-[2px] bg-[#6FE0C3]"
+              style={{ width: `${shareOf(sellerProfit)}%` }}
+            />
           ) : null}
-          <span className="ml-[2px] bg-[#F7C77E]" style={{ width: `${shareOf(adminFee)}%` }} />
+          <span
+            className="ml-[2px] bg-[#F7C77E]"
+            style={{ width: `${shareOf(adminFee)}%` }}
+          />
         </div>
         <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-white/80">
           <div className="flex items-center gap-1.5">
@@ -510,18 +548,22 @@ const BasketPage = () => {
         <PayButton />
         {missing.length && !loading ? (
           <p className="mt-2.5 text-center text-[12.5px] text-[#6B686E]">
-            Add {missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} to continue.
+            Add {missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} to
+            continue.
           </p>
         ) : null}
         <ul className="mt-4 space-y-2 text-[12.5px] text-[#5C5560]">
           <li className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#00977A]" aria-hidden /> Secure card payment by Stripe
+            <ShieldCheck className="h-4 w-4 text-[#00977A]" aria-hidden />{' '}
+            Secure card payment by Stripe
           </li>
           <li className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-[#00977A]" aria-hidden /> Payment held until your items arrive
+            <Lock className="h-4 w-4 text-[#00977A]" aria-hidden /> Payment held
+            until your items arrive
           </li>
           <li className="flex items-center gap-2">
-            <BadgeCheck className="h-4 w-4 text-[#00977A]" aria-hidden /> Every charity is verified
+            <BadgeCheck className="h-4 w-4 text-[#00977A]" aria-hidden /> Every
+            charity is verified
           </li>
         </ul>
       </div>
@@ -536,7 +578,9 @@ const BasketPage = () => {
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F2E8F8]">
               <ShoppingBag className="h-6 w-6 text-[#611192]" aria-hidden />
             </span>
-            <h1 className="mt-4 font-primary text-[30px] text-[#0B0112]">Your basket is empty</h1>
+            <h1 className="mt-4 font-primary text-[30px] text-[#0B0112]">
+              Your basket is empty
+            </h1>
             <p className="mt-2 text-[15px] text-[#6B686E]">
               Find something you love; every purchase funds a charity.
             </p>
@@ -551,25 +595,53 @@ const BasketPage = () => {
           <>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <Link href="/product" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6B686E] hover:text-[#611192]">
+                <Link
+                  href="/product"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6B686E] hover:text-[#611192]"
+                >
                   <ArrowLeft className="h-4 w-4" aria-hidden /> Keep shopping
                 </Link>
                 <h1 className="mt-2 font-primary text-[40px] leading-none text-[#0B0112] md:text-[34px] sm:text-[30px]">
                   Checkout
                 </h1>
               </div>
-              <ol className="flex items-center gap-2 text-[13px] sm:w-full sm:gap-1 sm:text-[12px]" aria-label="Checkout progress">
+              <ol
+                className="flex items-center gap-2 text-[13px] sm:w-full sm:gap-1 sm:text-[12px]"
+                aria-label="Checkout progress"
+              >
                 {steps.map((st, i) => (
-                  <li key={st.label} className={`flex items-center gap-2 sm:gap-1.5 ${i < steps.length - 1 ? 'sm:flex-1' : ''}`}>
+                  <li
+                    key={st.label}
+                    className={`flex items-center gap-2 sm:gap-1.5 ${i < steps.length - 1 ? 'sm:flex-1' : ''}`}
+                  >
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
-                        st.done ? 'bg-[#611192] text-white' : 'bg-white text-[#6B686E] ring-1 ring-[#E2DDE5]'
+                        st.done
+                          ? 'bg-[#611192] text-white'
+                          : 'bg-white text-[#6B686E] ring-1 ring-[#E2DDE5]'
                       }`}
                     >
-                      {st.done ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
+                      {st.done ? (
+                        <Check className="h-4 w-4" aria-hidden />
+                      ) : (
+                        i + 1
+                      )}
                     </span>
-                    <span className={st.done ? 'font-semibold text-[#0B0112]' : 'text-[#6B686E]'}>{st.label}</span>
-                    {i < steps.length - 1 ? <span className="mx-1 h-px w-8 bg-[#E2DDE5] sm:mx-0.5 sm:w-auto sm:min-w-3 sm:flex-1" aria-hidden /> : null}
+                    <span
+                      className={
+                        st.done
+                          ? 'font-semibold text-[#0B0112]'
+                          : 'text-[#6B686E]'
+                      }
+                    >
+                      {st.label}
+                    </span>
+                    {i < steps.length - 1 ? (
+                      <span
+                        className="mx-1 h-px w-8 bg-[#E2DDE5] sm:mx-0.5 sm:w-auto sm:min-w-3 sm:flex-1"
+                        aria-hidden
+                      />
+                    ) : null}
                   </li>
                 ))}
               </ol>
@@ -578,43 +650,71 @@ const BasketPage = () => {
             {isGuestCheckout ? (
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-5 py-3.5 ring-1 ring-[#EEE8F1]">
                 <p className="text-[14px] text-[#474648]">
-                  Have an account? Sign in to use your saved addresses and track orders.
+                  Have an account? Sign in to use your saved addresses and track
+                  orders.
                 </p>
-                <Link href="/auth/login?callbackUrl=/checkout" className="text-[14px] font-semibold text-[#611192] hover:underline">
+                <Link
+                  href="/auth/login?callbackUrl=/checkout"
+                  className="text-[14px] font-semibold text-[#611192] hover:underline"
+                >
                   Sign in
                 </Link>
               </div>
             ) : null}
 
             {/* phone: collapsible summary at the top */}
-            <details className="group mt-5 hidden rounded-2xl bg-white ring-1 ring-[#EEE8F1] md:block">
+            <details className="group mt-5 hidden rounded-2xl bg-white ring-1 ring-[#EEE8F1] sm:block">
               <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center gap-2 text-[14px] font-semibold text-[#611192]">
                   <ShoppingBag className="h-4.5 w-4.5" aria-hidden />
                   <span className="group-open:hidden">Show order summary</span>
-                  <span className="hidden group-open:inline">Hide order summary</span>
-                  <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
+                  <span className="hidden group-open:inline">
+                    Hide order summary
+                  </span>
+                  <ChevronDown
+                    className="h-4 w-4 transition group-open:rotate-180"
+                    aria-hidden
+                  />
                 </span>
-                <span className="text-[16px] font-semibold text-[#0B0112] tabular-nums">{money(grandTotal)}</span>
+                <span className="text-[16px] font-semibold text-[#0B0112] tabular-nums">
+                  {money(grandTotal)}
+                </span>
               </summary>
               <div className="border-t border-[#F0EBF2] p-3">{summary}</div>
             </details>
 
-            <div className="mt-6 grid grid-cols-[minmax(0,1fr)_400px] items-start gap-8 laptop-m:grid-cols-[minmax(0,1fr)_360px] md:grid-cols-1">
+            <div className="mt-6 grid grid-cols-[minmax(0,1fr)_440px] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px] md:grid-cols-1 md:gap-4">
               <div className="space-y-4">
-                <Step n={1} title="Your items" done={!isCartLoading && cartItems.length > 0}>
-                  <CheckoutItems items={cartItems} loading={isCartLoading} money={money} />
+                <Step
+                  n={1}
+                  title="Your items"
+                  done={!isCartLoading && cartItems.length > 0}
+                >
+                  <CheckoutItems
+                    items={cartItems}
+                    loading={isCartLoading}
+                    money={money}
+                  />
                 </Step>
 
                 <Step
                   n={2}
                   title="Contact details"
                   done={contactDone}
-                  hint={isGuestCheckout ? "We'll send your receipt and delivery updates here." : undefined}
+                  hint={
+                    isGuestCheckout
+                      ? "We'll send your receipt and delivery updates here."
+                      : undefined
+                  }
                 >
                   {isGuestCheckout ? (
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
-                      <Field label="Full name" autoComplete="name" value={guestName} onChange={e => setGuestName(e.target.value)} />
+                      <Field
+                        label="Full name"
+                        autoComplete="name"
+                        value={guestName}
+                        onChange={e => setGuestName(e.target.value)}
+                      />
                       <Field
                         label="Email"
                         type="email"
@@ -622,42 +722,65 @@ const BasketPage = () => {
                         inputMode="email"
                         value={guestEmail}
                         onChange={e => setGuestEmail(e.target.value)}
-                        error={guestEmail && !emailOk ? 'Check the email address.' : ''}
+                        error={
+                          guestEmail && !emailOk
+                            ? 'Check the email address.'
+                            : ''
+                        }
                       />
                     </div>
                   ) : (
                     <p className="flex items-center gap-2 text-[14px] text-[#474648]">
-                      <UserRound className="h-4.5 w-4.5 text-[#611192]" aria-hidden />
-                      Signed in as <span className="font-semibold text-[#0B0112]">{session?.user?.email}</span>
+                      <UserRound
+                        className="h-4.5 w-4.5 text-[#611192]"
+                        aria-hidden
+                      />
+                      Signed in as{' '}
+                      <span className="font-semibold text-[#0B0112]">
+                        {session?.user?.email}
+                      </span>
                     </p>
                   )}
                 </Step>
 
                 <Step n={3} title="Delivery address" done={addressDone}>
-                  <ShippingAddress setSelectedAddress={setSelectedAddress} embedded />
+                  <ShippingAddress
+                    setSelectedAddress={setSelectedAddress}
+                    embedded
+                  />
                 </Step>
 
                 <Step
                   n={4}
                   title="Delivery"
                   done={addressDone}
-                  hint={addressDone ? undefined : 'Add a delivery address first.'}
+                  hint={
+                    addressDone ? undefined : 'Add a delivery address first.'
+                  }
                 >
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
                     <button
                       type="button"
                       onClick={() => {
-                        setShippingSelection({ carrierCode: '', serviceCode: '' });
+                        setShippingSelection({
+                          carrierCode: '',
+                          serviceCode: '',
+                        });
                         setShipmentCost(0);
                       }}
                       aria-pressed={!shippingSelection.carrierCode}
                       className={`rounded-2xl p-4 text-left ring-1 transition ${!shippingSelection.carrierCode ? 'bg-[#FBF7FD] ring-2 ring-[#611192]' : 'bg-white ring-[#E2DDE5] hover:ring-[#611192]'}`}
                     >
                       <span className="flex items-center gap-2 text-[14.5px] font-semibold text-[#0B0112]">
-                        <Truck className="h-4.5 w-4.5 text-[#611192]" aria-hidden /> Arranged by the seller
+                        <Truck
+                          className="h-4.5 w-4.5 text-[#611192]"
+                          aria-hidden
+                        />{' '}
+                        Arranged by the seller
                       </span>
                       <span className="mt-1 block text-[13px] text-[#6B686E]">
-                        The seller ships it and shares tracking. Nothing extra to pay now.
+                        The seller ships it and shares tracking. Nothing extra
+                        to pay now.
                       </span>
                     </button>
                     <button
@@ -669,60 +792,132 @@ const BasketPage = () => {
                     >
                       <span className="flex items-center justify-between gap-2 text-[14.5px] font-semibold text-[#0B0112]">
                         <span className="flex items-center gap-2">
-                          <PackageCheck className="h-4.5 w-4.5 text-[#611192]" aria-hidden /> Choose a carrier
+                          <PackageCheck
+                            className="h-4.5 w-4.5 text-[#611192]"
+                            aria-hidden
+                          />{' '}
+                          Choose a carrier
                         </span>
-                        {shippingSelection.carrierCode ? <span className="tabular-nums">{money(shipmentCost)}</span> : null}
+                        {shippingSelection.carrierCode ? (
+                          <span className="tabular-nums">
+                            {money(shipmentCost)}
+                          </span>
+                        ) : null}
                       </span>
                       <span className="mt-1 block text-[13px] text-[#6B686E]">
-                        {shippingSelection.carrierCode ? 'Tap to change carrier or speed.' : 'Pick a carrier and speed; the rate is added to your total.'}
+                        {shippingSelection.carrierCode
+                          ? 'Tap to change carrier or speed.'
+                          : 'Pick a carrier and speed; the rate is added to your total.'}
                       </span>
                     </button>
                   </div>
                 </Step>
-
-                <Step n={5} title="Payment" done={billingDone && cardComplete}>
-                  <div className="rounded-2xl bg-white p-4 ring-1 ring-[#E2DDE5] focus-within:ring-2 focus-within:ring-[#611192]">
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-[14px] font-semibold text-[#0B0112]">
-                        <CreditCard className="h-4.5 w-4.5 text-[#611192]" aria-hidden /> Card
-                      </span>
-                      <span className="flex items-center gap-1 text-[11px] font-semibold tracking-wide text-[#8A888C]">
-                        <Lock className="h-3.5 w-3.5" aria-hidden /> Secured by Stripe
-                      </span>
-                    </div>
-                    <CardElement
-                      options={CARD_ELEMENT_OPTIONS}
-                      onChange={e => {
-                        setCardComplete(Boolean(e.complete));
-                        setCardError(e.error?.message || '');
-                      }}
-                    />
-                  </div>
-                  {cardError ? (
-                    <p className="mt-2 text-[13px] text-[#B42318]" role="alert">{cardError}</p>
-                  ) : null}
-                  <div className="ap-checkout-billing mt-5">
-                    <p className="text-[14px] font-semibold text-[#0B0112]">Billing details</p>
-                    {isGuestCheckout ? (
-                      <GuestPaymentMethods
-                        setSelectedPaymentMethod={setSelectedPaymentMethod}
-                        selectedAddress={selectedAddress}
-                        guestName={guestName}
-                        embedded
-                      />
-                    ) : (
-                      <PaymentMethodsArea
-                        setSelectedPaymentMethod={setSelectedPaymentMethod}
-                        selectedShippingAddress={selectedAddress}
-                        embedded
-                      />
-                    )}
-                  </div>
-                </Step>
               </div>
 
-              <aside className="sticky top-6 md:hidden" aria-label="Order summary">
-                {summary}
+              <aside
+                className="space-y-4"
+                aria-label="Payment and order summary"
+              >
+                <section
+                  className="ap-pay-panel overflow-hidden rounded-[28px] bg-white ring-1 ring-[#EEE8F1]"
+                  aria-labelledby="step-5"
+                >
+                  <div className="ap-pay-panel__head flex items-center justify-between gap-3 px-6 py-4 sm:px-5">
+                    <span className="flex items-center gap-3">
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${
+                          billingDone && cardComplete
+                            ? 'bg-white text-[#611192]'
+                            : 'bg-white/15 text-white'
+                        }`}
+                        aria-hidden
+                      >
+                        {billingDone && cardComplete ? (
+                          <Check className="h-4 w-4" />
+                        ) : (
+                          5
+                        )}
+                      </span>
+                      <h2
+                        id="step-5"
+                        className="text-[18px] font-semibold text-white!"
+                      >
+                        Payment
+                      </h2>
+                    </span>
+                    <span className="flex items-center gap-1.5 text-[12px] font-medium text-white/75">
+                      <Lock className="h-3.5 w-3.5" aria-hidden /> Encrypted by
+                      Stripe
+                    </span>
+                  </div>
+                  <div className="p-6 sm:p-5">
+                    <div className="ap-card-box rounded-2xl bg-[#FBF9FC] p-4 ring-1 ring-[#E2DDE5] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#611192]">
+                      <div className="mb-3 flex items-center justify-between">
+                        <span className="flex items-center gap-2 text-[14px] font-semibold text-[#0B0112]">
+                          <CreditCard
+                            className="h-4.5 w-4.5 text-[#611192]"
+                            aria-hidden
+                          />{' '}
+                          Card details
+                        </span>
+                        <span
+                          className="flex items-center gap-1"
+                          aria-label="Visa, Mastercard, American Express and Discover accepted"
+                        >
+                          {['VISA', 'MC', 'AMEX', 'DISC'].map(b => (
+                            <span
+                              key={b}
+                              className="rounded-md bg-[#F4F1F6] px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-[#5C5560]"
+                              aria-hidden
+                            >
+                              {b}
+                            </span>
+                          ))}
+                        </span>
+                      </div>
+                      <CardElement
+                        options={CARD_ELEMENT_OPTIONS}
+                        onChange={e => {
+                          setCardComplete(Boolean(e.complete));
+                          setCardError(e.error?.message || '');
+                        }}
+                      />
+                    </div>
+                    {cardError ? (
+                      <p
+                        className="mt-2 text-[13px] text-[#B42318]"
+                        role="alert"
+                      >
+                        {cardError}
+                      </p>
+                    ) : null}
+                    <p className="mt-2 text-[12px] text-[#8A888C]">
+                      Card number, expiry date and the 3–4 digit security code.
+                      Your card details go straight to Stripe and are never
+                      stored by Angelpage.
+                    </p>
+                    <div className="ap-checkout-billing mt-6 border-t border-[#F0EBF2] pt-5">
+                      <p className="text-[14px] font-semibold text-[#0B0112]">
+                        Billing details
+                      </p>
+                      {isGuestCheckout ? (
+                        <GuestPaymentMethods
+                          setSelectedPaymentMethod={setSelectedPaymentMethod}
+                          selectedAddress={selectedAddress}
+                          guestName={guestName}
+                          embedded
+                        />
+                      ) : (
+                        <PaymentMethodsArea
+                          setSelectedPaymentMethod={setSelectedPaymentMethod}
+                          selectedShippingAddress={selectedAddress}
+                          embedded
+                        />
+                      )}
+                    </div>
+                  </div>
+                </section>
+                <div className="sm:hidden">{summary}</div>
               </aside>
             </div>
           </>
@@ -737,7 +932,8 @@ const BasketPage = () => {
         >
           {missing.length && !loading ? (
             <p className="mb-1.5 truncate text-center text-[12px] text-[#6B686E]">
-              Add {missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} to continue
+              Add {missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} to
+              continue
             </p>
           ) : null}
           <PayButton className="h-13" />
@@ -765,7 +961,10 @@ const BasketPage = () => {
 /** A numbered checkout step card. */
 function Step({ n, title, done, hint, children }) {
   return (
-    <section className="rounded-[24px] bg-white p-6 ring-1 ring-[#EEE8F1] sm:p-5" aria-labelledby={`step-${n}`}>
+    <section
+      className="rounded-[24px] bg-white p-6 ring-1 ring-[#EEE8F1] sm:p-5"
+      aria-labelledby={`step-${n}`}
+    >
       <div className="mb-4 flex items-center gap-3">
         <span
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${
@@ -776,7 +975,12 @@ function Step({ n, title, done, hint, children }) {
           {done ? <Check className="h-4 w-4" /> : n}
         </span>
         <div className="min-w-0">
-          <h2 id={`step-${n}`} className="text-[18px] font-semibold text-[#0B0112]">{title}</h2>
+          <h2
+            id={`step-${n}`}
+            className="text-[18px] font-semibold text-[#0B0112]"
+          >
+            {title}
+          </h2>
           {hint ? <p className="text-[13px] text-[#6B686E]">{hint}</p> : null}
         </div>
       </div>
@@ -789,12 +993,16 @@ function Step({ n, title, done, hint, children }) {
 function Field({ label, error, ...props }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[13px] font-medium text-[#2A2730]">{label}</span>
+      <span className="mb-1.5 block text-[13px] font-medium text-[#2A2730]">
+        {label}
+      </span>
       <input
         {...props}
         className={`h-12 w-full rounded-xl border bg-white px-4 text-[15px] text-[#0B0112] outline-none transition focus:border-[#611192] focus:ring-2 focus:ring-[#611192]/15 ${error ? 'border-[#B42318]' : 'border-[#E2DDE5]'}`}
       />
-      {error ? <span className="mt-1 block text-[12.5px] text-[#B42318]">{error}</span> : null}
+      {error ? (
+        <span className="mt-1 block text-[12.5px] text-[#B42318]">{error}</span>
+      ) : null}
     </label>
   );
 }
