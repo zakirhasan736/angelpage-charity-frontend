@@ -28,7 +28,7 @@ const sanitizePaymentPayload = (payment, billingAddress, useShippingAsBilling) =
   return payload;
 };
 
-const PaymentInfoForm = ({ setSelectedPaymentMethod, selectedShippingAddress }) => {
+const PaymentInfoForm = ({ setSelectedPaymentMethod, selectedShippingAddress, embedded = false }) => {
   const { data: session, status } = useSession() || {};
   const [paymentMethods, setPaymentMethods] = useState([]);
   const [addresses, setAddresses] = useState([]);
@@ -220,7 +220,7 @@ const PaymentInfoForm = ({ setSelectedPaymentMethod, selectedShippingAddress }) 
   return (
     <div className="payment-section pt-6 pb-0">
       <div className="title-line-area-section flex pb-[13px] justify-between items-center gap-3 w-full border-0!">
-        <p className="body-bold-regular">Payment Methods</p>
+        {embedded ? <span /> : <p className="body-bold-regular">Payment Methods</p>}
         <Button
           variant="accend-link"
           className="underline text-primary-color-100!"
@@ -231,8 +231,8 @@ const PaymentInfoForm = ({ setSelectedPaymentMethod, selectedShippingAddress }) 
       </div>
 
       <p className="body-small text-mono-80 mb-4">
-        Card payments are processed securely by Stripe at checkout. Do not enter
-        card numbers here.
+        Saved billing name and address for your card. Card numbers go in the
+        secure card box above and are never stored here.
       </p>
 
       {isAdding && (

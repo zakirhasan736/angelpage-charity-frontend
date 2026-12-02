@@ -53,7 +53,7 @@ const writeGuestAddresses = items => {
 
 
 
-const ShippingAddress = ({ setSelectedAddress }) => {
+const ShippingAddress = ({ setSelectedAddress, embedded = false }) => {
 
   const { data: session, status } = useSession() || {};
 
@@ -490,11 +490,11 @@ const ShippingAddress = ({ setSelectedAddress }) => {
 
   return (
 
-    <div className="address-info-wrapper pt-10">
-
-      <div className="info-area-head mb-4 flex items-center justify-between gap-4">
-
-        <h3 className="h5 font-primary text-mono-100">Shipping Address</h3>
+    <div className={`address-info-wrapper ${embedded ? 'ap-embedded' : 'pt-10'}`}>
+      <div className={`info-area-head mb-4 flex items-center gap-4 ${embedded ? 'justify-end' : 'justify-between'}`}>
+        {embedded ? null : (
+          <h3 className="h5 font-primary text-mono-100">Shipping Address</h3>
+        )}
 
         <Button
 
@@ -636,6 +636,16 @@ const ShippingAddress = ({ setSelectedAddress }) => {
 
               />
 
+              <Input
+                className="flex flex-col py-2"
+                label="State / province"
+                autoComplete="address-level1"
+                value={newAddress.state || ''}
+                onChange={e =>
+                  setNewAddress({ ...newAddress, state: e.target.value })
+                }
+              />
+
               <label className="flex flex-col py-2 text-body-small">
                 Country
                 <select
@@ -655,7 +665,7 @@ const ShippingAddress = ({ setSelectedAddress }) => {
 
                 className="flex flex-col py-2"
 
-                label="Postcode"
+                label="ZIP / postcode"
 
                 value={newAddress.postcode}
 
@@ -743,17 +753,15 @@ const ShippingAddress = ({ setSelectedAddress }) => {
 
               <div className="address-cont-wrapper-box-area px-[25px] pt-[17px] pb-[21px]">
 
-                <p className="text-mono-80! forms-bold mb-1">Shipping to</p>
-
+                <p className="text-mono-80! forms-bold mb-1">Deliver to</p>
                 <p className="body-bold-small">{address.name}</p>
-
                 <p className="body-small block">{address.address}</p>
-
-                <p className="body-small block">{address.city}</p>
-
+                <p className="body-small block">
+                  {[address.city, [address.state, address.postcode || address.postCode].filter(Boolean).join(' ')]
+                    .filter(Boolean)
+                    .join(', ')}
+                </p>
                 <p className="body-small block">{address.country}</p>
-
-                <p className="body-small block">{address.postcode}</p>
 
               </div>
 
