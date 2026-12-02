@@ -1,36 +1,4 @@
 {
- "mode": "pexels_final",
- "batch": "blog-swap",
- "items": [
-  {
-   "src": "ev-walk",
-   "i": 2,
-   "out": "blog-volunteers",
-   "kind": "wide",
-   "focus": [
-    0.5,
-    0.4
-   ]
-  },
-  {
-   "src": "ev-relief",
-   "i": 5,
-   "out": "blog-delivery",
-   "kind": "wide",
-   "focus": [
-    0.5,
-    0.45
-   ]
-  },
-  {
-   "src": "ev-hands",
-   "i": 5,
-   "out": "blog-team",
-   "kind": "wide",
-   "focus": [
-    0.5,
-    0.4
-   ]
-  }
- ]
+ "mode": "pexels_pool",
+ "batch": "events-40"
 }
