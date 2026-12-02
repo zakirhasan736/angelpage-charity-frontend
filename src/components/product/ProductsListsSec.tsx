@@ -16,6 +16,7 @@ import {
 import { useShopFilter } from '@/components/product/ShopFilterContext';
 import ProductList from '@/components/product/ProductList';
 import ProductSkeletonCard from '../common/cards/product/productskeletonCard';
+import FilterBar from '@/components/product/shop/FilterBar';
 import ShopFilters, {
   DELIVERY_LABELS,
   EMPTY_FILTERS,
@@ -331,6 +332,7 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
       value={filters}
       onChange={setFilters}
       hideCategory={hasCategoryFilter}
+      chips
     />
   );
   const clearAll = () => setFilters(EMPTY_FILTERS);
@@ -388,10 +390,18 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
         </div>
       ) : null}
 
-      {/* Sticky toolbar */}
-      <div className="sticky top-0 z-30 mt-5 border-y border-[#EEEAF0] bg-white/90 backdrop-blur-xl sm:mt-4">
-        <div className="custom-container flex h-[68px] items-center justify-between gap-3 sm:h-[60px]">
+      {/* Sticky toolbar: filter dropdowns on desktop, a Filters button below 992px */}
+      <div className="ap-shop-toolbar sticky top-0 z-30 mt-5 border-y border-[#EEEAF0] bg-white/90 backdrop-blur-xl sm:mt-4">
+        <div className="custom-container flex min-h-[68px] items-center justify-between gap-4 py-3 sm:min-h-[60px] sm:py-2">
           <div className="flex min-w-0 items-center gap-3">
+            <div className="md:hidden">
+              <FilterBar
+                products={products}
+                value={filters}
+                onChange={setFilters}
+                hideCategory={hasCategoryFilter}
+              />
+            </div>
             <button
               type="button"
               onClick={() => setSheet(true)}
@@ -405,8 +415,10 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
                 </span>
               ) : null}
             </button>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
             <p
-              className="truncate text-[14px] text-[#5C5560] sm:hidden"
+              className="text-[14px] whitespace-nowrap text-[#5C5560] sm:hidden"
               aria-live="polite"
             >
               {loading ? (
@@ -417,14 +429,9 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
                     {results.length.toLocaleString('en-US')}
                   </span>{' '}
                   {results.length === 1 ? 'item' : 'items'}
-                  {chips.length
-                    ? ` of ${products.length.toLocaleString('en-US')}`
-                    : ''}
                 </>
               )}
             </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
             <SortMenu value={sort} onChange={setSort} />
             <div
               className="flex h-11 items-center rounded-full border border-[#E2DDE5] bg-white p-1"
@@ -452,29 +459,7 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
       </div>
 
       <div className="custom-container pt-6 sm:pt-4">
-        <div className="flex items-start gap-10 lg:gap-7">
-          {/* Desktop filter rail */}
-          <aside
-            aria-label="Filters"
-            className="sticky top-[92px] max-h-[calc(100vh-110px)] w-[264px] shrink-0 overflow-y-auto pr-2 md:hidden"
-          >
-            <div className="flex items-center justify-between pb-1">
-              <h2 className="text-[13px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
-                Filters
-              </h2>
-              {chips.length ? (
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className="text-[13px] font-semibold text-[#611192] hover:underline"
-                >
-                  Clear all
-                </button>
-              ) : null}
-            </div>
-            {filterPanel}
-          </aside>
-
+        <div className="flex items-start">
           <div className="min-w-0 flex-1">
             {chips.length ? (
               <div className="ap-no-scrollbar mb-5 flex items-center gap-2 overflow-x-auto sm:mb-4">

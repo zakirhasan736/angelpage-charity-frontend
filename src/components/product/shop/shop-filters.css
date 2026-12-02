@@ -1,0 +1,75 @@
+/* Desktop filter bar */
+.ap-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 14px 0 18px;
+  border-radius: 9999px;
+  border: 1px solid #e2dde5;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2a2330;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.ap-filter-btn:hover {
+  border-color: #611192;
+}
+.ap-filter-btn.is-open {
+  border-color: #611192;
+  box-shadow: 0 0 0 3px rgba(97, 17, 146, 0.12);
+}
+.ap-filter-btn.is-active {
+  border-color: #611192;
+  background: #f6eefb;
+  color: #3b055c;
+  font-weight: 600;
+}
+.ap-filter-btn__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: #611192;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ap-filter-pop {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 10px);
+  z-index: 40;
+  width: 340px;
+  max-height: min(460px, calc(100vh - 220px));
+  overflow-y: auto;
+  border-radius: 22px;
+  background: #fff;
+  padding: 18px;
+  box-shadow:
+    0 30px 60px -20px rgba(59, 5, 92, 0.35),
+    0 0 0 1px #ece5f1;
+  animation: ap-pop-in 0.16s ease-out both;
+}
+@keyframes ap-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-filter-pop {
+    animation: none;
+  }
+}

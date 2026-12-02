@@ -1136,12 +1136,20 @@
 /* Shop listing grid (/product, /shop/…): 3 or 4 per row on desktop, 1 or 2 on phones */
 .ap-shop-grid .product-list {
   display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 36px 20px !important;
 }
 .ap-shop-grid--dense .product-list {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   gap: 28px 16px !important;
+}
+@media (max-width: 1170px) {
+  .ap-shop-grid .product-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .ap-shop-grid--dense .product-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
 }
 @media (max-width: 767px) {
   .ap-shop-grid .product-list {
