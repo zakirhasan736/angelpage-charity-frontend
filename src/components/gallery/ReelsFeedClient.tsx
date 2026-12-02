@@ -42,6 +42,8 @@ export type ReelItem = {
   kind: string;
   tags?: string[];
   authorName?: string;
+  /** sample reel from the demo seed */
+  isDemo?: boolean;
   authorAvatar?: string;
   viewCount?: number;
   charityId?: string;
@@ -616,6 +618,11 @@ export default function ReelsFeedClient({
                               {r.charityName ||
                                 r.authorName ||
                                 'Angelpage community'}
+                              {r.isDemo ? (
+                                <span className="ml-2 inline-flex rounded-full bg-white/20 px-2 py-0.5 align-middle text-[10px] font-semibold tracking-[0.12em] uppercase">
+                                  Sample
+                                </span>
+                              ) : null}
                             </p>
                             {r.charityName && r.authorName ? (
                               <p className="truncate text-[12px] text-white/70">

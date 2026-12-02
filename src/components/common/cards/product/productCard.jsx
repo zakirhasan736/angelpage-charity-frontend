@@ -48,6 +48,7 @@ const ProductCard = ({
   affiliateUrl,
   ebayAffiliateUrl,
   ebayItemId,
+  isDemo = false,
 }) => {
   const dispatch = useDispatch();
   const { t, locale } = useLocale();
@@ -169,10 +170,16 @@ const ProductCard = ({
         </div>
 
         <span
-          className={`ap-chip ap-chip--glass absolute top-3 left-3 h-7! max-w-[calc(100%-64px)] truncate px-2.5! text-[11px]! text-[#3B055C]! ${partner ? '' : 'max-[767px]:hidden'}`}
+          className={`ap-chip ap-chip--glass absolute top-3 left-3 h-7! max-w-[calc(100%-64px)] truncate px-2.5! text-[11px]! text-[#3B055C]! ${partner ? '' : 'max-[767px]:hidden'} ${isDemo ? 'hidden!' : ''}`}
         >
           {partner ? `Sold on ${partner.name}` : areaLabel}
         </span>
+
+        {isDemo ? (
+          <span className="absolute top-3 left-3 rounded-full bg-[#0B0112]/80 px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-white uppercase backdrop-blur">
+            Sample
+          </span>
+        ) : null}
 
         <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center gap-2">
           <Image
@@ -250,6 +257,10 @@ const ProductCard = ({
                 <path d="M7 17 17 7M9 7h8v8" />
               </svg>
             </a>
+          ) : isDemo ? (
+            <span className="inline-flex h-10 items-center rounded-full bg-[#F4F1F6] px-4 text-[12px] font-medium text-[#6B686E]">
+              Not for sale
+            </span>
           ) : isAddedToCart ? (
             <Button
               variant="accent"

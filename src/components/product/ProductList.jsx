@@ -25,12 +25,14 @@ const ProductList = ({ products, isLoggedIn }) => {
                 key={product.id || `product-${index}`}
                 id={product._id}
                 slug={product.slug}
+                isDemo={Boolean(product.isDemo)}
                 charityImageSrc={
                   product.charity?.profileImage ||
                   '/images/icons/elisp-profile-default-img.svg'
                 }
                 charityImageAlt={
-                  product.charity?.charityName || 'Charity Image'
+                  product.charity?.charityName ||
+                  (product.isDemo ? 'Sample listing' : 'Verified charity')
                 }
                 images={
                   product.images ||

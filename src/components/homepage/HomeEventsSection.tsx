@@ -105,6 +105,11 @@ function Featured({ event }: { event: CommunityEventRecord }) {
         <span className="absolute top-4 left-4 flex gap-2">
           <TypeChip type={type} glass />
           <EventStatus event={event} timing={timing} />
+          {event.isDemo ? (
+            <span className="inline-flex h-7 items-center rounded-full bg-[#0B0112]/80 px-2.5 text-[10px] font-semibold tracking-[0.12em] text-white uppercase backdrop-blur">
+              Sample
+            </span>
+          ) : null}
         </span>
       </Link>
       <div className="flex flex-1 flex-col p-7 md:p-6 sm:p-5">
@@ -143,17 +148,19 @@ function Featured({ event }: { event: CommunityEventRecord }) {
               </div>
               {timing !== 'ended' ? (
                 <div className="flex gap-2 sm:w-full">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      router.push(
-                        buildDonationCheckoutUrl(event, { amount: 50 })
-                      )
-                    }
-                    className="inline-flex h-12 items-center gap-2 rounded-full bg-[#611192] px-6 text-[14.5px] font-semibold text-white shadow-[0_10px_24px_rgba(97,17,146,0.28)] transition hover:bg-[#4C0D73] sm:flex-1 sm:justify-center"
-                  >
-                    <HandHeart className="h-4 w-4" aria-hidden /> Donate
-                  </button>
+                  {event.isDemo ? null : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        router.push(
+                          buildDonationCheckoutUrl(event, { amount: 50 })
+                        )
+                      }
+                      className="inline-flex h-12 items-center gap-2 rounded-full bg-[#611192] px-6 text-[14.5px] font-semibold text-white shadow-[0_10px_24px_rgba(97,17,146,0.28)] transition hover:bg-[#4C0D73] sm:flex-1 sm:justify-center"
+                    >
+                      <HandHeart className="h-4 w-4" aria-hidden /> Donate
+                    </button>
+                  )}
                   <Link
                     href={eventHref(event)}
                     className="inline-flex h-12 items-center rounded-full bg-white px-5 text-[14px] font-medium text-[#0B0112] ring-1 ring-[#E2DCE6] transition hover:ring-[#611192]"
