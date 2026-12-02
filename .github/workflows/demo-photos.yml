@@ -1,0 +1,24 @@
+name: Fetch demo photos
+# Runs only on the demo-photo-candidates working branch. Downloads public-domain
+# (CC0 / PDM) photos from Openverse for the sample catalogue and commits them.
+on:
+  push:
+    branches: [demo-photo-candidates]
+    paths: ['scripts/demo/photos/request.json']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow
+      - run: python scripts/demo/photos/fetch.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          mkdir -p public/demo/photos && git add -A scripts/demo/photos public/demo/photos
+          git commit -m "Fetched demo photos" || echo "nothing to commit"
+          git push
