@@ -181,11 +181,6 @@ const ProductCard = ({
         </div>
 
         <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[calc(100%-60px)] flex-wrap gap-1.5">
-          {isDemo ? (
-            <span className="ap-pcard__tag bg-[#0B0112]/80 text-white">
-              Sample
-            </span>
-          ) : null}
           {partner ? (
             <span className="ap-pcard__tag bg-white/90 text-[#3B055C]">
               {partner.name}
@@ -251,9 +246,14 @@ const ProductCard = ({
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </a>
             ) : isDemo ? (
-              <span className="text-[11.5px] font-medium text-[#8A888C]">
-                Not for sale
-              </span>
+              // Sample items look like normal listings but can't be bought yet
+              <button
+                type="button"
+                disabled
+                className="inline-flex h-9 cursor-not-allowed items-center rounded-full bg-[#F4F1F6] px-3.5 text-[12.5px] font-semibold text-[#8A888C]"
+              >
+                Coming soon
+              </button>
             ) : (
               <button
                 type="button"

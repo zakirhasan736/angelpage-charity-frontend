@@ -31,8 +31,7 @@ const ProductList = ({ products, isLoggedIn }) => {
                   '/images/icons/elisp-profile-default-img.svg'
                 }
                 charityImageAlt={
-                  product.charity?.charityName ||
-                  (product.isDemo ? 'Sample listing' : 'Verified charity')
+                  product.charity?.charityName || 'Verified charity'
                 }
                 images={
                   product.images ||
