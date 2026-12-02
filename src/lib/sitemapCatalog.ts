@@ -75,20 +75,7 @@ export async function categoryEntries(): Promise<MetadataRoute.Sitemap> {
 /* ---------- charities ---------- */
 type CharityRow = { _id?: string; storefrontId?: string; updatedAt?: string; profileImage?: string };
 
-async function allCharities(): Promise<CharityRow[]> {
-  const first = await fetchCharitiesPage(1, 100, '');
-  const charities: CharityRow[] = [...((first?.charities as CharityRow[]) ?? [])];
-  const pages = Math.max(1, Number(first?.totalPages) || 1);
-  for (let page = 2; page <= pages; page += 1) {
-    const next = await fetchCharitiesPage(page, 100, '');
-    charities.push(...((next?.charities as CharityRow[]) ?? []));
-  }
-  return charities;
-}
-
-/** One URL per charity: the storefront when there is one, else the profile. */
-export async function charityEntries(): Promise<MetadataRoute.Sitemap> {
-  const charities = await allCharities();
+function charityRowsToEntries(charities: CharityRow[]): MetadataRoute.Sitemap {
   return charities
     .map(c =>
       c.storefrontId
@@ -100,11 +87,16 @@ export async function charityEntries(): Promise<MetadataRoute.Sitemap> {
     .filter((e): e is MetadataRoute.Sitemap[number] => Boolean(e));
 }
 
+/** One URL per charity in this sitemap file. One API page, not the full directory. */
+export async function charityChunkEntries(chunk: number): Promise<MetadataRoute.Sitemap> {
+  const data = await fetchCharitiesPage(chunk + 1, SITEMAP_CHUNK, '');
+  return charityRowsToEntries((data?.charities as CharityRow[]) ?? []);
+}
+
 export async function charitySitemapCount() {
-  // with limit=1, totalPages equals the number of charities
   const first = await fetchCharitiesPage(1, 1, '');
-  const total = Number(first?.totalPages) || 1;
-  return Math.max(1, Math.ceil(total / SITEMAP_CHUNK));
+  const total = Number(first?.totalCharities) || Number(first?.totalPages) || 0;
+  return Math.max(1, Math.ceil(total / SITEMAP_CHUNK) || 1);
 }
 
 /* ---------- events ---------- */

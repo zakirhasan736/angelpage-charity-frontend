@@ -127,6 +127,7 @@ export type CharitiesListResponse = {
   charities: CharityRecord[];
   totalPages?: number;
   currentPage?: number;
+  totalCharities?: number;
 };
 
 export type ProductRecord = {
