@@ -299,7 +299,7 @@ export default function FindCharityClient({
 
           {/* featured stack: the first charities from the list */}
           <div
-            className="relative mx-auto h-[400px] w-full max-w-[440px] md:hidden"
+            className="relative mx-auto h-[440px] w-full max-w-[460px] md:hidden"
             aria-hidden
           >
             {spotlight.map((c, i) => (
@@ -333,7 +333,7 @@ export default function FindCharityClient({
                 </div>
               </div>
             ))}
-            <div className="absolute right-0 bottom-2 z-[5] flex items-center gap-3 rounded-[20px] bg-white p-3 pr-5 shadow-[0_20px_40px_-18px_rgba(59,5,92,0.5)] ring-1 ring-[#EFE7F4]">
+            <div className="absolute -left-4 bottom-0 z-[5] flex items-center gap-3 rounded-[20px] bg-white p-3 pr-5 shadow-[0_20px_40px_-18px_rgba(59,5,92,0.5)] ring-1 ring-[#EFE7F4]">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#611192] text-white">
                 <HandHeart className="h-5 w-5" />
               </span>
