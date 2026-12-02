@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from '@/components/common/SafeImage';
 import Link from 'next/link';
-import { Checkmark } from '@/icons';
-import { Button } from '@/components/elements';
+import { Check, HeartHandshake, ShoppingBag, ArrowUpRight } from 'lucide-react';
 import FavoriteButton from '@/components/elements/button/FavoriteButton';
 import { ToastService } from '@/components/elements/notifications/ToastService';
 import { useSelector, useDispatch } from 'react-redux';
@@ -14,6 +13,7 @@ import { openMiniCart } from '@/components/cart/openMiniCart';
 import { useLazyGetProductDetailsQuery } from '@/store/api/angelpageApi';
 import { calculateProfitSplit } from '@/lib/profitSplit';
 import { useLocale } from '@/i18n/LocaleProvider';
+import './product-card.css';
 import { affiliatePartner, affiliateLinkProps } from '@/lib/affiliate';
 
 const formatMoney = (amount, locale) =>
@@ -38,6 +38,7 @@ const ProductCard = ({
   brand = '',
   name = '',
   size = '',
+  condition = '',
   price = '',
   location = '',
   charityProfit,
@@ -143,141 +144,171 @@ const ProductCard = ({
       ? t('card.local', { areas: sellAreas.slice(0, 2).join(', ') })
       : t(fulfillmentKey(fulfillmentType));
 
+  const hasCharityLogo =
+    charitySrc && !charitySrc.includes('elisp-profile-default');
+  const linkLabel = partner
+    ? `${name || 'Product'} on ${partner.name} (opens in a new tab)`
+    : name || 'View product';
+
   return (
-    <article className="ap-product-card group relative flex h-full w-full flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-[#F2E8F8] ring-1 ring-[#ECE8EE]">
+    <article className="ap-pcard group relative flex h-full w-full flex-col">
+      <div className="ap-pcard__media relative aspect-[4/5] overflow-hidden rounded-[22px] bg-[#F3EEF6]">
         <Link
           {...linkProps}
           className="absolute inset-0"
-          aria-label={
-            partner
-              ? `${name || 'Product'} on ${partner.name} (opens in a new tab)`
-              : name || 'View product'
-          }
+          aria-label={linkLabel}
         >
           <Image
             src={validatedImageSrc}
             alt={images[0]?.altText || name || 'Product'}
             fill
-            sizes="(max-width: 768px) 60vw, 300px"
-            className="object-cover transition duration-700 ease-out group-hover:scale-[1.05]"
+            sizes="(max-width: 768px) 50vw, 300px"
+            className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
           />
-          <span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0112]/45 to-transparent opacity-80" />
+          {images[1]?.url ? (
+            <Image
+              src={images[1].url}
+              alt=""
+              fill
+              sizes="(max-width: 768px) 50vw, 300px"
+              className="ap-pcard__alt object-cover"
+            />
+          ) : null}
         </Link>
 
-        <div className="absolute top-3 right-3 rounded-full bg-white/95 shadow-[0_2px_10px_rgba(11,1,18,0.1)] backdrop-blur">
+        <div className="absolute top-2.5 right-2.5 rounded-full bg-white/90 shadow-[0_4px_14px_rgba(11,1,18,0.12)] backdrop-blur">
           <FavoriteButton itemId={id} type="Product" />
         </div>
 
-        <span
-          className={`ap-chip ap-chip--glass absolute top-3 left-3 h-7! max-w-[calc(100%-64px)] truncate px-2.5! text-[11px]! text-[#3B055C]! ${partner ? '' : 'max-[767px]:hidden'} ${isDemo ? 'hidden!' : ''}`}
-        >
-          {partner ? `Sold on ${partner.name}` : areaLabel}
-        </span>
-
-        {isDemo ? (
-          <span className="absolute top-3 left-3 rounded-full bg-[#0B0112]/80 px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-white uppercase backdrop-blur">
-            Sample
-          </span>
-        ) : null}
-
-        <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center gap-2">
-          <Image
-            src={charitySrc}
-            alt=""
-            width={28}
-            height={28}
-            className="h-7 w-7 shrink-0 rounded-full bg-white object-cover ring-2 ring-white"
-          />
-          <span className="truncate text-[12px] font-medium text-white! drop-shadow">
-            {charityImageAlt}
-          </span>
-        </div>
-      </div>
-
-      <div className="flex flex-1 flex-col px-1 pt-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="line-clamp-1 text-[11px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
-            {brand || '\u00A0'}
-          </p>
-          {size ? (
-            <p className="shrink-0 text-[11px] text-[#8A888C]">{size}</p>
+        <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[calc(100%-60px)] flex-wrap gap-1.5">
+          {isDemo ? (
+            <span className="ap-pcard__tag bg-[#0B0112]/80 text-white">
+              Sample
+            </span>
+          ) : null}
+          {partner ? (
+            <span className="ap-pcard__tag bg-white/90 text-[#3B055C]">
+              {partner.name}
+            </span>
+          ) : condition ? (
+            <span className="ap-pcard__tag bg-white/90 text-[#3B055C]">
+              {condition}
+            </span>
+          ) : null}
+          {!partner && fulfillmentType && fulfillmentType !== 'uk_shipping' ? (
+            <span className="ap-pcard__tag bg-[#611192]/90 text-white">
+              {areaLabel}
+            </span>
           ) : null}
         </div>
-        <Link {...linkProps} className="mt-1.5">
-          <h3 className="line-clamp-2 min-h-[46px] font-primary text-[17px] leading-[1.35] text-[#0B0112] transition group-hover:text-[#611192]">
+
+        {/* desktop: quick add slides up on hover */}
+        {!partner && !isDemo ? (
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={isAddedToCart}
+            className="ap-pcard__quick md:hidden"
+          >
+            {isAddedToCart ? (
+              <Check className="h-4 w-4" aria-hidden />
+            ) : (
+              <ShoppingBag className="h-4 w-4" aria-hidden />
+            )}
+            {isAddedToCart ? t('card.added') : t('card.add')}
+          </button>
+        ) : null}
+      </div>
+
+      <div className="flex flex-1 flex-col px-0.5 pt-3.5">
+        <div className="flex items-center justify-between gap-3 text-[11px] font-semibold tracking-[0.12em] text-[#8A888C] uppercase">
+          <span className="truncate">
+            {brand && brand !== 'Unknown Brand' ? brand : '\u00A0'}
+          </span>
+          {size ? (
+            <span className="shrink-0 tracking-normal normal-case">
+              Size {size}
+            </span>
+          ) : null}
+        </div>
+        <Link {...linkProps} className="mt-1">
+          <h3 className="line-clamp-2 text-[15px] leading-[1.4] font-medium text-[#0B0112] transition group-hover:text-[#611192]">
             {name}
           </h3>
         </Link>
 
-        {priceNum > 0 && (
-          <p className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FCF2FF] px-2.5 py-1 text-[11.5px] font-medium text-[#611192]">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-3.5 w-3.5 fill-current"
-              aria-hidden
-            >
-              <path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2 0 3.4 1.1 4.2 2.3h2c.8-1.2 2.2-2.3 4.2-2.3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z" />
-            </svg>
-            {t('card.toCharity', {
-              amount: formatMoney(charityAmount, locale),
-            })}
-          </p>
-        )}
-
-        <div className="ap-card-foot mt-auto flex items-end justify-between gap-3 pt-4">
-          <div className="min-w-0">
-            <p className="text-[20px] leading-none font-semibold text-[#0B0112]">
+        <div className="mt-auto pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[19px] leading-none font-bold tracking-[-0.01em] text-[#0B0112]">
               {priceNum > 0 ? formatMoney(priceNum, locale) : '—'}
             </p>
-            {split.sellerSharePercent > 0 ? (
-              <p className="mt-1 whitespace-nowrap text-[11px] text-[#8A888C]">
-                {t('card.sellerKeeps', { percent: split.sellerSharePercent })}
-              </p>
-            ) : showLocation ? (
-              <p className="mt-1 line-clamp-1 text-[11px] text-[#8A888C]">
-                {displayLocation}
-              </p>
-            ) : null}
-          </div>
-          {partner ? (
-            <a
-              {...linkProps}
-              className="relative z-10 inline-flex h-10 items-center gap-1.5 rounded-full bg-[#611192] px-4 text-[13px] font-medium whitespace-nowrap text-white transition hover:bg-[#4C0D73]"
-            >
-              Buy on {partner.name}
-              <svg
-                viewBox="0 0 24 24"
-                className="h-3.5 w-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden
+            {partner ? (
+              <a
+                {...linkProps}
+                className="relative z-10 inline-flex h-9 items-center gap-1 rounded-full bg-[#611192] px-3.5 text-[12.5px] font-semibold whitespace-nowrap text-white transition hover:bg-[#4C0D73]"
               >
-                <path d="M7 17 17 7M9 7h8v8" />
-              </svg>
-            </a>
-          ) : isDemo ? (
-            <span className="inline-flex h-10 items-center rounded-full bg-[#F4F1F6] px-4 text-[12px] font-medium text-[#6B686E]">
-              Not for sale
-            </span>
-          ) : isAddedToCart ? (
-            <Button
-              variant="accent"
-              className="h-10! px-4! text-[13px]! inline-flex items-center gap-1.5"
-              disabled
-            >
-              <Checkmark /> {t('card.added')}
-            </Button>
-          ) : (
-            <Button
-              variant="primary"
-              className="h-10! px-4! text-[13px]!"
-              onClick={handleAddToCart}
-            >
-              {t('card.add')}
-            </Button>
-          )}
+                Buy on {partner.name}
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              </a>
+            ) : isDemo ? (
+              <span className="text-[11.5px] font-medium text-[#8A888C]">
+                Not for sale
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isAddedToCart}
+                aria-label={
+                  isAddedToCart ? t('card.added') : `${t('card.add')}: ${name}`
+                }
+                className={`ap-pcard__add hidden md:inline-flex ${isAddedToCart ? 'is-added' : ''}`}
+              >
+                {isAddedToCart ? (
+                  <Check className="h-4 w-4" aria-hidden />
+                ) : (
+                  <ShoppingBag className="h-4 w-4" aria-hidden />
+                )}
+              </button>
+            )}
+          </div>
+          {split.sellerSharePercent > 0 ? (
+            <p className="mt-1 text-[11px] text-[#8A888C]">
+              {t('card.sellerKeeps', { percent: split.sellerSharePercent })}
+            </p>
+          ) : showLocation ? (
+            <p className="mt-1 line-clamp-1 text-[11px] text-[#8A888C]">
+              {displayLocation}
+            </p>
+          ) : null}
+
+          {priceNum > 0 ? (
+            <div className="ap-pcard__impact mt-3 flex items-center gap-2 rounded-[14px] px-2.5 py-2">
+              <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#611192] text-white">
+                {hasCharityLogo ? (
+                  <Image
+                    src={charitySrc}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <HeartHandshake className="h-3.5 w-3.5" aria-hidden />
+                )}
+              </span>
+              <span className="min-w-0 text-[12px] leading-tight">
+                <span className="block font-semibold text-[#611192]">
+                  {t('card.toCharity', {
+                    amount: formatMoney(charityAmount, locale),
+                  })}
+                </span>
+                <span className="block truncate text-[#6B6573]">
+                  {charityImageAlt}
+                </span>
+              </span>
+            </div>
+          ) : null}
         </div>
       </div>
     </article>

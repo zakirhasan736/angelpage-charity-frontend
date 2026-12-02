@@ -1,0 +1,98 @@
+.ap-pcard__media {
+  box-shadow: inset 0 0 0 1px rgba(11, 1, 18, 0.04);
+}
+.ap-pcard__alt {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+@media (hover: hover) {
+  .group:hover .ap-pcard__alt {
+    opacity: 1;
+  }
+}
+.ap-pcard__tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(8px);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ap-pcard__quick {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0b0112;
+  font-size: 14px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px -10px rgba(11, 1, 18, 0.35);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s,
+    background 0.15s,
+    color 0.15s;
+}
+.ap-pcard__quick:hover:not(:disabled) {
+  background: #611192;
+  color: #fff;
+}
+.ap-pcard__quick:disabled {
+  color: #611192;
+}
+.group:hover .ap-pcard__quick,
+.ap-pcard__quick:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+.ap-pcard__add {
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: #0b0112;
+  color: #fff;
+  transition:
+    background 0.15s,
+    transform 0.15s;
+}
+.ap-pcard__add:active {
+  transform: scale(0.94);
+}
+.ap-pcard__add.is-added {
+  background: #f2e8f8;
+  color: #611192;
+}
+.ap-pcard__impact {
+  background: linear-gradient(100deg, #f8f1fc, #fbf8fd);
+  box-shadow: inset 0 0 0 1px #efe4f6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-pcard__quick,
+  .ap-pcard__alt {
+    transition: none;
+  }
+}
+.ap-pcard h3 {
+  font-family: var(--secondary-font) !important;
+  letter-spacing: 0;
+}
