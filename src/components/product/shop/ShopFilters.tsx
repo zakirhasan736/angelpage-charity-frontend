@@ -76,14 +76,17 @@ function Section({
   title,
   count,
   defaultOpen = true,
+  bare = false,
   children,
 }: {
   title: string;
   count?: number;
   defaultOpen?: boolean;
+  bare?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  if (bare) return <div className="ap-filter-pop-body">{children}</div>;
   return (
     <div className="border-b border-[#EEEAF0] py-4 last:border-b-0">
       <button
@@ -115,12 +118,31 @@ function CheckRow({
   count,
   checked,
   onChange,
+  chip = false,
 }: {
   label: string;
   count: number;
   checked: boolean;
   onChange: () => void;
+  chip?: boolean;
 }) {
+  if (chip) {
+    return (
+      <button
+        type="button"
+        aria-pressed={checked}
+        onClick={onChange}
+        className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-[14px] font-medium capitalize transition ${checked ? 'border-[#611192] bg-[#611192] text-white' : 'border-[#E2DDE5] bg-white text-[#2A2330] hover:border-[#611192]'}`}
+      >
+        {label}
+        <span
+          className={`text-[12px] ${checked ? 'text-white/75' : 'text-[#8A888C]'}`}
+        >
+          {count}
+        </span>
+      </button>
+    );
+  }
   return (
     <label className="group flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 transition hover:bg-[#F7F2FA]">
       <input
@@ -157,17 +179,51 @@ function CheckRow({
   );
 }
 
+export type FilterKey =
+  'category' | 'type' | 'price' | 'condition' | 'brand' | 'delivery';
+
+/** Which filter groups have something to choose from in this product set. */
+export function availableFilters(
+  products: ShopProduct[],
+  hideCategory = false
+): FilterKey[] {
+  const distinct = (pick: (p: ShopProduct) => string | undefined) =>
+    countBy(products, pick).size;
+  const keys: FilterKey[] = [];
+  if (!hideCategory && distinct(p => p.category) > 1) keys.push('category');
+  if (distinct(p => p.subcategory) > 1) keys.push('type');
+  keys.push('price');
+  if (distinct(p => p.condition)) keys.push('condition');
+  if (distinct(p => p.brand)) keys.push('brand');
+  if (distinct(p => deliveryGroup(p.fulfillmentType))) keys.push('delivery');
+  return keys;
+}
+
+export function filterCount(value: ShopFilterState, key: FilterKey) {
+  if (key === 'price') return value.priceMin || value.priceMax ? 1 : 0;
+  if (key === 'type') return value.subCategory.length;
+  return value[key].length;
+}
+
 export default function ShopFilters({
   products,
   value,
   onChange,
   hideCategory = false,
+  only,
+  chips = false,
 }: {
   products: ShopProduct[];
   value: ShopFilterState;
   onChange: (next: ShopFilterState) => void;
   hideCategory?: boolean;
+  /** Render just one group, without its heading (desktop filter bar popovers). */
+  only?: FilterKey;
+  /** Show list groups (category, type, delivery) as tap chips (phone sheet). */
+  chips?: boolean;
 }) {
+  const show = (k: FilterKey) => !only || only === k;
+  const bare = Boolean(only);
   const [brandQuery, setBrandQuery] = useState('');
   const [showAllBrands, setShowAllBrands] = useState(false);
 
@@ -220,9 +276,9 @@ export default function ShopFilters({
 
   return (
     <div className="ap-shop-filters">
-      {!hideCategory && categories.size > 1 ? (
-        <Section title="Category" count={value.category.length}>
-          <div className="-mx-2 space-y-0.5">
+      {show('category') && !hideCategory && categories.size > 1 ? (
+        <Section bare={bare} title="Category" count={value.category.length}>
+          <div className={chips ? 'flex flex-wrap gap-2' : '-mx-2 space-y-0.5'}>
             {[...categories.entries()]
               .sort((a, b) => b[1] - a[1])
               .map(([c, n]) => (
@@ -232,19 +288,27 @@ export default function ShopFilters({
                   count={n}
                   checked={value.category.includes(c)}
                   onChange={() => toggle('category', c)}
+                  chip={chips}
                 />
               ))}
           </div>
         </Section>
       ) : null}
 
-      {subcats.size > 1 ? (
+      {show('type') && subcats.size > 1 ? (
         <Section
+          bare={bare}
           title="Type"
           count={value.subCategory.length}
           defaultOpen={hideCategory}
         >
-          <div className="-mx-2 max-h-[248px] space-y-0.5 overflow-y-auto pr-1">
+          <div
+            className={
+              chips
+                ? 'flex flex-wrap gap-2'
+                : `-mx-2 space-y-0.5 overflow-y-auto pr-1 ${bare ? 'max-h-[300px]' : 'max-h-[248px]'}`
+            }
+          >
             {[...subcats.entries()]
               .sort((a, b) => b[1] - a[1])
               .map(([c, n]) => (
@@ -254,62 +318,69 @@ export default function ShopFilters({
                   count={n}
                   checked={value.subCategory.includes(c)}
                   onChange={() => toggle('subCategory', c)}
+                  chip={chips}
                 />
               ))}
           </div>
         </Section>
       ) : null}
 
-      <Section title="Price" count={value.priceMin || value.priceMax ? 1 : 0}>
-        <div className="flex flex-wrap gap-2">
-          {PRICE_PRESETS.map(p => {
-            const on = activePreset === p;
-            return (
-              <button
-                key={p.label}
-                type="button"
-                aria-pressed={on}
-                onClick={() =>
-                  onChange({
-                    ...value,
-                    priceMin: on ? '' : p.min,
-                    priceMax: on ? '' : p.max,
-                  })
-                }
-                className={`h-9 rounded-full border px-3.5 text-[13px] font-medium transition ${on ? 'border-[#611192] bg-[#611192] text-white' : 'border-[#E2DDE5] bg-white text-[#2A2330] hover:border-[#611192]'}`}
-              >
-                {p.label}
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-3 flex items-center gap-2">
-          {(['priceMin', 'priceMax'] as const).map((k, i) => (
-            <React.Fragment key={k}>
-              {i === 1 ? <span className="text-[#8A888C]">–</span> : null}
-              <label className="flex h-11 flex-1 items-center gap-1 rounded-xl border border-[#E2DDE5] bg-white px-3 focus-within:border-[#611192] focus-within:ring-2 focus-within:ring-[#611192]/15">
-                <span className="text-[13px] text-[#8A888C]">$</span>
-                <input
-                  inputMode="decimal"
-                  value={value[k]}
-                  onChange={e =>
+      {show('price') ? (
+        <Section
+          bare={bare}
+          title="Price"
+          count={value.priceMin || value.priceMax ? 1 : 0}
+        >
+          <div className="flex flex-wrap gap-2">
+            {PRICE_PRESETS.map(p => {
+              const on = activePreset === p;
+              return (
+                <button
+                  key={p.label}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() =>
                     onChange({
                       ...value,
-                      [k]: e.target.value.replace(/[^\d.]/g, ''),
+                      priceMin: on ? '' : p.min,
+                      priceMax: on ? '' : p.max,
                     })
                   }
-                  placeholder={i === 0 ? 'Min' : 'Max'}
-                  aria-label={i === 0 ? 'Minimum price' : 'Maximum price'}
-                  className="w-full min-w-0 border-0 bg-transparent p-0 text-[14px] text-[#0B0112] outline-none placeholder:text-[#B3AEB7]"
-                />
-              </label>
-            </React.Fragment>
-          ))}
-        </div>
-      </Section>
+                  className={`h-9 rounded-full border px-3.5 text-[13px] font-medium transition ${on ? 'border-[#611192] bg-[#611192] text-white' : 'border-[#E2DDE5] bg-white text-[#2A2330] hover:border-[#611192]'}`}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            {(['priceMin', 'priceMax'] as const).map((k, i) => (
+              <React.Fragment key={k}>
+                {i === 1 ? <span className="text-[#8A888C]">–</span> : null}
+                <label className="flex h-11 flex-1 items-center gap-1 rounded-xl border border-[#E2DDE5] bg-white px-3 focus-within:border-[#611192] focus-within:ring-2 focus-within:ring-[#611192]/15">
+                  <span className="text-[13px] text-[#8A888C]">$</span>
+                  <input
+                    inputMode="decimal"
+                    value={value[k]}
+                    onChange={e =>
+                      onChange({
+                        ...value,
+                        [k]: e.target.value.replace(/[^\d.]/g, ''),
+                      })
+                    }
+                    placeholder={i === 0 ? 'Min' : 'Max'}
+                    aria-label={i === 0 ? 'Minimum price' : 'Maximum price'}
+                    className="w-full min-w-0 border-0 bg-transparent p-0 text-[14px] text-[#0B0112] outline-none placeholder:text-[#B3AEB7]"
+                  />
+                </label>
+              </React.Fragment>
+            ))}
+          </div>
+        </Section>
+      ) : null}
 
-      {sortedConditions.length ? (
-        <Section title="Condition" count={value.condition.length}>
+      {show('condition') && sortedConditions.length ? (
+        <Section bare={bare} title="Condition" count={value.condition.length}>
           <div className="flex flex-wrap gap-2">
             {sortedConditions.map(c => {
               const on = value.condition.includes(c);
@@ -332,8 +403,8 @@ export default function ShopFilters({
         </Section>
       ) : null}
 
-      {brands.size ? (
-        <Section title="Brand" count={value.brand.length}>
+      {show('brand') && brands.size ? (
+        <Section bare={bare} title="Brand" count={value.brand.length}>
           {brands.size > 8 ? (
             <label className="mb-2 flex h-10 items-center gap-2 rounded-xl bg-[#F6F3F8] px-3">
               <Search className="h-4 w-4 text-[#8A888C]" aria-hidden />
@@ -376,9 +447,9 @@ export default function ShopFilters({
         </Section>
       ) : null}
 
-      {delivery.size ? (
-        <Section title="Delivery" count={value.delivery.length}>
-          <div className="-mx-2 space-y-0.5">
+      {show('delivery') && delivery.size ? (
+        <Section bare={bare} title="Delivery" count={value.delivery.length}>
+          <div className={chips ? 'flex flex-wrap gap-2' : '-mx-2 space-y-0.5'}>
             {Object.keys(DELIVERY_LABELS)
               .filter(k => delivery.has(k))
               .map(k => (
@@ -388,6 +459,7 @@ export default function ShopFilters({
                   count={delivery.get(k) || 0}
                   checked={value.delivery.includes(k)}
                   onChange={() => toggle('delivery', k)}
+                  chip={chips}
                 />
               ))}
           </div>
