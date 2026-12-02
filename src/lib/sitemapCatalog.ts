@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { categoriesData } from '@/libs/categoriesData';
 import { absoluteImage, absoluteUrl, SITE_URL } from '@/lib/siteSeo';
 import { shopHref } from '@/lib/shopUrls';
-import { fetchCharitiesPage, fetchShopCategories, serverFetch, type CommunityEventRecord } from '@/lib/server-api';
+import { fetchShopCategories, serverFetch, type CommunityEventRecord } from '@/lib/server-api';
 
 /**
  * Sitemap index, batched by topic so Search Console reports coverage per
@@ -27,7 +27,6 @@ export const SITEMAP_CHUNK = 5000;
 const STATIC_PATHS: Array<[string, MetadataRoute.Sitemap[number]['changeFrequency'], number]> = [
   ['/', 'daily', 1],
   ['/product', 'daily', 0.9],
-  ['/charity/find-a-charity', 'daily', 0.8],
   ['/events', 'daily', 0.8],
   ['/blog', 'weekly', 0.7],
   ['/how-it-works', 'monthly', 0.7],
@@ -73,29 +72,26 @@ export async function categoryEntries(): Promise<MetadataRoute.Sitemap> {
 }
 
 /* ---------- charities ---------- */
-type CharityRow = { _id?: string; storefrontId?: string; updatedAt?: string; profileImage?: string };
+type StorefrontRow = { storefrontId?: string; updatedAt?: string };
+type StorefrontSitemap = { charities?: StorefrontRow[]; total?: number };
 
-function charityRowsToEntries(charities: CharityRow[]): MetadataRoute.Sitemap {
-  return charities
-    .map(c =>
-      c.storefrontId
-        ? sitemapEntry(`/charity/store/${c.storefrontId}`, 'weekly', 0.7, c.updatedAt, [c.profileImage || ''])
-        : c._id
-          ? sitemapEntry(`/charity/find-a-charity/${c._id}`, 'weekly', 0.5, c.updatedAt, [c.profileImage || ''])
-          : null
-    )
-    .filter((e): e is MetadataRoute.Sitemap[number] => Boolean(e));
-}
-
-/** One URL per charity in this sitemap file. One API page, not the full directory. */
+/** Storefront pages only. The find-a-charity directory stays out of the sitemap. */
 export async function charityChunkEntries(chunk: number): Promise<MetadataRoute.Sitemap> {
-  const data = await fetchCharitiesPage(chunk + 1, SITEMAP_CHUNK, '');
-  return charityRowsToEntries((data?.charities as CharityRow[]) ?? []);
+  const data = await serverFetch<StorefrontSitemap>('/charity/sitemap', {
+    revalidate: 3600,
+    params: { page: chunk + 1, limit: SITEMAP_CHUNK },
+  });
+  return (data?.charities ?? [])
+    .filter(c => c.storefrontId)
+    .map(c => sitemapEntry(`/charity/store/${c.storefrontId}`, 'weekly', 0.7, c.updatedAt));
 }
 
 export async function charitySitemapCount() {
-  const first = await fetchCharitiesPage(1, 1, '');
-  const total = Number(first?.totalCharities) || Number(first?.totalPages) || 0;
+  const data = await serverFetch<StorefrontSitemap>('/charity/sitemap', {
+    revalidate: 3600,
+    params: { page: 1, limit: 1 },
+  });
+  const total = Number(data?.total) || 0;
   return Math.max(1, Math.ceil(total / SITEMAP_CHUNK) || 1);
 }
 

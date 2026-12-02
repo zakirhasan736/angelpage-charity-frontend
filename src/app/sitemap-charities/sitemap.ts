@@ -3,7 +3,7 @@ import { charityChunkEntries, charitySitemapCount } from '@/lib/sitemapCatalog';
 
 export const revalidate = 3600;
 
-/** One URL per charity (storefront first). /sitemap-charities/sitemap/<n>.xml */
+/** Charity storefronts only. /sitemap-charities/sitemap/<n>.xml */
 export async function generateSitemaps() {
   const count = await charitySitemapCount();
   return Array.from({ length: count }, (_, id) => ({ id }));
