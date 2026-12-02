@@ -1,51 +1,41 @@
 'use client';
 
 import React from 'react';
-import BlogList from '../common/cards/blog/blogCards';
-import Link from 'next/link';
-import { Button } from '@/components/elements';
+import ContentRail from '../common/product-slider/ContentRail';
+import { BlogCard } from '../common/cards/blog/blogCards';
 import { blogData as staticBlogData } from '@/libs/blogs';
 import { mapBlogToCard } from '@/lib/server-api';
 import { useGetBlogPostsQuery } from '@/store/api/angelpageApi';
-import SectionHeading from '../common/product-slider/SectionHeading';
 
-interface LatestBlogsSectionProps {
-  secClassName?: string;
-}
-
-const LatestBlogsSection: React.FC<LatestBlogsSectionProps> = ({
-  secClassName,
-}) => {
-  const { data: posts } = useGetBlogPostsQuery({ limit: 3 });
-
-  const cardData =
+/** Home: latest journal posts in the same slider as the product rails. */
+const LatestBlogsSection = ({ secClassName }: { secClassName?: string }) => {
+  const { data: posts, isLoading } = useGetBlogPostsQuery({ limit: 8 });
+  const cards =
     posts && posts.length > 0
       ? posts.map(mapBlogToCard)
-      : staticBlogData.slice(0, 3);
+      : staticBlogData.slice(0, 6);
 
   return (
-    <section
-      className={`Latest-blog-section ${secClassName || 'bg-mono-0 ap-section'}`}
-    >
-      <div className="custom-container">
-        <SectionHeading
-          eyebrow="Journal"
-          title="Stories from the community"
-          description="News and stories from Angelpage, our charities and the people who give."
-          className="mb-10 max-[767px]:mb-6"
-          actions={
-            <Link href="/blog">
-              <Button variant="secondary">Read all posts</Button>
-            </Link>
-          }
-        />
-      </div>
-      <div className="custom-container max-[991px]:pr-0!">
-        <div className="product-slides-area pr-[16px] pl-[10px] max-[767px]:pr-8 max-[767px]:pl-0 overflow-hidden">
-          <BlogList blogData={cardData} />
-        </div>
-      </div>
-    </section>
+    <ContentRail
+      eyebrow="The journal"
+      title="Stories, guides and good news"
+      description="How pre-loved shopping funds real causes, from the people who make it happen."
+      items={cards}
+      loading={isLoading && !cards.length}
+      getKey={(b: { id: string }) => b.id}
+      renderItem={(b: Parameters<typeof BlogCard>[0]['blog']) => (
+        <BlogCard blog={b} />
+      )}
+      viewAllHref="/blog"
+      viewAllLabel="All stories"
+      className={secClassName || 'bg-white'}
+      breakpoints={{
+        480: { slidesPerView: 1.5, spaceBetween: 14 },
+        768: { slidesPerView: 2.2, spaceBetween: 18 },
+        1100: { slidesPerView: 3, spaceBetween: 24 },
+        1440: { slidesPerView: 3.2, spaceBetween: 28 },
+      }}
+    />
   );
 };
 

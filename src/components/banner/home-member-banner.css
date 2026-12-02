@@ -1,0 +1,49 @@
+.ap-member-hero {
+  background: linear-gradient(180deg, #fbf8fd 0%, #fff 100%);
+}
+.ap-member-card {
+  background:
+    radial-gradient(
+      90% 120% at 100% 0%,
+      rgba(162, 79, 209, 0.55),
+      transparent 55%
+    ),
+    radial-gradient(
+      60% 80% at 0% 100%,
+      rgba(97, 17, 146, 0.6),
+      transparent 60%
+    ),
+    linear-gradient(140deg, #22033a 0%, #3b055c 55%, #611192 100%);
+  box-shadow: 0 30px 60px -36px rgba(59, 5, 92, 0.7);
+}
+.ap-slide-progress {
+  width: 0;
+  animation: ap-slide-fill 6s linear forwards;
+}
+@keyframes ap-slide-fill {
+  to {
+    width: 100%;
+  }
+}
+.ap-slide-in {
+  animation: ap-slide-up 0.5s ease both;
+}
+@keyframes ap-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-slide-progress {
+    animation: none;
+    width: 100%;
+  }
+  .ap-slide-in {
+    animation: none;
+  }
+}

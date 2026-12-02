@@ -1,12 +1,16 @@
-/* ---------- Homepage product hero ---------- */
+/* ---------- Guest homepage hero ---------- */
 .ap-product-hero {
   background:
     radial-gradient(
-      60% 70% at 85% 30%,
-      rgba(176, 127, 208, 0.28),
+      55% 70% at 88% 30%,
+      rgba(176, 127, 208, 0.26),
       transparent 70%
     ),
-    radial-gradient(45% 55% at 5% 90%, rgba(97, 17, 146, 0.1), transparent 70%),
+    radial-gradient(
+      45% 55% at 5% 95%,
+      rgba(97, 17, 146, 0.08),
+      transparent 70%
+    ),
     #fbf8fd;
 }
 .ap-hero-accent {
@@ -15,21 +19,6 @@
   background-clip: text;
   color: transparent;
   font-style: italic;
-}
-.ap-hero-mosaic {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
-  grid-template-rows: repeat(2, 230px);
-  gap: 14px;
-}
-.ap-hero-mosaic > :nth-child(3) {
-  transform: translateY(26px);
-}
-.ap-hero-mosaic > :nth-child(5) {
-  transform: translateY(26px);
-}
-.ap-hero-tile {
-  box-shadow: 0 18px 40px -26px rgba(59, 5, 92, 0.55);
 }
 .ap-hero-btn {
   display: inline-flex;
@@ -45,8 +34,7 @@
   box-shadow: inset 0 0 0 1px #ddd0e6;
   transition:
     background 0.15s,
-    box-shadow 0.15s,
-    transform 0.15s;
+    box-shadow 0.15s;
 }
 .ap-hero-btn:hover {
   box-shadow: inset 0 0 0 1px #611192;
@@ -58,65 +46,102 @@
 }
 .ap-hero-btn--primary:hover {
   background: #3b055c;
-  box-shadow: 0 14px 30px -14px rgba(59, 5, 92, 0.8);
 }
-.ap-hero-ticker__text {
-  animation: ap-tick-in 0.45s ease both;
+
+/* curated art: arches, a circle and a pill on one stage */
+.ap-art-stage {
+  aspect-ratio: 1 / 0.93;
 }
-@keyframes ap-tick-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+.ap-art {
+  background: #efe7f4;
+  box-shadow: 0 30px 60px -30px rgba(59, 5, 92, 0.45);
+}
+.ap-art--arch {
+  border-radius: 999px 999px 28px 28px;
+}
+.ap-art--circle {
+  border-radius: 9999px;
+  box-shadow:
+    0 0 0 8px #fbf8fd,
+    0 24px 50px -24px rgba(59, 5, 92, 0.45);
+}
+.ap-art--pill {
+  border-radius: 9999px;
+  box-shadow:
+    0 0 0 8px #fbf8fd,
+    0 24px 50px -24px rgba(59, 5, 92, 0.45);
+}
+.ap-art-ring {
+  position: absolute;
+  left: 16%;
+  top: 2%;
+  width: 70%;
+  height: 92%;
+  border-radius: 999px 999px 36px 36px;
+  border: 1.5px solid rgba(97, 17, 146, 0.18);
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+.ap-tag {
+  display: block;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 10px 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px -12px rgba(11, 1, 18, 0.3);
+}
+.ap-seal {
+  z-index: 3;
+  filter: drop-shadow(0 14px 24px rgba(59, 5, 92, 0.25));
+}
+.ap-seal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #fff;
+  z-index: -1;
+}
+.ap-seal__ring {
+  animation: ap-spin 24s linear infinite;
+}
+@keyframes ap-spin {
   to {
-    opacity: 1;
-    transform: none;
+    transform: rotate(360deg);
   }
 }
-@media (max-width: 1170px) {
-  .ap-hero-mosaic {
-    grid-template-rows: repeat(2, 200px);
+@media (prefers-reduced-motion: no-preference) {
+  .ap-art {
+    animation: ap-float 7s ease-in-out infinite;
+  }
+  .ap-art--circle {
+    animation-delay: -2s;
+  }
+  .ap-art--pill {
+    animation-delay: -4s;
+  }
+}
+@keyframes ap-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-seal__ring {
+    animation: none;
   }
 }
 @media (max-width: 767px) {
-  .ap-hero-mosaic {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-template-rows: 230px;
-    grid-auto-columns: 62%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    gap: 10px;
-    margin: 0 -16px;
-    padding: 0 16px 4px;
-    scrollbar-width: none;
-  }
-  .ap-hero-mosaic::-webkit-scrollbar {
-    display: none;
-  }
-  .ap-hero-mosaic > * {
-    transform: none !important;
-    grid-row: auto !important;
-    scroll-snap-align: start;
-  }
   .ap-hero-btn {
     height: 48px;
     padding: 0 20px;
     font-size: 14px;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ap-hero-ticker__text {
-    animation: none;
+  .ap-art-stage {
+    aspect-ratio: 1 / 1;
   }
-  .ap-hero-tile img {
-    transition: none;
-  }
-}
-
-@media (min-width: 768px) {
-  .ap-hero-tile__name {
-    display: none;
+  .ap-tag {
+    padding: 8px 10px;
+    border-radius: 14px;
   }
 }
