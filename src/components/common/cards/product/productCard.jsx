@@ -70,6 +70,7 @@ const ProductCard = ({
   const cartItems = useSelector(state => state.cart.items);
   const [fetchProductDetails] = useLazyGetProductDetailsQuery();
   const [isAddedToCart, setIsAddedToCart] = useState(false);
+  const [adding, setAdding] = useState(false);
 
   const displayLocation = (location || '').trim();
   const showLocation =
@@ -85,34 +86,32 @@ const ProductCard = ({
     setIsAddedToCart(productInCart);
   }, [cartItems, id]);
 
-  const handleAddToCart = async () => {
-    if (!token) {
-      try {
+  const handleAddToCart = async event => {
+    // the card is a link: adding shouldn't open the product
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+    if (adding || isAddedToCart) return;
+    setAdding(true);
+    try {
+      if (!token) {
         const product = await fetchProductDetails(detailSlug).unwrap();
         dispatch(addGuestProduct({ product, quantity: 1 }));
-        ToastService.success(t('card.addedToast'));
-        setIsAddedToCart(true);
-        openMiniCart();
-      } catch {
-        ToastService.error(t('card.failedToast'));
+      } else {
+        // unwrap() so a refusal (sold, sample item, expired sign-in) shows as
+        // an error instead of a false "Added"
+        await dispatch(
+          addOrUpdateProduct({ userId, productId: id, token })
+        ).unwrap();
       }
-      return;
-    }
-
-    try {
-      await dispatch(
-        addOrUpdateProduct({
-          userId,
-          productId: id,
-          token,
-        })
-      );
-      ToastService.success(t('card.addedToast'));
       setIsAddedToCart(true);
+      ToastService.success(t('card.addedToast'));
       openMiniCart();
     } catch (error) {
-      ToastService.error(t('card.failedToast'));
-      console.error('Error adding product to cart:', error);
+      ToastService.error(
+        typeof error === 'string' && error ? error : t('card.failedToast')
+      );
+    } finally {
+      setAdding(false);
     }
   };
 
@@ -202,7 +201,7 @@ const ProductCard = ({
           <button
             type="button"
             onClick={handleAddToCart}
-            disabled={isAddedToCart}
+            disabled={isAddedToCart || adding}
             className="ap-pcard__quick md:hidden"
           >
             {isAddedToCart ? (
@@ -210,7 +209,11 @@ const ProductCard = ({
             ) : (
               <ShoppingBag className="h-4 w-4" aria-hidden />
             )}
-            {isAddedToCart ? t('card.added') : t('card.add')}
+            {isAddedToCart
+              ? t('card.added')
+              : adding
+                ? 'Adding…'
+                : t('card.add')}
           </button>
         ) : null}
       </div>
@@ -258,7 +261,7 @@ const ProductCard = ({
               <button
                 type="button"
                 onClick={handleAddToCart}
-                disabled={isAddedToCart}
+                disabled={isAddedToCart || adding}
                 aria-label={
                   isAddedToCart ? t('card.added') : `${t('card.add')}: ${name}`
                 }
