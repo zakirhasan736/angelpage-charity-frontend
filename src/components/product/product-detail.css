@@ -35,3 +35,43 @@
     ),
     linear-gradient(135deg, #2a0442 0%, #611192 100%);
 }
+
+/* item info sections */
+.ap-pdp-h {
+  font-family: var(--primary-font);
+  font-size: 26px;
+  line-height: 1.2;
+  color: #0b0112;
+}
+@media (max-width: 767px) {
+  .ap-pdp-h {
+    font-size: 22px;
+  }
+}
+.ap-spec {
+  min-width: 0;
+  border-radius: 18px;
+  background: #f8f5fa;
+  padding: 14px 16px;
+  box-shadow: inset 0 0 0 1px #efe9f3;
+}
+.ap-perk {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: 20px;
+  background: #fff;
+  padding: 16px;
+  box-shadow: inset 0 0 0 1px #ece6f0;
+}
+.ap-perk__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: #f2e8f8;
+  color: #611192;
+}
