@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import HomeMemberBanner from '@/components/banner/HomeMemberBanner';
+import HomeProductHero from '@/components/banner/HomeProductHero';
 import HomeValueStrip from '@/components/homepage/HomeValueStrip';
 import IntHomeCtaSec from '@/components/homepage/IntHomeCtaSec';
 import JewelleryProductCtaSec from '@/components/homepage/JewelleryProductCtaSec';
@@ -19,11 +19,11 @@ import WomansCategoryProducts from '@/components/product/WomansCategoryProducts'
 const StorefrontHomeContent = () => {
   return (
     <div className="internal-homepage-main-wrapper">
-      <HomeMemberBanner />
+      <HomeProductHero variant="member" />
+      <TopCategoryProducts secClassName="" />
+      <PromotedProductsStrip />
       <HomeValueStrip />
       <HomeReelsStrip variant="member" />
-      <PromotedProductsStrip />
-      <TopCategoryProducts secClassName="" />
       <WomansCategoryProducts secClassName="" />
       <HomewareTopCategoryProducts />
       <JewelleryProductCtaSec />

@@ -1383,3 +1383,14 @@
   background: #fbf8fd;
   border-color: #ece4f1;
 }
+.ap-pay-panel {
+  box-shadow:
+    0 1px 0 rgba(11, 1, 18, 0.04),
+    0 24px 60px -28px rgba(59, 5, 92, 0.35);
+}
+.ap-pay-panel__head {
+  background: linear-gradient(110deg, #3b055c 0%, #611192 70%, #8a3cbf 100%);
+}
+.ap-checkout .ap-card-box .StripeElement {
+  padding: 6px 0;
+}

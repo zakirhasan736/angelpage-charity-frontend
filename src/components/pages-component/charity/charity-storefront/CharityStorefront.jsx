@@ -1,5 +1,6 @@
 'use client';
 
+import CharityMonogram from '@/components/common/CharityMonogram';
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useParams, useRouter } from 'next/navigation';
@@ -29,7 +30,12 @@ const CharityStorefront = ({ initialCharity = null }) => {
       return;
     }
 
+    // The server already rendered this charity. Only refetch when it didn't,
+    // and only treat a real 404 as "not found": a temporary error (429, network)
+    // must not replace a loaded storefront with an error page.
     const fetchCharityData = async () => {
+      if (initialCharity && initialCharity.storefrontId === storefrontid)
+        return;
       try {
         const response = await axios.get(
           `${process.env.NEXT_PUBLIC_API_URL}/storefront/${storefrontid}`
@@ -43,8 +49,10 @@ const CharityStorefront = ({ initialCharity = null }) => {
         setNotFound(false);
       } catch (error) {
         console.error('Error fetching charity data:', error);
-        setNotFound(true);
-        setCharityData(null);
+        if (error?.response?.status === 404) {
+          setNotFound(true);
+          setCharityData(null);
+        }
       }
     };
 
@@ -68,6 +76,7 @@ const CharityStorefront = ({ initialCharity = null }) => {
 
     fetchCharityData();
     fetchProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storefrontid]);
 
   if (!storefrontid) {
@@ -110,10 +119,7 @@ const CharityStorefront = ({ initialCharity = null }) => {
     );
   }
 
-  const tabs = [
-    { label: 'Shop', count: productCount },
-    { label: 'About' },
-  ];
+  const tabs = [{ label: 'Shop', count: productCount }, { label: 'About' }];
 
   const goToShop = () => {
     setActiveTab(0);
@@ -142,7 +148,11 @@ const CharityStorefront = ({ initialCharity = null }) => {
           className="storefront-tabs-box sticky top-0 z-30 scroll-mt-0 border-b border-[#ECE8EE] bg-white/90 backdrop-blur-xl"
         >
           <div className="custom-container flex items-center justify-between gap-4 py-3">
-            <div className="inline-flex rounded-full bg-[#F4F1F6] p-1" role="tablist" aria-label="Storefront sections">
+            <div
+              className="inline-flex rounded-full bg-[#F4F1F6] p-1"
+              role="tablist"
+              aria-label="Storefront sections"
+            >
               {tabs.map((tab, idx) => {
                 const active = activeTab === idx;
                 return (
@@ -153,12 +163,16 @@ const CharityStorefront = ({ initialCharity = null }) => {
                     aria-selected={active}
                     onClick={() => setActiveTab(idx)}
                     className={`inline-flex h-10 items-center gap-2 rounded-full px-5 text-[14px] font-medium transition ${
-                      active ? 'bg-white text-[#611192] shadow-[0_2px_10px_rgba(59,5,92,0.12)]' : 'text-[#6B686E] hover:text-[#0B0112]'
+                      active
+                        ? 'bg-white text-[#611192] shadow-[0_2px_10px_rgba(59,5,92,0.12)]'
+                        : 'text-[#6B686E] hover:text-[#0B0112]'
                     }`}
                   >
                     {tab.label}
                     {tab.count != null ? (
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] ${active ? 'bg-[#611192] text-white' : 'bg-white text-[#611192]'}`}>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] ${active ? 'bg-[#611192] text-white' : 'bg-white text-[#611192]'}`}
+                      >
                         {tab.count}
                       </span>
                     ) : null}
@@ -167,11 +181,18 @@ const CharityStorefront = ({ initialCharity = null }) => {
               })}
             </div>
             <div className="flex items-center gap-3 max-[767px]:hidden">
-              <img
-                src={charityData?.profileImage || '/images/icons/charity-img.png'}
-                alt=""
-                className="h-8 w-8 rounded-[10px] object-cover ring-1 ring-[#ECE8EE]"
-              />
+              {charityData?.profileImage ? (
+                <img
+                  src={charityData.profileImage}
+                  alt=""
+                  className="h-8 w-8 rounded-[10px] object-cover ring-1 ring-[#ECE8EE]"
+                />
+              ) : (
+                <CharityMonogram
+                  name={charityData?.charityName}
+                  className="h-8 w-8 rounded-[10px] text-[15px]"
+                />
+              )}
               <span className="max-w-[240px] truncate text-[14px] font-medium capitalize text-[#0B0112]">
                 {charityData?.charityName}
               </span>
@@ -185,7 +206,13 @@ const CharityStorefront = ({ initialCharity = null }) => {
               <CharityStoreListing storefrontid={storefrontid} />
             </div>
           )}
-          {activeTab === 1 && <AboutInfoComponent charityData={charityData} productCount={productCount} onShop={goToShop} />}
+          {activeTab === 1 && (
+            <AboutInfoComponent
+              charityData={charityData}
+              productCount={productCount}
+              onShop={goToShop}
+            />
+          )}
         </div>
       </div>
     </div>
