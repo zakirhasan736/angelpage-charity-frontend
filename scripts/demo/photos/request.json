@@ -1,4 +1,46 @@
 {
- "mode": "pexels_pool",
- "batch": "events-44b"
+ "mode": "pexels_final",
+ "batch": "events-44-final",
+ "items": [
+  {
+   "src": "e3-mural",
+   "i": 1,
+   "out": "e3-mural",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "src": "e3-theatre",
+   "i": 2,
+   "out": "e3-theatre",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "src": "e3-concert",
+   "i": 1,
+   "out": "e3-concert",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "src": "e3-pottery",
+   "i": 2,
+   "out": "e3-pottery",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.45
+   ]
+  }
+ ]
 }
