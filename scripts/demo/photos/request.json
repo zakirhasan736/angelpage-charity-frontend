@@ -13,7 +13,8 @@
     "floral dress"
    ],
    "limit": 28,
-   "per": 4
+   "per": 4,
+   "refresh": true
   },
   {
    "key": "men",
@@ -27,141 +28,9 @@
     "flannel shirt"
    ],
    "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "children",
-   "queries": [
-    "kids clothes",
-    "baby clothes flat lay",
-    "kids raincoat",
-    "kids sneakers",
-    "kids backpack",
-    "children sweater"
-   ],
-   "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "clothing",
-   "queries": [
-    "hoodie",
-    "puffer jacket",
-    "jumpsuit",
-    "swim shorts",
-    "white t-shirt",
-    "gingham dress",
-    "denim jacket"
-   ],
-   "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "shoes",
-   "queries": [
-    "sneakers",
-    "chelsea boots",
-    "high heels",
-    "leather sandals",
-    "loafers",
-    "clogs shoes"
-   ],
-   "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "bags",
-   "queries": [
-    "tote bag",
-    "leather crossbody bag",
-    "backpack",
-    "clutch bag",
-    "duffel bag",
-    "handbag"
-   ],
-   "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "accessories",
-   "queries": [
-    "sunglasses",
-    "wool scarf",
-    "leather wallet",
-    "leather belt",
-    "baseball cap",
-    "brooch"
-   ],
-   "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "jewellery",
-   "queries": [
-    "ring jewelry",
-    "pendant necklace",
-    "hoop earrings",
-    "bracelet",
-    "pearl necklace",
-    "wrist watch"
-   ],
-   "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "homeware",
-   "queries": [
-    "ceramic vase",
-    "table lamp",
-    "ceramic mugs",
-    "cushion",
-    "teapot",
-    "terracotta plant pot"
-   ],
-   "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "books",
-   "queries": [
-    "classic book",
-    "old books",
-    "stack of books",
-    "hardcover book",
-    "children book",
-    "cookbook"
-   ],
-   "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "electronics",
-   "queries": [
-    "headphones",
-    "smartphone",
-    "laptop",
-    "tablet",
-    "computer monitor",
-    "desk lamp"
-   ],
-   "limit": 28,
-   "per": 4
-  },
-  {
-   "key": "events",
-   "queries": [
-    "winter coat donation",
-    "food bank volunteers",
-    "school library",
-    "beach cleanup volunteers",
-    "shelter dog",
-    "thrift store clothing rack",
-    "video call laptop"
-   ],
-   "limit": 28,
    "per": 4,
-   "orientation": "landscape"
+   "refresh": true
   }
  ],
- "run": 4
+ "run": 5
 }

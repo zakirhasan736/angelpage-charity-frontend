@@ -66,6 +66,8 @@ def main():
                     data = json.loads(get(url))
                 except Exception as e:
                     print("unsplash failed", q, e)
+                    dbg = getattr(e, "read", lambda: b"")()[:400]
+                    open(os.path.join(HERE, "debug.txt"), "a").write(f"{q}: {e!r} {dbg!r}\n")
                     continue
                 n = 0
                 for r in data.get("results", []):
