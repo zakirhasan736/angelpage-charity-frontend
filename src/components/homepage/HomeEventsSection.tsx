@@ -17,7 +17,6 @@ import { useGetEventsQuery } from '@/store/api/angelpageApi';
 import { formatMoney } from '@/lib/money';
 import { buildDonationCheckoutUrl } from '@/lib/eventDonationFlow';
 import {
-  type DisplayEventType,
   getDisplayEventType,
   getDonationProgress,
   getEventTiming,
@@ -39,14 +38,6 @@ import {
 import InlinePoll from '@/components/features/events/InlinePoll';
 
 const money = (n: number) => formatMoney(n).replace(/\.00$/, '');
-
-const FILTERS: { id: 'all' | DisplayEventType; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'donation', label: 'Appeals' },
-  { id: 'live', label: 'Live' },
-  { id: 'poll', label: 'Votes' },
-  { id: 'general', label: 'Community' },
-];
 
 function Countdown({ to, label }: { to?: string; label: string }) {
   const c = useCountdown(to);
@@ -247,9 +238,9 @@ function CompactRow({ event }: { event: CommunityEventRecord }) {
 
 /** Home "Events & fundraising": real totals, a featured cause, what's next and a vote you can cast in place. */
 const HomeEventsSection = () => {
-  const { data = [], isLoading } = useGetEventsQuery({ limit: 16 });
+  const { data = [], isLoading } = useGetEventsQuery({ limit: 60 });
   const events = data as CommunityEventRecord[];
-  const [filter, setFilter] = useState<'all' | DisplayEventType>('all');
+  const [filter, setFilter] = useState<string>('all');
 
   const { open, stats } = useMemo(() => {
     const live = events.filter(e => getEventTiming(e) !== 'ended');
@@ -268,7 +259,7 @@ const HomeEventsSection = () => {
     const pool = (
       filter === 'all'
         ? open
-        : open.filter(e => getDisplayEventType(e) === filter)
+        : open.filter(e => (e.category || '').trim() === filter)
     ).slice();
     const spot = pickSpotlight(
       pool.length ? pool : filter === 'all' ? events : []
@@ -285,12 +276,25 @@ const HomeEventsSection = () => {
     const others = pool
       .filter(e => e._id !== spot?._id && e._id !== pollEvent?._id)
       .sort(sortByStart)
-      .slice(0, pollEvent ? 2 : 3);
+      .slice(0, filter === 'all' && pollEvent ? 2 : 3);
     return { featured: spot, rest: others, poll: pollEvent };
   }, [open, events, filter]);
 
   const presentTypes = new Set(open.map(getDisplayEventType));
-  const filters = FILTERS.filter(f => f.id === 'all' || presentTypes.has(f.id));
+  // Topics (event category) with open events, biggest first: each shows its spotlight + up to 3 more.
+  const filters = useMemo(() => {
+    const counts = new Map<string, number>();
+    open.forEach(e => {
+      const t = (e.category || '').trim();
+      if (t) counts.set(t, (counts.get(t) || 0) + 1);
+    });
+    return [
+      { id: 'all', label: 'All topics' },
+      ...[...counts.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([t, n]) => ({ id: t, label: t, count: n })),
+    ] as { id: string; label: string; count?: number }[];
+  }, [open]);
 
   if (!isLoading && events.length === 0) return null;
 
@@ -363,7 +367,7 @@ const HomeEventsSection = () => {
         {filters.length > 2 ? (
           <div
             role="tablist"
-            aria-label="Event type"
+            aria-label="Event topics"
             className="ap-no-scrollbar mb-6 flex gap-1.5 overflow-x-auto sm:-mx-4 sm:px-4"
           >
             {filters.map(f => (
@@ -376,6 +380,13 @@ const HomeEventsSection = () => {
                 className={`h-10 shrink-0 rounded-full px-4 text-[13.5px] font-medium transition ${filter === f.id ? 'bg-[#0B0112] text-white' : 'bg-white text-[#474648] ring-1 ring-[#E2DCE6] hover:ring-[#611192]'}`}
               >
                 {f.label}
+                {f.count ? (
+                  <span
+                    className={`ml-1.5 text-[12px] ${filter === f.id ? 'text-white/70' : 'text-[#8A888C]'}`}
+                  >
+                    {f.count}
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
@@ -398,7 +409,7 @@ const HomeEventsSection = () => {
           </div>
         ) : !featured ? (
           <p className="rounded-[24px] bg-white px-6 py-10 text-center text-[14.5px] text-[#6B686E] ring-1 ring-[#ECE8EE]">
-            Nothing of this kind is open right now. Try another filter.
+            Nothing open in this topic right now. Try another one.
           </p>
         ) : (
           <div
