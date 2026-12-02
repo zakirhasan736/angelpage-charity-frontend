@@ -194,7 +194,9 @@ const ProductSinglepage = ({
     ? [product.seller?.firstName, product.seller?.lastName]
         .filter(Boolean)
         .join(' ') || 'Angelpage seller'
-    : product.seller?.charityName || charityName || 'Charity shop';
+    : product.seller?.charityName ||
+      charityName ||
+      (product.isDemo ? 'Angelpage sample' : 'Charity shop');
   const sellerImage =
     (isUserSeller
       ? product.seller?.profileImage
@@ -222,7 +224,18 @@ const ProductSinglepage = ({
     Boolean(product.isArchived) ||
     (typeof product.stockRemaining === 'number' && product.stockRemaining <= 0);
 
-  const buyButton = isSold ? (
+  // shares shown as a percentage of the price, so they add up to 100 with the fee
+  const ofPrice = amount =>
+    priceNum > 0 ? Math.round((Number(amount) / priceNum) * 100) : 0;
+
+  const buyButton = product.isDemo ? (
+    <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
+      <p className="text-[14px] font-semibold text-[#0B0112]">Sample listing</p>
+      <p className="mt-0.5 text-[12px] text-[#6B686E]">
+        This item shows how listings look. It isn&apos;t for sale.
+      </p>
+    </div>
+  ) : isSold ? (
     <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
       <p className="text-[14px] font-semibold text-[#0B0112]">
         This item has sold
@@ -381,6 +394,11 @@ const ProductSinglepage = ({
                 </Link>
               ) : null}
             </div>
+            {product.isDemo ? (
+              <p className="mt-3 inline-flex rounded-full bg-[#0B0112] px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-white uppercase">
+                Sample listing
+              </p>
+            ) : null}
             <h1 className="ap-display mt-2 text-[40px] leading-[1.1] laptop-m:text-[34px] sm:text-[28px]">
               {product.name}
             </h1>
@@ -473,7 +491,7 @@ const ProductSinglepage = ({
               <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/80">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-white" aria-hidden />
-                  <dt>Charity {split.charitySharePercent}%</dt>
+                  <dt>Charity {ofPrice(split.charityProfit)}%</dt>
                 </div>
                 {split.sellerProfit > 0 ? (
                   <div className="flex items-center gap-1.5">
@@ -482,7 +500,7 @@ const ProductSinglepage = ({
                       aria-hidden
                     />
                     <dt>
-                      Seller {split.sellerSharePercent}% ·{' '}
+                      Seller {ofPrice(split.sellerProfit)}% ·{' '}
                       {money(split.sellerProfit)}
                     </dt>
                   </div>

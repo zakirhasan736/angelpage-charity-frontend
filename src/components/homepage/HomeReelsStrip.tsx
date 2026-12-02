@@ -311,6 +311,11 @@ function ReelTile({ r }: { r: ReelItem }) {
           <span className="truncate text-[12.5px] font-semibold">
             {r.charityName || r.authorName || 'Angelpage'}
           </span>
+          {r.isDemo ? (
+            <span className="shrink-0 rounded-full bg-white/25 px-1.5 py-0.5 text-[9px] font-semibold tracking-[0.12em] uppercase">
+              Sample
+            </span>
+          ) : null}
         </span>
         <span className="mt-2 line-clamp-2 block text-[14px] leading-snug font-medium sm:text-[13px]">
           {r.title}

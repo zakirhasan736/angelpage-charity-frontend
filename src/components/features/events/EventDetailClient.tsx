@@ -174,6 +174,7 @@ function EventView({
 
   const giveValue = Number(custom) || amount;
   const give = () => {
+    if (event.isDemo) return;
     if (!giveValue || giveValue <= 0) {
       ToastService.error('Choose an amount to give.');
       return;
@@ -352,7 +353,12 @@ function EventView({
             {d.percent}% of goal
           </p>
         ) : null}
-        {!ended ? (
+        {event.isDemo ? (
+          <p className="mt-5 rounded-xl bg-[#F6F3F7] px-4 py-3 text-[14px] text-[#474648]">
+            This is a sample appeal that shows how events work. Donations are
+            switched off.
+          </p>
+        ) : !ended ? (
           <>
             <p className="mt-5 text-[13px] font-medium text-[#0B0112]">
               Choose an amount
@@ -482,7 +488,7 @@ function EventView({
   }
 
   const phone =
-    type === 'donation' && !ended
+    type === 'donation' && !ended && !event.isDemo
       ? {
           label: `Give ${money0(giveValue)}`,
           sub: d.goal ? `${d.percent}% of ${money0(d.goal)}` : meta.label,
@@ -535,6 +541,11 @@ function EventView({
               <div className="flex flex-wrap gap-2">
                 <TypeChip type={type} />
                 <EventStatus event={event} timing={timing} />
+                {event.isDemo ? (
+                  <span className="inline-flex h-8 items-center rounded-full bg-[#0B0112] px-3 text-[11px] font-semibold tracking-[0.12em] text-white uppercase">
+                    Sample event
+                  </span>
+                ) : null}
               </div>
               <h1 className="ap-display mt-4 text-[46px] leading-[1.1] text-balance laptop-m:text-[40px] sm:text-[30px]">
                 {event.title}

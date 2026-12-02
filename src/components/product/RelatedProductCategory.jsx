@@ -77,9 +77,13 @@ const RelatedCategoryProducts = ({
                           {...item}
                           id={item._id}
                           slug={item.slug}
+                          isDemo={Boolean(item.isDemo)}
                           charityImageSrc={item.charity?.profileImage}
                           charityImageAlt={
-                            item.charity?.charityName || 'Charity Image'
+                            item.charity?.charityName ||
+                            (item.isDemo
+                              ? 'Sample listing'
+                              : 'Verified charity')
                           }
                           dimensionHeight={item.dimensions?.height || ''}
                           dimensionWidth={item.dimensions?.width || ''}

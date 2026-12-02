@@ -7,16 +7,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import LanguageSwitch from './LanguageSwitch';
 import { categoriesData } from '@/libs/categoriesData';
 import { shopHref } from '@/lib/shopUrls';
-import { fetchCategories, peekCategories, type Category } from '@/lib/categories';
+import {
+  fetchCategories,
+  peekCategories,
+  type Category,
+} from '@/lib/categories';
+import { categoryImage } from '@/lib/categoryImages';
 
 const fallback = categoriesData.categories as Category[];
-
-const PROMO_IMAGES = [
-  '/images/home/category/category-card-img1.png',
-  '/images/home/category/category-card-img2.png',
-  '/images/home/category/category-card-img3.png',
-  '/images/home/category/category-card-img4.png',
-];
 
 export function categoryHref(categoryId: string, subcategoryId?: string) {
   return shopHref(categoryId, subcategoryId);
@@ -49,7 +47,6 @@ const BottomNavMegamenu = () => {
   const closeTimer = useRef<number | null>(null);
   const openTimer = useRef<number | null>(null);
   const open = categories.find(category => category.id === openId) || null;
-  const openIndex = open ? categories.findIndex(c => c.id === open.id) : 0;
   const [currentCategory, setCurrentCategory] = useState<string | null>(null);
 
   // close on navigation and remember which category is being browsed
@@ -63,7 +60,7 @@ const BottomNavMegamenu = () => {
           ? window.location.pathname.split('/')[2] || null
           : window.location.pathname.startsWith('/product')
             ? new URLSearchParams(window.location.search).get('category')
-            : null,
+            : null
       );
     sync();
     window.addEventListener('popstate', sync);
@@ -74,7 +71,8 @@ const BottomNavMegamenu = () => {
   useEffect(() => {
     if (!openId) return;
     const onPointer = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpenId(null);
+      if (rootRef.current && !rootRef.current.contains(event.target as Node))
+        setOpenId(null);
     };
     const close = () => setOpenId(null);
     document.addEventListener('mousedown', onPointer);
@@ -92,7 +90,7 @@ const BottomNavMegamenu = () => {
       if (closeTimer.current) window.clearTimeout(closeTimer.current);
       if (openTimer.current) window.clearTimeout(openTimer.current);
     },
-    [],
+    []
   );
 
   const cancelClose = () => {
@@ -128,7 +126,11 @@ const BottomNavMegamenu = () => {
     return cat.id;
   };
 
-  const onTriggerKey = (event: React.KeyboardEvent, index: number, id: string) => {
+  const onTriggerKey = (
+    event: React.KeyboardEvent,
+    index: number,
+    id: string
+  ) => {
     switch (event.key) {
       case 'ArrowRight': {
         event.preventDefault();
@@ -145,7 +147,9 @@ const BottomNavMegamenu = () => {
       case 'ArrowDown':
         event.preventDefault();
         setOpenId(id);
-        window.requestAnimationFrame(() => panelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus());
+        window.requestAnimationFrame(() =>
+          panelRef.current?.querySelector<HTMLAnchorElement>('a')?.focus()
+        );
         break;
       case 'Escape':
         setOpenId(null);
@@ -172,7 +176,8 @@ const BottomNavMegamenu = () => {
   };
 
   const onPanelBlur = (event: React.FocusEvent) => {
-    if (!rootRef.current?.contains(event.relatedTarget as Node)) setOpenId(null);
+    if (!rootRef.current?.contains(event.relatedTarget as Node))
+      setOpenId(null);
   };
 
   return (
@@ -187,7 +192,11 @@ const BottomNavMegamenu = () => {
           {categories.map((category, idx) => {
             const active = openId === category.id;
             return (
-              <li key={category.id} onMouseEnter={() => reveal(category.id)} onMouseLeave={cancelReveal}>
+              <li
+                key={category.id}
+                onMouseEnter={() => reveal(category.id)}
+                onMouseLeave={cancelReveal}
+              >
                 <button
                   ref={el => {
                     triggerRefs.current[category.id] = el;
@@ -219,14 +228,26 @@ const BottomNavMegamenu = () => {
           })}
         </ul>
         <div className="flex shrink-0 items-center gap-1 border-l border-[#ECE8EE] pl-4 laptop-m:hidden">
-          <Link href="/charity/find-a-charity" className={`ap-nav-link ${pathname?.startsWith('/charity') ? 'is-current' : ''}`}>
+          <Link
+            href="/charity/find-a-charity"
+            className={`ap-nav-link ${pathname?.startsWith('/charity') ? 'is-current' : ''}`}
+          >
             Charities
           </Link>
-          <Link href="/events" className={`ap-nav-link ${pathname?.startsWith('/events') ? 'is-current' : ''}`}>
-            <span className="mr-1 h-1.5 w-1.5 rounded-full bg-[#E50035]" aria-hidden />
+          <Link
+            href="/events"
+            className={`ap-nav-link ${pathname?.startsWith('/events') ? 'is-current' : ''}`}
+          >
+            <span
+              className="mr-1 h-1.5 w-1.5 rounded-full bg-[#E50035]"
+              aria-hidden
+            />
             Events
           </Link>
-          <Link href="/blog" className={`ap-nav-link ${pathname?.startsWith('/blog') ? 'is-current' : ''}`}>
+          <Link
+            href="/blog"
+            className={`ap-nav-link ${pathname?.startsWith('/blog') ? 'is-current' : ''}`}
+          >
             Journal
           </Link>
         </div>
@@ -249,7 +270,8 @@ const BottomNavMegamenu = () => {
               <p className="ap-eyebrow">Shop</p>
               <h3 className="ap-display mt-3 text-[34px]">{open.name}</h3>
               <p className="mt-3 text-sm leading-6 text-[#5C5560]">
-                {open.subCategories.length} sections of pre-loved finds. Every purchase supports a verified charity.
+                {open.subCategories.length} sections of pre-loved finds. Every
+                purchase supports a verified charity.
               </p>
               <Link
                 href={categoryHref(open.id)}
@@ -257,7 +279,12 @@ const BottomNavMegamenu = () => {
                 className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-[#611192] px-5 py-2.5 text-sm font-medium text-white! shadow-[0_8px_20px_rgba(97,17,146,0.22)] transition hover:bg-[#3B055C]"
               >
                 Shop all {open.name}
-                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden>
+                <svg
+                  viewBox="0 0 20 20"
+                  className="h-4 w-4"
+                  fill="currentColor"
+                  aria-hidden
+                >
                   <path d="M11.3 4.3a1 1 0 0 1 1.4 0l5 5a1 1 0 0 1 0 1.4l-5 5a1 1 0 1 1-1.4-1.4l3.3-3.3H3a1 1 0 1 1 0-2h11.6l-3.3-3.3a1 1 0 0 1 0-1.4z" />
                 </svg>
               </Link>
@@ -279,7 +306,10 @@ const BottomNavMegamenu = () => {
                       className="group -mx-2 flex items-center justify-between rounded-lg px-2 py-2 text-[14px] capitalize text-[#0B0112] transition hover:bg-[#FCF2FF] hover:text-[#611192] focus-visible:bg-[#FCF2FF] focus-visible:outline-none"
                     >
                       {sub.name}
-                      <span className="text-[#611192] opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden>
+                      <span
+                        className="text-[#611192] opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+                        aria-hidden
+                      >
                         →
                       </span>
                     </Link>
@@ -294,16 +324,20 @@ const BottomNavMegamenu = () => {
               className="group relative col-span-3 block min-h-[240px] overflow-hidden rounded-[24px] bg-[#F2E8F8]"
             >
               <Image
-                src={PROMO_IMAGES[Math.max(0, openIndex) % PROMO_IMAGES.length]}
-                alt=""
+                src={categoryImage(open.id)}
+                alt={open.name}
                 fill
                 sizes="300px"
                 className="object-cover transition duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B0112]/80 via-[#0B0112]/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/75!">New in {open.name}</p>
-                <p className="mt-1 font-primary text-[22px] leading-tight text-white!">Fresh finds, real impact</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/75!">
+                  New in {open.name}
+                </p>
+                <p className="mt-1 font-primary text-[22px] leading-tight text-white!">
+                  Fresh finds, real impact
+                </p>
               </div>
             </Link>
           </div>
@@ -314,7 +348,9 @@ const BottomNavMegamenu = () => {
 };
 
 export function closeMobileDrawer() {
-  const input = document.getElementById('my-drawer-mobile-menu') as HTMLInputElement | null;
+  const input = document.getElementById(
+    'my-drawer-mobile-menu'
+  ) as HTMLInputElement | null;
   if (input) input.checked = false;
 }
 
@@ -324,19 +360,35 @@ export function MobileCatalogMenu() {
 
   return (
     <div className="px-4 pb-6">
-      <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8A888C]">Shop by category</p>
+      <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8A888C]">
+        Shop by category
+      </p>
       <ul className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#ECE8EE]">
         {categories.map(category => {
           const open = openId === category.id;
           return (
-            <li key={category.id} className="border-b border-[#F1EEF3] last:border-b-0">
+            <li
+              key={category.id}
+              className="border-b border-[#F1EEF3] last:border-b-0"
+            >
               <button
                 type="button"
                 aria-expanded={open}
-                className="flex w-full items-center justify-between px-4 py-4 text-left text-[16px] font-medium text-[#0B0112]"
+                className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-[16px] font-medium text-[#0B0112]"
                 onClick={() => setOpenId(open ? null : category.id)}
               >
-                {category.name}
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#F2E8F8]">
+                    <Image
+                      src={categoryImage(category.id)}
+                      alt=""
+                      fill
+                      sizes="44px"
+                      className="object-cover"
+                    />
+                  </span>
+                  <span className="truncate">{category.name}</span>
+                </span>
                 <svg
                   viewBox="0 0 20 20"
                   className={`h-4 w-4 text-[#8A888C] transition-transform ${open ? 'rotate-180 text-[#611192]' : ''}`}
