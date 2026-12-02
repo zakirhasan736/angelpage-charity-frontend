@@ -1,4 +1,5 @@
 'use client';
+import CharityMonogram from '@/components/common/CharityMonogram';
 import React, { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -18,9 +19,7 @@ const BannerSection = () => {
   const [error, setError] = useState(null);
   const [progress, setProgress] = useState(0);
   const [userData, setUserData] = useState(null);
-  const [image, setImage] = useState(
-    '/images/charity-storefront/charity-banner-img1.png'
-  );
+  const [image, setImage] = useState('');
   const [file, setFile] = useState(null);
 
   // Fetch Seller Data
@@ -55,10 +54,7 @@ const BannerSection = () => {
         const data = await fetchCharityData(session.token);
         if (data) {
           setUserData(data);
-          setImage(
-            data.charityBannerImage ||
-              '/images/charity-storefront/charity-banner-img1.png'
-          );
+          setImage(data.charityBannerImage || '');
         } else {
           console.error('Error fetching charity data:', error);
           ToastService.error('Failed to load charity data.');
@@ -183,13 +179,20 @@ const BannerSection = () => {
         )}
 
         <div className="charity-account-banner-wrapper relative h-[300px] overflow-hidden rounded-[28px] bg-[#F2E8F8] max-[767px]:h-[200px] max-[767px]:rounded-[22px]">
-          <Image
-            src={image}
-            className="object-cover object-center"
-            alt="Storefront cover"
-            fill
-            sizes="(max-width: 1248px) 100vw, 1200px"
-          />
+          {image ? (
+            <Image
+              src={image}
+              className="object-cover object-center"
+              alt="Storefront cover"
+              fill
+              sizes="(max-width: 1248px) 100vw, 1200px"
+            />
+          ) : (
+            <div
+              className="absolute inset-0 bg-[linear-gradient(120deg,#3B055C_0%,#611192_60%,#A24FD1_100%)]"
+              aria-hidden
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0B0112]/85 via-[#0B0112]/25 to-transparent" />
           <div className="chang-image-btn-box absolute right-5 top-5 flex items-center gap-2">
             {isEditing && (
@@ -222,13 +225,20 @@ const BannerSection = () => {
           <div className="charity-account-banner-cont absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-7 max-[767px]:flex-col max-[767px]:items-start max-[767px]:gap-3 max-[767px]:p-5">
             <div className="flex items-end gap-4">
               {userData ? (
-                <Image
-                  src={userData.profileImage || '/images/icons/charity-img.png'}
-                  className="h-[72px] w-[72px] rounded-[20px] bg-white object-cover p-1 shadow-lg max-[767px]:h-14 max-[767px]:w-14"
-                  alt="Charity logo"
-                  width={72}
-                  height={72}
-                />
+                userData.profileImage ? (
+                  <Image
+                    src={userData.profileImage}
+                    className="h-[72px] w-[72px] rounded-[20px] bg-white object-cover p-1 shadow-lg max-[767px]:h-14 max-[767px]:w-14"
+                    alt="Charity logo"
+                    width={72}
+                    height={72}
+                  />
+                ) : (
+                  <CharityMonogram
+                    name={userData.charityName}
+                    className="h-[72px] w-[72px] rounded-[20px] text-[30px] shadow-lg ring-4 ring-white max-[767px]:h-14 max-[767px]:w-14"
+                  />
+                )
               ) : (
                 <span className="skeleton h-[72px] w-[72px] rounded-[20px] bg-white/20" />
               )}

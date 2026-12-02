@@ -1,5 +1,6 @@
 'use client';
 
+import CharityMonogram from '@/components/common/CharityMonogram';
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useParams, useRouter } from 'next/navigation';
@@ -180,13 +181,18 @@ const CharityStorefront = ({ initialCharity = null }) => {
               })}
             </div>
             <div className="flex items-center gap-3 max-[767px]:hidden">
-              <img
-                src={
-                  charityData?.profileImage || '/images/icons/charity-img.png'
-                }
-                alt=""
-                className="h-8 w-8 rounded-[10px] object-cover ring-1 ring-[#ECE8EE]"
-              />
+              {charityData?.profileImage ? (
+                <img
+                  src={charityData.profileImage}
+                  alt=""
+                  className="h-8 w-8 rounded-[10px] object-cover ring-1 ring-[#ECE8EE]"
+                />
+              ) : (
+                <CharityMonogram
+                  name={charityData?.charityName}
+                  className="h-8 w-8 rounded-[10px] text-[15px]"
+                />
+              )}
               <span className="max-w-[240px] truncate text-[14px] font-medium capitalize text-[#0B0112]">
                 {charityData?.charityName}
               </span>
