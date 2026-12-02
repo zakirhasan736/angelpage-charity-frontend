@@ -99,29 +99,30 @@ const ProductSinglepage = ({
   const partner = affiliatePartner(product);
   const isAffiliateCheckout = Boolean(partner);
 
+  const [adding, setAdding] = useState(false);
   const handleAddToCart = async () => {
-    if (!token) {
-      dispatch(addGuestProduct({ product, quantity: 1 }));
-      ToastService.success('Product added to cart!');
-      setIsAddedToCart(true);
-      openMiniCart();
-      return;
-    }
-
+    if (adding || isAddedToCart) return;
+    setAdding(true);
     try {
-      await dispatch(
-        addOrUpdateProduct({
-          userId,
-          productId: resolvedProductId,
-          token,
-        })
-      );
-      ToastService.success('Product added to cart!');
+      if (!token) {
+        dispatch(addGuestProduct({ product, quantity: 1 }));
+      } else {
+        // unwrap() so a refusal (sold, sample item, expired sign-in) shows as an error
+        await dispatch(
+          addOrUpdateProduct({ userId, productId: resolvedProductId, token })
+        ).unwrap();
+      }
       setIsAddedToCart(true);
+      ToastService.success('Added to your basket');
       openMiniCart();
     } catch (error) {
-      ToastService.error('Failed to add product to cart.');
-      console.error('Error adding product to cart:', error);
+      ToastService.error(
+        typeof error === 'string' && error
+          ? error
+          : 'Couldn’t add this to your basket. Please try again.'
+      );
+    } finally {
+      setAdding(false);
     }
   };
 
@@ -272,7 +273,8 @@ const ProductSinglepage = ({
     <button
       type="button"
       onClick={handleAddToCart}
-      disabled={isAddedToCart}
+      disabled={isAddedToCart || adding}
+      aria-busy={adding}
       className={`inline-flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition ${
         isAddedToCart
           ? 'bg-[#F2E8F8] text-[#611192]'
@@ -284,7 +286,7 @@ const ProductSinglepage = ({
       ) : (
         <ShoppingBag className="h-5 w-5" aria-hidden />
       )}
-      {isAddedToCart ? 'Added to basket' : 'Add to basket'}
+      {isAddedToCart ? 'Added to basket' : adding ? 'Adding…' : 'Add to basket'}
     </button>
   );
 
