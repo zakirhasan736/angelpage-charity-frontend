@@ -1,5 +1,5 @@
 {
- "mode": "pexels_final",
+ "mode": "pexels_pool",
  "items": [
   {
    "src": "women-dress",
@@ -732,5 +732,6 @@
    ]
   }
  ],
- "run": 8
+ "run": 8,
+ "batch": "events-30"
 }
