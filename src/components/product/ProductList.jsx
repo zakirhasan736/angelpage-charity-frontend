@@ -31,8 +31,7 @@ const ProductList = ({ products, isLoggedIn }) => {
                   '/images/icons/elisp-profile-default-img.svg'
                 }
                 charityImageAlt={
-                  product.charity?.charityName ||
-                  (product.isDemo ? 'Sample listing' : 'Verified charity')
+                  product.charity?.charityName || 'Verified charity'
                 }
                 images={
                   product.images ||
@@ -41,6 +40,7 @@ const ProductList = ({ products, isLoggedIn }) => {
                 brand={product.brand || 'Unknown Brand'}
                 name={product.name || 'Untitled Product'}
                 size={product.size || ''}
+                condition={product.condition || ''}
                 price={`${product.price || '0.00'}`}
                 charityProfit={product.charityProfit}
                 sellerSharePercent={product.sellerSharePercent ?? 0}
