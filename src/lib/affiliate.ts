@@ -53,7 +53,9 @@ export function trackAffiliateClick(productId?: string) {
     if (
       navigator.sendBeacon?.(
         endpoint,
-        new Blob(['{}'], { type: 'application/json' })
+        // text/plain is CORS-safelisted: no preflight, so the beacon reaches
+        // the API on its own domain (application/json was blocked or preflighted)
+        new Blob(['{}'], { type: 'text/plain' })
       )
     )
       return;
@@ -63,7 +65,8 @@ export function trackAffiliateClick(productId?: string) {
   fetch(endpoint, {
     method: 'POST',
     keepalive: true,
-    headers: { 'Content-Type': 'application/json' },
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
     body: '{}',
   }).catch(() => {});
 }
