@@ -1,36 +1,164 @@
 {
- "mode": "unsplash_pool",
+ "mode": "wp_pool",
  "items": [
   {
    "key": "women",
    "queries": [
-    "women dress fashion",
+    "dress",
+    "skirt",
     "blouse",
-    "pleated skirt",
-    "trench coat woman",
-    "knit cardigan",
-    "women jeans",
-    "floral dress"
+    "coat",
+    "cardigan",
+    "jeans",
+    "clothes"
    ],
-   "limit": 28,
-   "per": 4,
-   "refresh": true
+   "limit": 30,
+   "per": 5
   },
   {
    "key": "men",
    "queries": [
-    "men shirt",
-    "men jacket",
-    "men jeans",
-    "men t-shirt",
-    "men sweater",
-    "men coat",
-    "flannel shirt"
+    "shirt",
+    "jacket",
+    "jeans",
+    "t-shirt",
+    "sweater",
+    "suit"
    ],
-   "limit": 28,
-   "per": 4,
-   "refresh": true
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "children",
+   "queries": [
+    "baby clothes",
+    "kids clothes",
+    "baby shoes",
+    "teddy bear",
+    "children",
+    "toy"
+   ],
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "clothing",
+   "queries": [
+    "hoodie",
+    "clothing rack",
+    "folded clothes",
+    "jacket",
+    "hanger",
+    "sweater"
+   ],
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "shoes",
+   "queries": [
+    "sneakers",
+    "shoes",
+    "boots",
+    "high heels",
+    "sandals"
+   ],
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "bags",
+   "queries": [
+    "bag",
+    "handbag",
+    "backpack",
+    "purse",
+    "tote"
+   ],
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "accessories",
+   "queries": [
+    "sunglasses",
+    "wallet",
+    "belt",
+    "hat",
+    "scarf",
+    "cap"
+   ],
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "jewellery",
+   "queries": [
+    "ring",
+    "necklace",
+    "earrings",
+    "bracelet",
+    "watch",
+    "jewelry"
+   ],
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "homeware",
+   "queries": [
+    "vase",
+    "lamp",
+    "mug",
+    "teapot",
+    "plant pot",
+    "cushion",
+    "candle"
+   ],
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "books",
+   "queries": [
+    "books",
+    "book",
+    "bookshelf",
+    "reading",
+    "library"
+   ],
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "electronics",
+   "queries": [
+    "headphones",
+    "phone",
+    "laptop",
+    "camera",
+    "tablet",
+    "keyboard"
+   ],
+   "limit": 30,
+   "per": 5
+  },
+  {
+   "key": "events",
+   "queries": [
+    "volunteer",
+    "donation",
+    "food bank",
+    "library",
+    "beach",
+    "dog",
+    "market",
+    "video call",
+    "coat"
+   ],
+   "limit": 30,
+   "per": 5
   }
  ],
- "run": 5
+ "run": 6
 }

@@ -51,6 +51,78 @@ def main():
     os.makedirs(cand_dir, exist_ok=True)
     cand_path = os.path.join(HERE, "cand.json")
     cands = json.load(open(cand_path)) if os.path.exists(cand_path) else {}
+    if req["mode"] == "wp_pool":
+        wdir = os.path.join(HERE, "wpool")
+        os.makedirs(wdir, exist_ok=True)
+        wpath = os.path.join(HERE, "wpool.json")
+        wpool = json.load(open(wpath)) if os.path.exists(wpath) else {}
+        for it in req["items"]:
+            if it["key"] in wpool and not it.get("refresh"):
+                continue
+            seen, kept = set(), []
+            for q in it["queries"]:
+                url = "https://wordpress.org/photos/wp-json/wp/v2/photos?" + urllib.parse.urlencode({"search": q, "per_page": 20, "_embed": 1})
+                try:
+                    data = json.loads(get(url))
+                except Exception as e:
+                    dbg = getattr(e, "read", lambda: b"")()[:300]
+                    open(os.path.join(HERE, "debug.txt"), "a").write(f"wp {q}: {e!r} {dbg!r}\n")
+                    continue
+                n = 0
+                for r in data:
+                    try:
+                        media = r["_embedded"]["wp:featuredmedia"][0]
+                    except Exception:
+                        continue
+                    full = media.get("source_url")
+                    sizes = (media.get("media_details") or {}).get("sizes") or {}
+                    w = (media.get("media_details") or {}).get("width") or 0
+                    if not full or r["id"] in seen or n >= it.get("per", 5) or len(kept) >= it.get("limit", 30) or w < 900:
+                        continue
+                    thumb = (sizes.get("medium") or sizes.get("medium_large") or {}).get("source_url") or full
+                    try:
+                        im = Image.open(io.BytesIO(get(thumb)))
+                        im.thumbnail((240, 240))
+                        im.convert("RGB").save(os.path.join(wdir, f"{it['key']}-{len(kept)}.jpg"), quality=75)
+                        kept.append({"id": r["id"], "q": q, "url": full, "page": r.get("link"), "license": "CC0 (WordPress Photo Directory)",
+                                     "alt": (r.get("content") or {}).get("rendered", "")[:200]})
+                        seen.add(r["id"])
+                        n += 1
+                    except Exception as e:
+                        print("thumb failed", e)
+                time.sleep(0.6)
+            wpool[it["key"]] = kept
+            print(it["key"], len(kept))
+        json.dump(wpool, open(wpath, "w"), indent=1)
+        return
+    if req["mode"] == "wp_final":
+        wpool = json.load(open(os.path.join(HERE, "wpool.json")))
+        out_dir = os.path.join(ROOT, "public", "demo", "photos")
+        os.makedirs(out_dir, exist_ok=True)
+        credits = {}
+        for it in req["items"]:
+            src = wpool if it.get("from", "wp") == "wp" else json.load(open(os.path.join(HERE, "cand.json" if it["from"] == "cand" else "pool.json")))
+            r = src[it["src"]][it["i"]]
+            wide = it.get("kind") == "wide"
+            try:
+                im = Image.open(io.BytesIO(get(r["url"])))
+            except Exception as e:
+                print("download failed", it["out"], e)
+                continue
+            w, h = (1600, 900) if wide else (1000, 1250)
+            box = it.get("focus")  # optional [x, y] 0..1 crop centre
+            im = im.convert("RGB")
+            sc = max(w / im.width, h / im.height)
+            im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+            fx, fy = box or (0.5, 0.5)
+            x = min(max(0, int(im.width * fx - w / 2)), im.width - w)
+            y = min(max(0, int(im.height * fy - h / 2)), im.height - h)
+            im.crop((x, y, x + w, y + h)).save(os.path.join(out_dir, f"{it['out']}.webp"), "WEBP", quality=82, method=6)
+            credits[it["out"]] = r
+            print("ok", it["out"])
+            time.sleep(0.3)
+        json.dump(credits, open(os.path.join(HERE, "credits.json"), "w"), indent=1)
+        return
     if req["mode"] == "unsplash_pool":
         udir = os.path.join(HERE, "upool")
         os.makedirs(udir, exist_ok=True)
