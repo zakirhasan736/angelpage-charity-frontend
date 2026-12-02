@@ -12,7 +12,12 @@ import SectionHeading from './SectionHeading';
 import { formatProductLocation } from '@/lib/productLocation';
 
 /** Prev / next arrows that drive a Swiper instance. */
-export const RailArrows = ({ swiper, state, tone = 'light', label = 'items' }) => (
+export const RailArrows = ({
+  swiper,
+  state,
+  tone = 'light',
+  label = 'items',
+}) => (
   <div className="flex items-center gap-2">
     <button
       type="button"
@@ -30,14 +35,22 @@ export const RailArrows = ({ swiper, state, tone = 'light', label = 'items' }) =
       disabled={!swiper || state.isEnd}
       aria-label={`Next ${label}`}
     >
-      <ArrowRight className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
+      <ArrowRight
+        className="h-[18px] w-[18px]"
+        strokeWidth={1.75}
+        aria-hidden
+      />
     </button>
   </div>
 );
 
 export const useRailState = () => {
   const [swiper, setSwiper] = useState(null);
-  const [state, setState] = useState({ isBeginning: true, isEnd: false, progress: 0 });
+  const [state, setState] = useState({
+    isBeginning: true,
+    isEnd: false,
+    progress: 0,
+  });
   const sync = useCallback(s => {
     setState({
       isBeginning: s.isBeginning,
@@ -53,7 +66,9 @@ const mapProduct = item => ({
   id: item._id || item.id,
   slug: item.slug,
   charityImageSrc: item.charity?.profileImage,
-  charityImageAlt: item.charity?.charityName || 'Charity',
+  charityImageAlt:
+    item.charity?.charityName ||
+    (item.isDemo ? 'Sample listing' : 'Verified charity'),
   location: formatProductLocation(item.seller, item.charity),
 });
 
@@ -84,7 +99,10 @@ const ProductRail = ({
   const items = loading ? Array.from({ length: 5 }) : products;
 
   return (
-    <section className={`ap-section product-section overflow-hidden ${className}`} id={id}>
+    <section
+      className={`ap-section product-section overflow-hidden ${className}`}
+      id={id}
+    >
       <div className="custom-container">
         <SectionHeading
           eyebrow={eyebrow}
@@ -110,7 +128,9 @@ const ProductRail = ({
         />
 
         {error ? (
-          <p className="mt-8 rounded-2xl bg-[#FFF1F4] px-5 py-4 text-sm text-[#B0002A]">{error}</p>
+          <p className="mt-8 rounded-2xl bg-[#FFF1F4] px-5 py-4 text-sm text-[#B0002A]">
+            {error}
+          </p>
         ) : (
           <div className="mt-9 max-[767px]:mt-6 max-[767px]:-mr-4">
             <Swiper
@@ -125,7 +145,11 @@ const ProductRail = ({
               keyboard={{ enabled: true, onlyInViewport: true }}
               autoplay={
                 autoplay && !loading
-                  ? { delay: 5000, disableOnInteraction: true, pauseOnMouseEnter: true }
+                  ? {
+                      delay: 5000,
+                      disableOnInteraction: true,
+                      pauseOnMouseEnter: true,
+                    }
                   : false
               }
               spaceBetween={16}
@@ -139,8 +163,15 @@ const ProductRail = ({
               className="overflow-visible! max-[767px]:pr-4"
             >
               {items.map((item, index) => (
-                <SwiperSlide key={loading ? `sk-${index}` : item._id || item.id} className="h-auto!">
-                  {loading ? <ProductSkeletonCard /> : <ProductCard {...mapProduct(item)} />}
+                <SwiperSlide
+                  key={loading ? `sk-${index}` : item._id || item.id}
+                  className="h-auto!"
+                >
+                  {loading ? (
+                    <ProductSkeletonCard />
+                  ) : (
+                    <ProductCard {...mapProduct(item)} />
+                  )}
                 </SwiperSlide>
               ))}
             </Swiper>

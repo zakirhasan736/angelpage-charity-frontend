@@ -10,7 +10,9 @@ type FetchOptions = {
 
 function buildUrl(path: string, params?: FetchOptions['params']) {
   const url = new URL(
-    path.startsWith('http') ? path : `${API_URL}${path.startsWith('/') ? path : `/${path}`}`
+    path.startsWith('http')
+      ? path
+      : `${API_URL}${path.startsWith('/') ? path : `/${path}`}`
   );
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
@@ -85,6 +87,8 @@ export type CommunityEventRecord = {
   endAt?: string;
   status?: string;
   featuredOnHomepage?: boolean;
+  /** Sample event from the demo seed: labelled, no donations. */
+  isDemo?: boolean;
   category?: string;
   charityId?: string;
   fundAllocations?: EventFundAllocation[];
@@ -134,7 +138,8 @@ export type ProductRecord = {
   charityProfit?: number;
   sellerProfit?: number;
   sellerSharePercent?: number;
-  fulfillmentType?: 'uk_shipping' | 'personal_delivery' | 'self_collect' | 'local_only';
+  fulfillmentType?:
+    'uk_shipping' | 'personal_delivery' | 'self_collect' | 'local_only';
   sellAreas?: string[];
   additionalInfo?: string;
   description?: string;
@@ -156,7 +161,11 @@ export type ProductDetailResponse = { product: ProductRecord };
 
 /** Rough reading time at 220 words a minute. */
 export function readingMinutes(html?: string) {
-  const words = (html || '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).filter(Boolean).length;
+  const words = (html || '')
+    .replace(/<[^>]+>/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));
 }
 
@@ -183,12 +192,18 @@ export async function fetchBlogPosts(limit?: number) {
 }
 
 export async function fetchBlogBySlugResult(slug: string) {
-  const { data, status } = await serverFetchStatus<BlogDetailResponse>(`/blog/slug/${slug}`, { revalidate: REVALIDATE.CATALOG, tags: [`blog-${slug}`] });
+  const { data, status } = await serverFetchStatus<BlogDetailResponse>(
+    `/blog/slug/${slug}`,
+    { revalidate: REVALIDATE.CATALOG, tags: [`blog-${slug}`] }
+  );
   return { post: data?.post ?? null, status };
 }
 
 export async function fetchEventBySlugResult(slug: string) {
-  const { data, status } = await serverFetchStatus<EventDetailResponse>(`/events/slug/${slug}`, { revalidate: REVALIDATE.EVENTS, tags: [`event-${slug}`] });
+  const { data, status } = await serverFetchStatus<EventDetailResponse>(
+    `/events/slug/${slug}`,
+    { revalidate: REVALIDATE.EVENTS, tags: [`event-${slug}`] }
+  );
   return { event: data?.event ?? null, status };
 }
 
@@ -226,10 +241,15 @@ export async function fetchCharitiesPage(page = 1, limit = 12, search = '') {
 }
 
 /** Like serverFetch, but reports the HTTP status so pages can tell 404 from an outage. */
-export async function serverFetchStatus<T>(path: string, { revalidate = REVALIDATE.CATALOG, tags, params }: FetchOptions = {}): Promise<{ data: T | null; status: number }> {
+export async function serverFetchStatus<T>(
+  path: string,
+  { revalidate = REVALIDATE.CATALOG, tags, params }: FetchOptions = {}
+): Promise<{ data: T | null; status: number }> {
   if (!API_URL) return { data: null, status: 0 };
   try {
-    const response = await fetch(buildUrl(path, params), { next: { revalidate, tags } });
+    const response = await fetch(buildUrl(path, params), {
+      next: { revalidate, tags },
+    });
     if (!response.ok) return { data: null, status: response.status };
     return { data: (await response.json()) as T, status: response.status };
   } catch {
@@ -239,20 +259,35 @@ export async function serverFetchStatus<T>(path: string, { revalidate = REVALIDA
 
 /** Product + status: 404 means gone, 0/5xx means the API is down (never a 404 page). */
 export async function fetchProductDetailsResult(slugOrId: string) {
-  const { data, status } = await serverFetchStatus<ProductDetailResponse>(`/products/details/${slugOrId}`, {
-    revalidate: REVALIDATE.CATALOG,
-    tags: [`product-${slugOrId}`],
-    params: { isArchived: false },
-  });
+  const { data, status } = await serverFetchStatus<ProductDetailResponse>(
+    `/products/details/${slugOrId}`,
+    {
+      revalidate: REVALIDATE.CATALOG,
+      tags: [`product-${slugOrId}`],
+      params: { isArchived: false },
+    }
+  );
   return { product: data?.product ?? null, status };
 }
 
 /** Whether a product should be indexed: live, not archived, still in stock. */
-export function productIndexState(product?: Partial<ProductRecord> & { status?: string; isArchived?: boolean; stockRemaining?: number } | null) {
+export function productIndexState(
+  product?:
+    | (Partial<ProductRecord> & {
+        status?: string;
+        isArchived?: boolean;
+        stockRemaining?: number;
+      })
+    | null
+) {
   if (!product) return 'missing' as const;
   if (product.status === 'REMOVED') return 'removed' as const;
   if (product.status && product.status !== 'LIVE') return 'unlisted' as const;
-  if (product.isArchived || (typeof product.stockRemaining === 'number' && product.stockRemaining <= 0)) return 'sold' as const;
+  if (
+    product.isArchived ||
+    (typeof product.stockRemaining === 'number' && product.stockRemaining <= 0)
+  )
+    return 'sold' as const;
   return 'live' as const;
 }
 
@@ -271,10 +306,22 @@ export async function fetchProductDetails(slugOrId: string) {
 /** Shop taxonomy for server pages: API first, static list as fallback. */
 export async function fetchShopCategories() {
   const { categoriesData } = await import('@/libs/categoriesData');
-  const data = await serverFetch<{ categories?: { id: string; name: string; subCategories?: { id: string; name: string }[] }[] }>('/categories', {
+  const data = await serverFetch<{
+    categories?: {
+      id: string;
+      name: string;
+      subCategories?: { id: string; name: string }[];
+    }[];
+  }>('/categories', {
     revalidate: 3600,
     tags: ['categories'],
   });
-  const list = data?.categories?.length ? data.categories : categoriesData.categories;
-  return list.map(c => ({ id: c.id, name: c.name, subCategories: c.subCategories || [] }));
+  const list = data?.categories?.length
+    ? data.categories
+    : categoriesData.categories;
+  return list.map(c => ({
+    id: c.id,
+    name: c.name,
+    subCategories: c.subCategories || [],
+  }));
 }

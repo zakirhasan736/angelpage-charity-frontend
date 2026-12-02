@@ -1,0 +1,736 @@
+{
+ "mode": "pexels_final",
+ "items": [
+  {
+   "src": "women-dress",
+   "i": 1,
+   "out": "women-dress",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "women-skirt",
+   "i": 5,
+   "out": "women-skirt",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "women-blouse",
+   "i": 5,
+   "out": "women-blouse",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "men-denim-jacket",
+   "i": 6,
+   "out": "men-denim-jacket",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "men-chinos",
+   "i": 4,
+   "out": "men-chinos",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "women-cardigan",
+   "i": 0,
+   "out": "women-cardigan",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "men-tee",
+   "i": 2,
+   "out": "men-tee",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "men-jeans",
+   "i": 5,
+   "out": "men-jeans",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "men-shirt",
+   "i": 1,
+   "out": "men-shirt",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "women-jeans",
+   "i": 2,
+   "out": "women-jeans",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "women-trench",
+   "i": 2,
+   "out": "women-trench",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "men-overcoat",
+   "i": 3,
+   "out": "men-overcoat",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "cl-hoodie",
+   "i": 1,
+   "out": "cl-hoodie",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "cl-puffer",
+   "i": 1,
+   "out": "cl-puffer",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "kids-jumper",
+   "i": 0,
+   "out": "kids-jumper",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "kids-dungarees",
+   "i": 0,
+   "out": "kids-dungarees",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "cl-swimshorts",
+   "i": 2,
+   "out": "cl-swimshorts",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "kids-trainers",
+   "i": 4,
+   "out": "kids-trainers",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "kids-raincoat",
+   "i": 5,
+   "out": "kids-raincoat",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "sh-sandals",
+   "i": 1,
+   "out": "sh-sandals",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "kids-backpack",
+   "i": 4,
+   "out": "kids-backpack",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "kids-romper",
+   "i": 5,
+   "out": "kids-romper",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bag-tote",
+   "i": 0,
+   "out": "bag-tote",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "cl-tee",
+   "i": 5,
+   "out": "cl-tee",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bag-crossbody",
+   "i": 5,
+   "out": "bag-crossbody",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "acc-wallet",
+   "i": 6,
+   "out": "acc-wallet",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "cl-gingham",
+   "i": 4,
+   "out": "cl-gingham",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "cl-jumpsuit",
+   "i": 3,
+   "out": "cl-jumpsuit",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "sh-chelsea",
+   "i": 6,
+   "out": "sh-chelsea",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "acc-belt",
+   "i": 1,
+   "out": "acc-belt",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "acc-cap",
+   "i": 0,
+   "out": "acc-cap",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bag-clutch",
+   "i": 5,
+   "out": "bag-clutch",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bag-backpack",
+   "i": 6,
+   "out": "bag-backpack",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "jw-ring",
+   "i": 5,
+   "out": "jw-ring",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "jw-hoops",
+   "i": 1,
+   "out": "jw-hoops",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "sh-heels",
+   "i": 0,
+   "out": "sh-heels",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "jw-pearls",
+   "i": 2,
+   "out": "jw-pearls",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "sh-clogs",
+   "i": 4,
+   "out": "sh-clogs",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "hm-vase",
+   "i": 6,
+   "out": "hm-vase",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bag-bucket",
+   "i": 2,
+   "out": "bag-bucket",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "hm-lamp",
+   "i": 2,
+   "out": "hm-lamp",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "jw-pendant",
+   "i": 2,
+   "out": "jw-pendant",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "acc-scarf",
+   "i": 0,
+   "out": "acc-scarf",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "acc-brooch",
+   "i": 5,
+   "out": "acc-brooch",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "acc-sunglasses",
+   "i": 1,
+   "out": "acc-sunglasses",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "hm-cushion",
+   "i": 5,
+   "out": "hm-cushion",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "sh-trainers",
+   "i": 2,
+   "out": "sh-trainers",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "hm-teapot",
+   "i": 2,
+   "out": "hm-teapot",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bag-duffel",
+   "i": 3,
+   "out": "bag-duffel",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "jw-bangle",
+   "i": 1,
+   "out": "jw-bangle",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "jw-watch",
+   "i": 4,
+   "out": "jw-watch",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bk-garden",
+   "i": 1,
+   "out": "bk-garden",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "hm-mugs",
+   "i": 3,
+   "out": "hm-mugs",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "el-phone",
+   "i": 0,
+   "out": "el-phone",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bk-pride",
+   "i": 2,
+   "out": "bk-pride",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bk-moby",
+   "i": 1,
+   "out": "bk-moby",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bk-treasure",
+   "i": 2,
+   "out": "bk-treasure",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "sh-loafers",
+   "i": 1,
+   "out": "sh-loafers",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bk-cookbooks",
+   "i": 2,
+   "out": "bk-cookbooks",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "el-desklamp",
+   "i": 3,
+   "out": "el-desklamp",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "bk-eyre",
+   "i": 3,
+   "out": "bk-eyre",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "el-laptop",
+   "i": 2,
+   "out": "el-laptop",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "el-monitor",
+   "i": 2,
+   "out": "el-monitor",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "el-headphones",
+   "i": 5,
+   "out": "el-headphones",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "hm-planter",
+   "i": 0,
+   "out": "hm-planter",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "el-tablet",
+   "i": 2,
+   "out": "el-tablet",
+   "kind": "product",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "ev-animals",
+   "i": 5,
+   "out": "ev-animals",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "ev-popup",
+   "i": 0,
+   "out": "ev-popup",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "ev-beach",
+   "i": 0,
+   "out": "ev-beach",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "ev-qa",
+   "i": 6,
+   "out": "ev-qa",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "ev-library",
+   "i": 0,
+   "out": "ev-library",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "ev-meals",
+   "i": 3,
+   "out": "ev-meals",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  },
+  {
+   "src": "ev-coats",
+   "i": 0,
+   "out": "ev-coats",
+   "kind": "wide",
+   "focus": [
+    0.5,
+    0.42
+   ]
+  }
+ ],
+ "run": 8
+}

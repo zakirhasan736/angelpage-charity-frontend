@@ -183,6 +183,7 @@ export default function EventsPageClient({
   const [type, setType] = useState<DisplayEventType | 'all'>('all');
   const [when, setWhen] = useState<When>('open');
   const [query, setQuery] = useState('');
+  const [topic, setTopic] = useState('all');
   const [share, setShare] = useState<EventSharePayload | null>(null);
 
   const enriched = useMemo(
@@ -220,12 +221,23 @@ export default function EventsPageClient({
     [enriched]
   );
 
+  // topics come from the events themselves (the `category` field)
+  const topics = useMemo(() => {
+    const m = new Map<string, number>();
+    enriched.forEach(x => {
+      const t = (x.e.category || '').trim();
+      if (t) m.set(t, (m.get(t) || 0) + 1);
+    });
+    return [...m.entries()].filter(([t]) => t).sort((a, b) => b[1] - a[1]);
+  }, [enriched]);
+
   const q = query.trim().toLowerCase();
   const filtered = enriched
     .filter(x => (type === 'all' ? true : x.type === type))
+    .filter(x => (topic === 'all' ? true : (x.e.category || '') === topic))
     .filter(x =>
       when === 'open'
-        ? isOpen(x.timing)
+        ? isOpen(x.timing) || (topic !== 'all' && x.timing === 'upcoming')
         : when === 'upcoming'
           ? x.timing === 'upcoming'
           : x.timing === 'ended'
@@ -453,6 +465,40 @@ export default function EventsPageClient({
             ) : null}
           </label>
         </div>
+        {topics.length > 1 ? (
+          <div className="custom-container pb-3">
+            <div
+              className="ap-no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1"
+              role="group"
+              aria-label="Topic"
+            >
+              <span className="shrink-0 text-[12px] font-semibold tracking-[0.12em] text-[#8A888C] uppercase">
+                Topics
+              </span>
+              {[['all', enriched.length] as [string, number], ...topics].map(
+                ([t, n]) => {
+                  const on = topic === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setTopic(t);
+                        if (t !== 'all')
+                          setWhen(w => (w === 'past' ? 'open' : w));
+                      }}
+                      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] capitalize transition ${on ? 'border-[#611192] bg-[#F2E8F8] font-semibold text-[#3B055C]' : 'border-[#E2DDE5] bg-white text-[#474648] hover:border-[#611192]'}`}
+                    >
+                      {t === 'all' ? 'All topics' : t}
+                      <span className="text-[11px] text-[#8A888C]">{n}</span>
+                    </button>
+                  );
+                }
+              )}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="custom-container pt-8 pb-16 sm:pt-5 sm:pb-8">
