@@ -33,7 +33,6 @@ import {
   ArrowLeft,
   BadgeCheck,
   Expand,
-  Plus,
   Ruler,
   Sparkles,
   X,
@@ -369,7 +368,7 @@ const ProductSinglepage = ({
       </div>
 
       <div className="custom-container sm:px-0!">
-        <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-start gap-14 laptop-m:gap-10 md:grid-cols-1 md:gap-8 sm:gap-0">
+        <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-start gap-x-14 gap-y-12 laptop-m:gap-x-10 md:grid-cols-1 md:gap-8 sm:gap-0">
           <ProductGallery
             images={gallery}
             name={product.name}
@@ -382,7 +381,7 @@ const ProductSinglepage = ({
           />
 
           {/* buy column */}
-          <div className="sticky top-6 md:static sm:relative sm:z-10 sm:-mt-7 sm:rounded-t-[28px] sm:bg-white sm:px-5 sm:pt-6">
+          <div className="sticky top-6 row-span-2 md:static md:row-span-1 sm:relative sm:z-10 sm:-mt-7 sm:rounded-t-[28px] sm:bg-white sm:px-5 sm:pt-6">
             <div className="ap-buybox">
               {/* eyebrow + title */}
               <div className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
@@ -593,74 +592,113 @@ const ProductSinglepage = ({
                 ) : null}
               </div>
             </div>
+          </div>
 
-            {/* info accordions */}
-            <div className="mt-6 border-t border-[#EEEAF0]">
-              {description ? (
-                <Accordion title="Description" defaultOpen>
-                  <p className="text-[15px] leading-relaxed whitespace-pre-line text-[#474648]">
-                    {description}
-                  </p>
-                </Accordion>
-              ) : null}
-              {specs.length ? (
-                <Accordion title="Item details" defaultOpen={!description}>
-                  <dl className="divide-y divide-[#F0EBF2]">
-                    {specs.map(([label, value]) => (
-                      <div
-                        key={label}
-                        className="flex items-start justify-between gap-6 py-2.5 text-[14px]"
-                      >
-                        <dt className="text-[#8A888C]">{label}</dt>
-                        <dd className="text-right font-medium text-[#0B0112] capitalize">
-                          {value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </Accordion>
-              ) : null}
-              <Accordion
-                title={partner ? 'Delivery' : 'Delivery and protection'}
-              >
-                <ul className="space-y-3 text-[14px] text-[#474648]">
-                  <li className="flex gap-3">
-                    <Truck
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#611192]"
-                      aria-hidden
-                    />
-                    {deliveryLine}
+          {/* item info: under the photos on desktop, after the buy panel on phones */}
+          <div className="col-start-1 mt-2 space-y-10 md:col-start-auto md:mt-0 sm:mt-10 sm:space-y-9 sm:px-5">
+            {description ? (
+              <section aria-labelledby="pdp-about">
+                <h2 id="pdp-about" className="ap-pdp-h">
+                  About this item
+                </h2>
+                <p className="mt-4 max-w-[68ch] text-[15.5px] leading-[1.75] whitespace-pre-line text-[#3D3845]">
+                  {description}
+                </p>
+              </section>
+            ) : null}
+
+            {specs.length ? (
+              <section aria-labelledby="pdp-details">
+                <h2 id="pdp-details" className="ap-pdp-h">
+                  Item details
+                </h2>
+                <dl className="mt-4 grid grid-cols-3 gap-3 laptop-m:grid-cols-2 sm:grid-cols-2 sm:gap-2">
+                  {specs.map(([label, value]) => (
+                    <div key={label} className="ap-spec">
+                      <dt className="text-[12px] font-medium tracking-[0.06em] text-[#8A888C] uppercase">
+                        {label}
+                      </dt>
+                      <dd className="mt-1 text-[15px] leading-snug font-semibold break-words text-[#0B0112] first-letter:uppercase">
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null}
+
+            <section aria-labelledby="pdp-delivery">
+              <h2 id="pdp-delivery" className="ap-pdp-h">
+                {partner ? 'Delivery' : 'Delivery and protection'}
+              </h2>
+              <ul className="mt-4 grid grid-cols-1 gap-3 sm:gap-2">
+                <li className="ap-perk">
+                  <span className="ap-perk__icon">
+                    <Truck className="h-5 w-5" aria-hidden />
+                  </span>
+                  <span>
+                    <span className="block text-[14px] font-semibold text-[#0B0112]">
+                      {fulfillmentType === 'self_collect'
+                        ? 'Collection'
+                        : 'Delivery'}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-[#5D5866]">
+                      {deliveryLine}
+                    </span>
+                  </span>
+                </li>
+                {partner ? (
+                  <li className="ap-perk">
+                    <span className="ap-perk__icon">
+                      <ExternalLink className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span>
+                      <span className="block text-[14px] font-semibold text-[#0B0112]">
+                        Sold by {partner.name}
+                      </span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-[#5D5866]">
+                        Bought and delivered through {partner.name}. Their
+                        returns policy applies.
+                      </span>
+                    </span>
                   </li>
-                  {showLocation ? (
-                    <li className="flex gap-3">
-                      <MapPin
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#611192]"
-                        aria-hidden
-                      />
-                      Ships from {location}
-                    </li>
-                  ) : null}
-                  {partner ? (
-                    <li className="flex gap-3">
-                      <ExternalLink
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#611192]"
-                        aria-hidden
-                      />
-                      Bought and delivered through {partner.name}. Their returns
-                      policy applies.
-                    </li>
-                  ) : (
-                    <li className="flex gap-3">
-                      <Lock
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#611192]"
-                        aria-hidden
-                      />
-                      Your payment is held until the item arrives as described.
-                    </li>
-                  )}
-                </ul>
-              </Accordion>
-            </div>
+                ) : (
+                  <li className="ap-perk">
+                    <span className="ap-perk__icon">
+                      <Lock className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span>
+                      <span className="block text-[14px] font-semibold text-[#0B0112]">
+                        Buyer protection
+                      </span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-[#5D5866]">
+                        Your payment is held until the item arrives as
+                        described.
+                      </span>
+                    </span>
+                  </li>
+                )}
+                <li className="ap-perk">
+                  <span className="ap-perk__icon">
+                    {showLocation ? (
+                      <MapPin className="h-5 w-5" aria-hidden />
+                    ) : (
+                      <HeartHandshake className="h-5 w-5" aria-hidden />
+                    )}
+                  </span>
+                  <span>
+                    <span className="block text-[14px] font-semibold text-[#0B0112]">
+                      {showLocation ? 'Ships from' : 'Good, delivered'}
+                    </span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-[#5D5866]">
+                      {showLocation
+                        ? location
+                        : `${money(split.charityProfit)} of this sale goes to charity.`}
+                    </span>
+                  </span>
+                </li>
+              </ul>
+            </section>
           </div>
         </div>
       </div>
@@ -699,20 +737,6 @@ const ProductSinglepage = ({
     </section>
   );
 };
-
-function Accordion({ title, defaultOpen = false, children }) {
-  return (
-    <details className="group border-b border-[#EEEAF0]" open={defaultOpen}>
-      <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-[16px] font-semibold text-[#0B0112] [&::-webkit-details-marker]:hidden">
-        {title}
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F1F6] transition group-open:rotate-45">
-          <Plus className="h-4 w-4" aria-hidden />
-        </span>
-      </summary>
-      <div className="pb-6">{children}</div>
-    </details>
-  );
-}
 
 /** Full-screen photo viewer: arrows, swipe, keyboard, thumbnails. */
 function Lightbox({ images, start, name, onClose }) {
