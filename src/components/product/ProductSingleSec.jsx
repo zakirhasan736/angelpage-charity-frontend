@@ -195,9 +195,7 @@ const ProductSinglepage = ({
     ? [product.seller?.firstName, product.seller?.lastName]
         .filter(Boolean)
         .join(' ') || 'Angelpage seller'
-    : product.seller?.charityName ||
-      charityName ||
-      (product.isDemo ? 'Angelpage sample' : 'Charity shop');
+    : product.seller?.charityName || charityName || 'Charity shop';
   const sellerImage =
     (isUserSeller
       ? product.seller?.profileImage
@@ -229,13 +227,15 @@ const ProductSinglepage = ({
   const ofPrice = amount =>
     priceNum > 0 ? Math.round((Number(amount) / priceNum) * 100) : 0;
 
+  // Sample items look like normal listings but can't be bought yet (checkout refuses them too)
   const buyButton = product.isDemo ? (
-    <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
-      <p className="text-[14px] font-semibold text-[#0B0112]">Sample listing</p>
-      <p className="mt-0.5 text-[12px] text-[#6B686E]">
-        This item shows how listings look. It isn&apos;t for sale.
-      </p>
-    </div>
+    <button
+      type="button"
+      disabled
+      className="inline-flex h-13 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#EFEAF2] text-[15px] font-semibold text-[#8A888C]"
+    >
+      Coming soon
+    </button>
   ) : isSold ? (
     <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
       <p className="text-[14px] font-semibold text-[#0B0112]">
@@ -396,11 +396,6 @@ const ProductSinglepage = ({
                   </Link>
                 ) : null}
               </div>
-              {product.isDemo ? (
-                <p className="mt-3 inline-flex rounded-full bg-[#0B0112] px-3 py-1 text-[11px] font-semibold tracking-[0.12em] text-white uppercase">
-                  Sample listing
-                </p>
-              ) : null}
               <h1 className="ap-display mt-2 text-[34px] leading-[1.15] laptop-m:text-[30px] sm:text-[27px]">
                 {product.name}
               </h1>
