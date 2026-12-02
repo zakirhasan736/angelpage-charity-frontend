@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
-import BannerSection from '../Banner';
+import Link from 'next/link';
+import { PackageSearch } from 'lucide-react';
 import CheckoutLoaderScreen from '../loader/Loader';
 import { useSession } from 'next-auth/react';
 import ThankYouArea from './ThankYouArea';
 import OrderSummary from './OrderSummary';
-import PreLoader from '@/components/common/pre-loader/PreLoader';
 
 const ConfirmationPage = () => {
   const { orderid } = useParams() || {};
@@ -84,8 +84,7 @@ const ConfirmationPage = () => {
 
   if (loading) {
     return (
-      <div className="loader-page-screen h-[80vh]">
-        <BannerSection />
+      <div className="ap-confirm loader-page-screen h-[80vh]">
         <CheckoutLoaderScreen loading={loading} />
       </div>
     );
@@ -93,31 +92,36 @@ const ConfirmationPage = () => {
 
   if (!order) {
     return (
-      <div className="custom-container max-w-[960px] py-16 text-center">
-        <BannerSection />
-        <p className="body-small text-mono-70 mt-8">{fetchError}</p>
-        <a href="/" className="text-primary-color-100 underline mt-4 inline-block">
-          Return to homepage
-        </a>
+      <div className="ap-confirm custom-container max-w-[560px] py-24 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F2E8F8] text-[#611192]">
+          <PackageSearch className="h-7 w-7" aria-hidden />
+        </div>
+        <h1 className="ap-display mt-5 text-[30px] leading-tight text-[#0B0112]">
+          We couldn&apos;t open this order
+        </h1>
+        <p className="mt-3 text-[15px] text-[#5d5866]">{fetchError}</p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Link href="/auth/login" className="ap-confirm-btn ap-confirm-btn--primary">
+            Sign in
+          </Link>
+          <Link href="/" className="ap-confirm-btn">
+            Back to home
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="order-confirmation-page-main-wrapper">
-      <div className="custom-container max-w-[960px]">
-        <BannerSection />
-        <div className="order-confirmation-grid-area grid grid-cols-12 gap-6 pt-3">
-          <div className="order-confirmation-grid-left-area col-span-7 sm:order-2 sm:col-span-full">
-            <ThankYouArea
-              orderAddressinfo={orderAddressinfo}
-              guestEmail={guestEmail}
-              isGuestOrder={order?.isGuestOrder}
-            />
-          </div>
-          <div className="order-confirmation-grid-right-area sm:order-1 col-span-5 sm:col-span-full">
-            <OrderSummary order={order} />
-          </div>
+    <div className="ap-confirm order-confirmation-page-main-wrapper bg-[#FBF8FD] pb-20 sm:pb-28">
+      <div className="custom-container max-w-[1120px] pt-10 sm:pt-6">
+        <div className="grid grid-cols-[minmax(0,1fr)_400px] gap-8 md:grid-cols-1">
+          <ThankYouArea
+            order={order}
+            guestEmail={guestEmail}
+            isGuestOrder={order?.isGuestOrder}
+          />
+          <OrderSummary order={order} />
         </div>
       </div>
     </div>

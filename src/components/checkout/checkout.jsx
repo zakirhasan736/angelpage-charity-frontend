@@ -1,640 +1,26 @@
-// 'use client';
-
-// import React, { useState, useEffect } from 'react';
-// import { useRouter } from 'next/navigation';
-// import { useSelector, useDispatch } from 'react-redux';
-// import BannerSection from './Banner';
-// // import BasketArea from './BasketArea';
-// import CheckoutProductItem from './CheckoutProductItem';
-// import ShippingAddress from './ShippingAddress';
-// import PaymentMethodsArea from './PaymentMethods';
-// import { CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
-// import axios from 'axios';
-// import { useSession } from 'next-auth/react';
-// import { ToastService } from '@/components/elements/notifications/ToastService';
-// import { fetchCart } from '../../store/cartSlice';
-// import { Button, Checkbox } from '../elements';
-// import { ArrowDownIcon } from '@/icons';
-// // import Image from 'next/image';
-
-// const BasketPage = () => {
-//   const dispatch = useDispatch();
-//   const { data: session } = useSession() || {};
-//   const userId = session?.user?.id;
-//   const token = session?.token;
-//   const stripe = useStripe();
-//   const elements = useElements();
-//   const router = useRouter();
-//   const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-
-//   const cartItems = useSelector(state => state.cart.items);
-//   const cartStatus = useSelector(state => state.cart.status);
-
-//   const [selectedAddress, setSelectedAddress] = useState(null);
-//   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null);
-//   // const [loading] = useState(false);
-
-//   const [isCollapsed, setIsCollapsed] = useState(true);
-//   const [loading, setLoading] = useState(false);
-//   const [loadingCarrier, setLoadingCarrier] = useState(false);
-//   const [carriers, setCarriers] = useState([]);
-//   const [tempSelectedCarrier, setTempSelectedCarrier] = useState('');
-//   const [selectedCarrier, setSelectedCarrier] = useState('');
-//   const [services, setServices] = useState([]);
-//   const [tempSelectedService, setTempSelectedService] = useState('');
-//   const [selectedService, setSelectedService] = useState('');
-//   const [shipmentCost, setshipmentCost] = useState(0);
-//   const [grandTotal, setGrandTotal] = useState(0);
-//   const [isModalOpen, setIsModalOpen] = useState(false);
-
-//   // Fetch cart on component mount
-//   useEffect(() => {
-//     if (userId && token) {
-//       dispatch(fetchCart({ userId, token }))
-//         .unwrap()
-//         .catch(error => console.error('Error fetching cart:', error));
-//     }
-//   }, [userId, token, dispatch]);
-
-//  const handlePayment = async () => {
-//    if (!stripe || !elements || !selectedAddress || !selectedPaymentMethod) {
-//      ToastService.error('Please complete all required fields.');
-//      return;
-//    }
-
-//    const { address, city, postcode, country } = selectedAddress;
-
-//    // Validate postal code and other address fields
-//    if (!postcode || !address || !city || !country) {
-//      ToastService.error(
-//        'Postal code or address is missing. Please complete your address.'
-//      );
-//      return;
-//    }
-// console.log(selectedAddress);
-//    setLoading(true);
-
-//    try {
-//      if (
-//        !selectedAddress ||
-//        !selectedPaymentMethod ||
-//        !selectedCarrier ||
-//        !selectedService
-//      ) {
-//        alert('Please complete all selections.');
-//        return;
-//      }
-//      // Calculate total weight
-//      const totalWeight = cartItems.reduce((sum, item) => {
-//        const product = item.productId;
-//        const productWeight = parseFloat(product.weight) || 0; // Default to 0 if weight is missing
-//        return sum + productWeight * item.quantity;
-//      }, 0);
-//      // Calculate combined dimensions
-//   const combinedDimensions = cartItems.reduce(
-//     (acc, item) => {
-//       const product = item.productId;
-//       const productDimensions = product.dimensions || {};
-//       const length = parseFloat(productDimensions.depth || 0); 
-//       const width = parseFloat(productDimensions.width || 0);
-//       const height = parseFloat(productDimensions.height || 0) * item.quantity; // Multiply height by quantity
-
-//       return {
-//         length: Math.max(acc.length, length), // Use the largest length
-//         width: Math.max(acc.width, width), // Use the largest width
-//         height: acc.height + height, // Sum up all heights
-//       };
-//     },
-//     { length: 0, width: 0, height: 0 } // Initial dimensions
-//   );
-
-//   // Validate combined dimensions
-//   if (
-//     combinedDimensions.length === 0 ||
-//     combinedDimensions.width === 0 ||
-//     combinedDimensions.height === 0
-//   ) {
-//     throw new Error(
-//       'Invalid combined dimensions: Ensure all products have valid dimensions.'
-//     );
-//   }
-//      // Prepare the order payload
-//      const orderPayload = {
-//        buyerId: userId,
-//        products: cartItems.map(item => {
-//          const product = item.productId;
-//          const sellerId = product.seller?._id || product.charity?._id;
-//          const charityId = product.charity?._id;
-
-//          if (!product || !product._id || !charityId || !item.quantity) {
-//            throw new Error('Incomplete product information.');
-//          }
-
-//          const totalCost = item.quantity * item.productId.price;
-
-//          return {
-//            productId: product._id,
-//            name: product.name,
-//            price: product.price,
-//            seller: sellerId,
-//            charity: charityId,
-//            weight: product.weight,
-//            dimensions: product.dimensions,
-//            quantity: item.quantity,
-//            totalProductCost: totalCost,
-//            charityProfit: totalCost * 0.9,
-//            adminFee: totalCost * 0.1,
-//          };
-//        }),
-//        totalAmount: grandTotal - shipmentCost,
-//        shipmentCost,
-//        grandTotal,
-//        combinedDimensions,
-//        totalWeight,
-//        shippingAddress: selectedAddress,
-//        paymentMethod: selectedPaymentMethod,
-//        carrierCode: selectedCarrier,
-//        serviceCode: selectedService,
-//      };
-
-//      const response = await axios.post(
-//        `${API_BASE_URL}/order/create`,
-//        orderPayload,
-//        {
-//          headers: { Authorization: `Bearer ${token}` },
-//        }
-//      );
-
-//      if (response.status === 201) {
-//        const { clientSecret, order } = response.data;
-
-//        // Confirm the payment using Stripe's client-side library
-//        const result = await stripe.confirmCardPayment(clientSecret, {
-//          payment_method: {
-//            card: elements.getElement(CardElement),
-//            billing_details: {
-//              name: selectedAddress?.name || 'Customer', // Billing name
-//              address: {
-//                line1: selectedAddress?.address || 'Unknown Street', // Billing address line1
-//                city: selectedAddress?.city || 'Unknown City',
-//                postal_code: selectedAddress?.postcode || 'E16 4SR', // Ensure this value is a valid string
-//                country: selectedAddress?.country || 'GB',
-//              },
-//            },
-//          },
-//        });
-
-//        if (result.error) {
-//          await axios.post(`${API_BASE_URL}/order/update-order-status`, {
-//            orderId: order._id,
-//            status: 'OrderPlaced',
-//            orderStatus: 'OrderConfirmed',
-//            paymentStatus: 'Failed',
-//            paymentConfirmed: false,
-//          });
-//          ToastService.error(result.error.message || 'Payment failed.');
-//        } else if (result.paymentIntent.status === 'succeeded') {
-//          // Capture the payment confirmation time
-//          const paymentConfirmedAt = result.paymentIntent.created * 1000; // Convert seconds to milliseconds
-
-//          // Update order status to "OrderConfirmed" and payment status to "Paid"
-//          await axios.post(`${API_BASE_URL}/order/update-order-status`, {
-//            orderId: order._id,
-//            status: 'OrderConfirmed',
-//            orderStatus: 'OrderConfirmed',
-//            paymentStatus: 'Paid',
-//            paymentConfirmedAt,
-//            paymentConfirmed: true,
-//          });
-//          ToastService.success('Payment successful!');
-//        }
-//        router.push(`/checkout/confirmation/${order._id}`);
-//      }
-//    } catch (error) {
-//      console.error(
-//        'Error creating order:',
-//        error.response?.data || error.message
-//      );
-//      alert('Failed to create order.');
-//    }
-//  };
-
-
-//   const isCartLoading = cartStatus === 'loading';
-
-//   const fetchCarriers = async () => {
-//     setLoadingCarrier(true);
-//     try {
-//       const response = await axios.get(`${API_BASE_URL}/order/carrier`, {
-//         headers: {
-//           Authorization: `Bearer ${token}`,
-//         },
-//       });
-//       console.log('carrier', response.data.carriers.carriers);
-//       setCarriers(response.data.carriers.carriers || []);
-      
-//     } catch (error) {
-//       console.error('Failed to fetch carriers:', error);
-//     }finally{
-//       setLoadingCarrier(false);
-//     }
-//   };
-
-//   const fetchServices = async carrierCode => {
-//     if (!carrierCode) return;
-//     setLoading(true);
-//     try {
-//       const response = await axios.get(
-//         `${API_BASE_URL}/order/carriers/${carrierCode}/services`,
-//         {
-//           headers: { Authorization: `Bearer ${token}` },
-//         }
-//       );
-//       //  console.log('services', response.data);
-//       setServices(response.data.services || []);
-//     } catch (error) {
-//       console.error(
-//         'Failed to fetch services:',
-//         error.response?.data || error.message
-//       );
-//       ToastService.error('Failed to fetch services.');
-//       setServices([]);
-//     }finally{
-//        setLoading(false);
-//     }
-//   };
-
-//  const fetchShippingRate = async () => {
-//    if (!selectedCarrier || !selectedService) return;
-
-//    try {
-//      // Construct the products array from cartItems
-//      const products = cartItems.map(item => {
-//        const product = item.productId;
-//        return {
-//          name: product.name,
-//          quantity: item.quantity,
-//          weight: parseFloat(product.weight) || 0, // Default to 0 if weight is missing
-//          dimensions: {
-//            depth: parseFloat(product.dimensions?.depth || 0), // Use depth as length
-//            width: parseFloat(product.dimensions?.width || 0),
-//            height: parseFloat(product.dimensions?.height || 0),
-//          },
-//        };
-//      });
-
-//      // Validate the constructed products array
-//      if (!products || products.length === 0) {
-//        throw new Error('Products array is empty or invalid.');
-//      }
-
-//      const response = await axios.post(
-//        `${API_BASE_URL}/order/orders/get-shipping-rate`,
-//        {
-//          carrierCode: selectedCarrier,
-//          serviceCode: selectedService,
-//          fromPostalCode: 'DA16 2PE',
-//          toPostalCode: selectedAddress?.postcode,
-//          toCountry: selectedAddress?.country,
-//          products, // Send products array to backend
-//        },
-//        {
-//          headers: { Authorization: `Bearer ${token}` },
-//        }
-//      );
-//       console.log('shipping rate', response.data.rates);
-//      if (response.data.success && response.data.rates.length > 0) {
-//        const rate = response.data.rates[0];
-//        setshipmentCost(rate.shipmentCost + rate.otherCost || 0);
-//      }
-//    } catch (error) {
-//      console.error(
-//        'Error fetching shipping rate:',
-//        error.response?.data || error.message
-//      );
-//      ToastService.error('No shipping rates found for the given details.');
-//    }
-//  };
-
-
-//   useEffect(() => {
-//     const productTotal = cartItems.reduce(
-//       (total, item) => total + item.quantity * item.productId.price,
-//       0
-//     );
-//     setGrandTotal(productTotal + shipmentCost);
-//   }, [cartItems, shipmentCost]);
-
-//   useEffect(() => {
-//     fetchCarriers();
-//   }, [session]);
-
-//   useEffect(() => {
-//     if (tempSelectedCarrier) {
-//       fetchServices(tempSelectedCarrier);
-//     }
-//   }, [tempSelectedCarrier]);
-
-//   useEffect(() => {
-//     fetchShippingRate();
-//   }, [selectedCarrier, selectedService, selectedAddress]);
-
-//   const handleModalSave = () => {
-//     setSelectedCarrier(tempSelectedCarrier);
-//     setSelectedService(tempSelectedService);
-//     setIsModalOpen(false);
-//   };
-
-//   // Calculate product total, charity profit, and admin fee
-//   const totalProductPrice = cartItems.reduce((acc, item) => {
-//     const price = item?.productId?.price || 0; // Use 0 if price is missing
-//     const quantity = item?.quantity || 0; // Use 0 if quantity is missing
-//     return acc + price * quantity;
-//   }, 0);
-
-//     const charityProfit = totalProductPrice * 0.9; // 90% for charity
-//     const adminFee = totalProductPrice * 0.1; // 10% for admin fee
-
-//   return (
-//     <div className="basket-page-main-wrapper">
-//       <div className="custom-container max-w-[1008px]">
-//         {
-//           <>
-//             <BannerSection />
-//             <section className="basket-page-main-content-grid grid grid-cols-12 gap-5 sm:gap-y-10">
-//               <div className="basket-page-left-cont col-span-7 sm:order-2 md:col-span-6 sm:col-span-full">
-//                 <CheckoutProductItem
-//                   isLoading={isCartLoading}
-//                   cartItems={cartItems}
-//                 />
-//                 {selectedAddress && selectedPaymentMethod ? (
-//                   <>
-//                     <div className="shipping-info-area flex justify-end mb-2">
-//                       <Button
-//                         variant="accend-link"
-//                         className="ml-auto underline text-primary-color-100!"
-//                         onClick={() => setIsModalOpen(true)}
-//                       >
-//                         Add shipping carriers
-//                       </Button>
-//                     </div>
-//                   </>
-//                 ) : (
-//                   ''
-//                 )}
-//                 <div className="shipping-and-payment-information">
-//                   <ShippingAddress setSelectedAddress={setSelectedAddress} />
-//                   <PaymentMethodsArea
-//                     setSelectedPaymentMethod={setSelectedPaymentMethod}
-//                   />
-//                 </div>
-//               </div>
-
-//               <div className="basket-page-right-cont sm:order-1 col-span-5 md:col-span-6 sm:col-span-full">
-//                 <div className="basket-page-right-cont-wrapper border py-6 bg-[#F1F1F7]">
-//                   <div className="flex justify-between items-end px-6">
-//                     <h3 className="body-bold-medium mb-4">Order summary</h3>
-//                     <p className="font-semibold product-total-price">
-//                       £{totalProductPrice.toFixed(2)}
-//                     </p>
-//                   </div>
-
-//                   {/* Collapsible Order Details */}
-//                   <div className="order-item-list-box">
-//                     <p
-//                       className={`colaps-title body-regular px-6 mb-4 cursor-pointer flex items-center gap-[4px] ${
-//                         isCollapsed ? 'collapsed' : 'collapsed-open'
-//                       }`}
-//                       onClick={() => setIsCollapsed(!isCollapsed)}
-//                     >
-//                       Order details{' '}
-//                       <span className="number-of-product-for-price">
-//                         ({cartItems.length} items)
-//                       </span>{' '}
-//                       <span className="arrow-down">
-//                         <ArrowDownIcon />
-//                       </span>
-//                     </p>
-//                     {!isCollapsed && (
-//                       <div className="product-list px-6">
-//                         {cartItems.map((item, index) => {
-//                           const productCharityProfit =
-//                             item.quantity * item.productId.price * 0.9; // 90% for charity
-//                           return (
-//                             <div className="mb-6" key={index}>
-//                               <p className="eyebrow-medium">
-//                                 {item.productId.brand}
-//                               </p>
-//                               <p className="caption-bold sm:text-[14px] mt-1 text-mono-80">
-//                                 {item.productId.name}
-//                               </p>
-//                               <div className="flex justify-between mt-2 caption-bold">
-//                                 <p className="caption text-mono-80">Price</p>
-//                                 <p className="caption text-mono-100 mt-1">
-//                                   £
-//                                   {(
-//                                     item.quantity * item.productId.price
-//                                   ).toFixed(2)}
-//                                 </p>
-//                               </div>
-//                               <div className="flex justify-between caption-bold">
-//                                 <p className="caption text-mono-80">
-//                                   Charity profit (90%)
-//                                 </p>
-//                                 <p className="caption text-mono-100 mt-1">
-//                                   £{productCharityProfit.toFixed(2)}
-//                                 </p>
-//                               </div>
-//                             </div>
-//                           );
-//                         })}
-//                       </div>
-//                     )}
-//                   </div>
-
-//                   {/* Summary Footer */}
-//                   <div className="summary-foot border-t pt-6 px-6">
-//                     <div className="flex justify-between mb-2">
-//                       <p className="caption text-mono-80">
-//                         Angelpage admin fee
-//                       </p>
-//                       <p className="caption text-mono-100">
-//                         £{adminFee.toFixed(2)}
-//                       </p>
-//                     </div>
-//                     <div className="flex justify-between mb-2">
-//                       <p className="caption text-mono-80">
-//                         Charity profit (90%)
-//                       </p>
-//                       <p className="caption text-mono-100">
-//                         £{charityProfit.toFixed(2)}
-//                       </p>
-//                     </div>
-//                     <div className="flex justify-between mb-2">
-//                       <p className="caption text-mono-80">Shipping cost</p>
-//                       <p className="caption flex gap-1 items-center text-mono-100">
-//                         <span>£{shipmentCost.toFixed(2)}</span>
-//                         {/* <Button variant='accend-link' className="block p-0! h-auto! cursor-pointer">
-//                           <Image
-//                             src="/images/icons8-info.gif"
-//                             alt="info text"
-//                             width={50}
-//                             height={50}
-//                             className="w-4 h-4"
-//                           />
-//                         </Button> */}
-//                       </p>
-//                     </div>
-//                   </div>
-
-//                   {/* Total Amount */}
-//                   <div className="flex justify-between font-bold px-6 border-t pt-4 mt-4">
-//                     <p className="body-bold-medium product-total-price">
-//                       Total
-//                     </p>
-//                     <p className="body-bold-medium sm:text-[16px] text-mono-100">
-//                       £{grandTotal.toFixed(2)}
-//                     </p>
-//                   </div>
-
-//                   <div className="strip-card-are px-6 border-t py-4">
-//                     <CardElement />
-//                   </div>
-//                   {/* Pay Now Button */}
-//                   <div className="pay px-6 mt-3">
-//                     <Button
-//                       className="w-full"
-//                       variant="primary"
-//                       onClick={handlePayment}
-//                       disabled={loading}
-//                     >
-//                       {loading ? 'Processing...' : 'Pay Now '}
-//                     </Button>
-//                   </div>
-//                 </div>
-//               </div>
-//             </section>
-
-//             {isModalOpen && (
-//               <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 px-4">
-//                 <div className="bg-white w-full max-w-md p-6 relative rounded-sm">
-//                   <button
-//                     className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
-//                     onClick={handleModalSave}
-//                   >
-//                     &times;
-//                   </button>
-//                   <h3 className="h4 text-center font-normal mb-4">
-//                     Carriers and Services
-//                   </h3>
-//                   {loadingCarrier ? (
-//                     <>
-//                       <div className="service-selection">
-//                         <h5 className="mb-3">
-//                           <p className="skeleton max-w-[140px] w-full h-4 bg-mono-50"></p>
-//                         </h5>
-
-//                         <label className="flex items-center gap-2 mb-2">
-//                           <span className="skeleton max-w-[350px] w-full  h-2 bg-mono-50"></span>
-//                         </label>
-//                         <label className="flex items-center gap-2 mb-2">
-//                           <span className="skeleton max-w-[350px] w-full  h-2 bg-mono-50"></span>
-//                         </label>
-//                         <label className="flex items-center gap-2 mb-2">
-//                           <span className="skeleton max-w-[350px] w-full  h-2 bg-mono-50"></span>
-//                         </label>
-//                       </div>
-//                     </>
-//                   ) : (
-//                     <>
-//                       <div className="carrier-selection mb-4">
-//                         <h5 className="mb-2">Select Carrier:</h5>
-//                         {carriers.map(carrier => (
-//                           <label
-//                             key={carrier.carrier_id}
-//                             className="flex items-center gap-2 mb-2"
-//                           >
-//                             <Checkbox
-//                               checked={
-//                                 tempSelectedCarrier === carrier.carrier_code
-//                               }
-//                               onChange={() =>
-//                                 setTempSelectedCarrier(carrier.carrier_code)
-//                               }
-//                             />
-//                             {carrier.friendly_name}
-//                           </label>
-//                         ))}
-//                       </div>
-//                     </>
-//                   )}
-//                   {loading ? (
-//                     <>
-//                       <div className="service-selection">
-//                         <h5 className="mb-3">
-//                           <p className="skeleton max-w-[140px] w-full h-4 bg-mono-50"></p>
-//                         </h5>
-
-//                         <label className="flex items-center gap-2 mb-2">
-//                           <span className="skeleton max-w-[350px] w-full  h-2 bg-mono-50"></span>
-//                         </label>
-//                         <label className="flex items-center gap-2 mb-2">
-//                           <span className="skeleton max-w-[350px] w-full  h-2 bg-mono-50"></span>
-//                         </label>
-//                         <label className="flex items-center gap-2 mb-2">
-//                           <span className="skeleton max-w-[350px] w-full  h-2 bg-mono-50"></span>
-//                         </label>
-//                       </div>
-//                     </>
-//                   ) : (
-//                     <>
-//                       {services.length > 0 && (
-//                         <div className="service-selection">
-//                           <h5 className="mb-2">Select Service:</h5>
-//                           {services.map(service => (
-//                             <label
-//                               key={service.code}
-//                               className="flex items-center gap-2 mb-2"
-//                             >
-//                               <Checkbox
-//                                 checked={tempSelectedService === service.code}
-//                                 onChange={() =>
-//                                   setTempSelectedService(service.code)
-//                                 }
-//                               />
-//                               {service.name}
-//                             </label>
-//                           ))}
-//                         </div>
-//                       )}
-//                     </>
-//                   )}
-
-//                   <Button
-//                     variant="primary"
-//                     className="mt-4 ml-auto max-w-24 w-full block! "
-//                     onClick={handleModalSave}
-//                   >
-//                     Proceed
-//                   </Button>
-//                 </div>
-//               </div>
-//             )}
-//           </>
-//         }
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default BasketPage;
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSelector, useDispatch } from 'react-redux';
-import BannerSection from './Banner';
-import CheckoutProductItem from './CheckoutProductItem';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Check,
+  ChevronDown,
+  CreditCard,
+  HeartHandshake,
+  Loader2,
+  Lock,
+  PackageCheck,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+  UserRound,
+} from 'lucide-react';
+import Image from '@/components/common/SafeImage';
+import CheckoutItems from './CheckoutItems';
 import ShippingAddress from './ShippingAddress';
 import PaymentMethodsArea from './PaymentMethods';
 import { CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
@@ -642,8 +28,6 @@ import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { ToastService } from '@/components/elements/notifications/ToastService';
 import { fetchCart, hydrateGuestCart, clearGuestCart } from '../../store/cartSlice';
-import { Button } from '../elements';
-import { ArrowDownIcon } from '@/icons';
 import ShippingCarriersModal from './ShippingCarriersModal';
 import GuestPaymentMethods from './GuestPaymentMethods';
 import { storeGuestOrderToken } from '@/utils/guestOrderToken';
@@ -666,9 +50,12 @@ const CARD_ELEMENT_OPTIONS = {
   style: {
     base: {
       fontSize: '16px',
-      color: '#1a1a1a',
-      '::placeholder': { color: '#9ca3af' },
+      fontFamily: 'Poppins, system-ui, sans-serif',
+      color: '#0B0112',
+      iconColor: '#611192',
+      '::placeholder': { color: '#9A95A0' },
     },
+    invalid: { color: '#B42318', iconColor: '#B42318' },
   },
 };
 
@@ -717,7 +104,6 @@ const BasketPage = () => {
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(true);
   const [productTotal, setProductTotal] = useState(0);
   const [shipmentCost, setShipmentCost] = useState(0);
   const [shippingSelection, setShippingSelection] = useState({
@@ -725,6 +111,8 @@ const BasketPage = () => {
     serviceCode: '',
   });
   const [showShippingModal, setShowShippingModal] = useState(false);
+  const [cardComplete, setCardComplete] = useState(false);
+  const [cardError, setCardError] = useState('');
   const [guestEmail, setGuestEmail] = useState('');
   const [guestName, setGuestName] = useState('');
 
@@ -797,7 +185,7 @@ const BasketPage = () => {
 
     if (!postalCode) {
       ToastService.error(
-        'Please add a payment method with a UK postcode, or complete your shipping postcode.'
+        'Add a ZIP or postcode to your billing or delivery address.'
       );
       return;
     }
@@ -998,239 +386,364 @@ const BasketPage = () => {
   const isCartLoading = cartStatus === 'loading';
   const isCartEmpty = !isCartLoading && cartItems.length === 0;
 
+  // what is still needed before paying (drives the step ticks and the hint)
+  const emailOk = /^\S+@\S+\.\S+$/.test(guestEmail.trim());
+  const contactDone = !isGuestCheckout || (guestName.trim() && emailOk);
+  const addressDone = Boolean(selectedAddress);
+  const billingDone = isGuestCheckout || Boolean(selectedPaymentMethod);
+  const missing = [
+    !contactDone && 'your name and email',
+    !addressDone && 'a delivery address',
+    !billingDone && 'billing details',
+    !cardComplete && 'card details',
+  ].filter(Boolean);
+  const readyToPay = missing.length === 0 && !loading && Boolean(stripe);
+  const steps = [
+    { label: 'Details', done: contactDone },
+    { label: 'Delivery', done: addressDone },
+    { label: 'Payment', done: billingDone && cardComplete },
+  ];
+  const itemCount = cartItems.reduce((n, i) => n + (i.quantity || 0), 0);
+  const shareOf = n =>
+    totalProductPrice > 0 ? Math.max(0, Math.round((n / totalProductPrice) * 100)) : 0;
+
+  const payLabel = loading ? 'Processing…' : `Pay ${money(grandTotal)}`;
+  const PayButton = ({ className = '' }) => (
+    <button
+      type="button"
+      onClick={handlePayment}
+      disabled={!readyToPay}
+      className={`inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#611192] text-[16px] font-semibold text-white shadow-[0_12px_28px_rgba(97,17,146,0.28)] transition hover:bg-[#4C0D73] disabled:cursor-not-allowed disabled:bg-[#B9A4C8] disabled:shadow-none ${className}`}
+    >
+      {loading ? (
+        <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+      ) : (
+        <Lock className="h-4.5 w-4.5" aria-hidden />
+      )}
+      {payLabel}
+    </button>
+  );
+
+  const summary = (
+    <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_1px_0_rgba(11,1,18,0.04),0_20px_50px_rgba(59,5,92,0.08)] ring-1 ring-[#EEE8F1]">
+      <div className="px-6 pt-6 pb-4 sm:px-5">
+        <h2 className="text-[13px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
+          Order summary
+        </h2>
+        <ul className="mt-4 space-y-3">
+          {cartItems.slice(0, 4).map(item => (
+            <li key={item.productId?._id} className="flex items-center gap-3">
+              <span className="relative h-14 w-12 shrink-0 overflow-hidden rounded-xl bg-[#F6EEFA]">
+                {item.productId?.images?.[0]?.url ? (
+                  <Image src={item.productId.images[0].url} alt="" fill sizes="48px" className="object-cover" />
+                ) : null}
+                {item.quantity > 1 ? (
+                  <span className="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0B0112] px-1 text-[10px] font-semibold text-white">
+                    {item.quantity}
+                  </span>
+                ) : null}
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[14px] text-[#2A2330]">
+                {item.productId?.name}
+              </span>
+              <span className="text-[14px] font-medium text-[#0B0112] tabular-nums">
+                {money(item.quantity * item.productId?.price)}
+              </span>
+            </li>
+          ))}
+          {cartItems.length > 4 ? (
+            <li className="text-[13px] text-[#6B686E]">and {cartItems.length - 4} more</li>
+          ) : null}
+        </ul>
+
+        <dl className="mt-5 space-y-2.5 border-t border-[#F0EBF2] pt-4 text-[14px]">
+          <div className="flex justify-between">
+            <dt className="text-[#5C5560]">Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})</dt>
+            <dd className="text-[#0B0112] tabular-nums">{money(totalProductPrice)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-[#5C5560]">Delivery</dt>
+            <dd className="text-[#0B0112] tabular-nums">
+              {shippingSelection.carrierCode ? money(shipmentCost) : 'Arranged by seller'}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between border-t border-[#F0EBF2] pt-3">
+            <dt className="text-[16px] font-semibold text-[#0B0112]">Total</dt>
+            <dd className="font-primary text-[30px] leading-none text-[#0B0112] tabular-nums">
+              {money(grandTotal)}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div className="mx-4 mb-4 rounded-[20px] bg-gradient-to-br from-[#3B055C] to-[#611192] p-4 text-white sm:mx-3">
+        <p className="flex items-center gap-2 text-[15px] font-semibold text-white!">
+          <HeartHandshake className="h-5 w-5" aria-hidden />
+          {money(charityProfit)} goes to charity
+        </p>
+        <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-white/15" aria-hidden>
+          <span className="flex-1 bg-white" />
+          {sellerProfit > 0 ? (
+            <span className="ml-[2px] bg-[#6FE0C3]" style={{ width: `${shareOf(sellerProfit)}%` }} />
+          ) : null}
+          <span className="ml-[2px] bg-[#F7C77E]" style={{ width: `${shareOf(adminFee)}%` }} />
+        </div>
+        <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-white/80">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-white" aria-hidden />
+            <dt>Charity {shareOf(charityProfit)}%</dt>
+          </div>
+          {sellerProfit > 0 ? (
+            <div className="flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#6FE0C3]" aria-hidden />
+              <dt>Seller {money(sellerProfit)}</dt>
+            </div>
+          ) : null}
+          <div className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#F7C77E]" aria-hidden />
+            <dt>Angelpage fee {money(adminFee)}</dt>
+          </div>
+        </dl>
+      </div>
+
+      <div className="px-6 pb-6 sm:hidden">
+        <PayButton />
+        {missing.length && !loading ? (
+          <p className="mt-2.5 text-center text-[12.5px] text-[#6B686E]">
+            Add {missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} to continue.
+          </p>
+        ) : null}
+        <ul className="mt-4 space-y-2 text-[12.5px] text-[#5C5560]">
+          <li className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[#00977A]" aria-hidden /> Secure card payment by Stripe
+          </li>
+          <li className="flex items-center gap-2">
+            <Lock className="h-4 w-4 text-[#00977A]" aria-hidden /> Payment held until your items arrive
+          </li>
+          <li className="flex items-center gap-2">
+            <BadgeCheck className="h-4 w-4 text-[#00977A]" aria-hidden /> Every charity is verified
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="basket-page-main-wrapper">
-      <div className="custom-container max-w-[1008px]">
-        <>
-          {isCartEmpty ? (
-            <div className="mx-auto my-16 max-w-md rounded-3xl border border-[#E6E3E7] bg-[#FCF2FF] px-8 py-14 text-center">
-              <h4 className="font-primary text-[32px] text-[#0B0112]">Your basket is empty</h4>
-              <p className="mt-3 text-[14px] text-[#6B686E]">
-                Add items while browsing, then return here to checkout.
-              </p>
-              <a
-                href="/product"
-                className="mt-6 inline-flex h-11 items-center rounded-full bg-[#611192] px-6 text-[14px] font-semibold text-white"
-              >
-                Browse products
-              </a>
-            </div>
-          ) : (
+    <div className="ap-checkout min-h-[70vh] bg-[#FAF8FB] pb-16 sm:pb-[calc(190px+env(safe-area-inset-bottom))]">
+      <div className="custom-container max-w-[1180px] pt-8 sm:pt-5">
+        {isCartEmpty ? (
+          <div className="mx-auto my-10 max-w-[480px] rounded-[28px] bg-white px-8 py-14 text-center ring-1 ring-[#EEE8F1]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F2E8F8]">
+              <ShoppingBag className="h-6 w-6 text-[#611192]" aria-hidden />
+            </span>
+            <h1 className="mt-4 font-primary text-[30px] text-[#0B0112]">Your basket is empty</h1>
+            <p className="mt-2 text-[15px] text-[#6B686E]">
+              Find something you love; every purchase funds a charity.
+            </p>
+            <Link
+              href="/product"
+              className="mt-6 inline-flex h-12 items-center rounded-full bg-[#611192] px-6 text-[15px] font-semibold text-white"
+            >
+              Browse the shop
+            </Link>
+          </div>
+        ) : (
           <>
-          {!session?.user?.id && (
-            <div className="mb-6 rounded-2xl border border-[#611192]/20 bg-[#F2E8F8] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="body-small text-mono-100">
-                Checking out as a guest? You can complete your purchase without
-                an account, or sign in to save your details.
-              </p>
-              <a
-                href="/auth/login?callbackUrl=/checkout"
-                className="text-sm font-semibold text-[#611192] underline"
-              >
-                Sign in
-              </a>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <Link href="/product" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6B686E] hover:text-[#611192]">
+                  <ArrowLeft className="h-4 w-4" aria-hidden /> Keep shopping
+                </Link>
+                <h1 className="mt-2 font-primary text-[40px] leading-none text-[#0B0112] md:text-[34px] sm:text-[30px]">
+                  Checkout
+                </h1>
+              </div>
+              <ol className="flex items-center gap-2 text-[13px] sm:w-full sm:gap-1 sm:text-[12px]" aria-label="Checkout progress">
+                {steps.map((st, i) => (
+                  <li key={st.label} className={`flex items-center gap-2 sm:gap-1.5 ${i < steps.length - 1 ? 'sm:flex-1' : ''}`}>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
+                        st.done ? 'bg-[#611192] text-white' : 'bg-white text-[#6B686E] ring-1 ring-[#E2DDE5]'
+                      }`}
+                    >
+                      {st.done ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
+                    </span>
+                    <span className={st.done ? 'font-semibold text-[#0B0112]' : 'text-[#6B686E]'}>{st.label}</span>
+                    {i < steps.length - 1 ? <span className="mx-1 h-px w-8 bg-[#E2DDE5] sm:mx-0.5 sm:w-auto sm:min-w-3 sm:flex-1" aria-hidden /> : null}
+                  </li>
+                ))}
+              </ol>
             </div>
-          )}
-          <BannerSection />
 
-          <section className="basket-page-main-content-grid grid grid-cols-12 gap-5 sm:gap-y-10">
-            <div className="basket-page-left-cont col-span-7 sm:order-2 md:col-span-6 sm:col-span-full">
-              <CheckoutProductItem
-                isLoading={isCartLoading}
-                cartItems={cartItems}
-              />
+            {isGuestCheckout ? (
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-5 py-3.5 ring-1 ring-[#EEE8F1]">
+                <p className="text-[14px] text-[#474648]">
+                  Have an account? Sign in to use your saved addresses and track orders.
+                </p>
+                <Link href="/auth/login?callbackUrl=/checkout" className="text-[14px] font-semibold text-[#611192] hover:underline">
+                  Sign in
+                </Link>
+              </div>
+            ) : null}
 
-              <div className="shipping-and-payment-information">
-                {isGuestCheckout && (
-                  <div className="mb-6 rounded-xl border border-mono-40 bg-white p-4">
-                    <p className="body-small font-medium mb-3">Guest details</p>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <input
-                        type="text"
-                        placeholder="Full name"
-                        className="w-full border rounded-lg px-3 py-2 text-sm"
-                        value={guestName}
-                        onChange={e => setGuestName(e.target.value)}
-                      />
-                      <input
+            {/* phone: collapsible summary at the top */}
+            <details className="group mt-5 hidden rounded-2xl bg-white ring-1 ring-[#EEE8F1] md:block">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-2 text-[14px] font-semibold text-[#611192]">
+                  <ShoppingBag className="h-4.5 w-4.5" aria-hidden />
+                  <span className="group-open:hidden">Show order summary</span>
+                  <span className="hidden group-open:inline">Hide order summary</span>
+                  <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden />
+                </span>
+                <span className="text-[16px] font-semibold text-[#0B0112] tabular-nums">{money(grandTotal)}</span>
+              </summary>
+              <div className="border-t border-[#F0EBF2] p-3">{summary}</div>
+            </details>
+
+            <div className="mt-6 grid grid-cols-[minmax(0,1fr)_400px] items-start gap-8 laptop-m:grid-cols-[minmax(0,1fr)_360px] md:grid-cols-1">
+              <div className="space-y-4">
+                <Step n={1} title="Your items" done={!isCartLoading && cartItems.length > 0}>
+                  <CheckoutItems items={cartItems} loading={isCartLoading} money={money} />
+                </Step>
+
+                <Step
+                  n={2}
+                  title="Contact details"
+                  done={contactDone}
+                  hint={isGuestCheckout ? "We'll send your receipt and delivery updates here." : undefined}
+                >
+                  {isGuestCheckout ? (
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
+                      <Field label="Full name" autoComplete="name" value={guestName} onChange={e => setGuestName(e.target.value)} />
+                      <Field
+                        label="Email"
                         type="email"
-                        placeholder="Email address"
-                        className="w-full border rounded-lg px-3 py-2 text-sm"
+                        autoComplete="email"
+                        inputMode="email"
                         value={guestEmail}
                         onChange={e => setGuestEmail(e.target.value)}
+                        error={guestEmail && !emailOk ? 'Check the email address.' : ''}
                       />
                     </div>
-                  </div>
-                )}
-                <ShippingAddress setSelectedAddress={setSelectedAddress} />
-                <div className="mt-4 mb-4">
-                  <Button
-                    variant="secondary"
-                    className="w-full text-primary-color-100! border-primary-color-100!"
-                    onClick={() => setShowShippingModal(true)}
-                    disabled={!selectedAddress}
-                  >
-                    {shippingSelection.carrierCode
-                      ? `Shipping: ${money(shipmentCost)} — change`
-                      : 'Add shipping carrier (optional)'}
-                  </Button>
-                  {!shippingSelection.carrierCode && (
-                    <p className="caption text-mono-70 mt-2">
-                      You can checkout without selecting a carrier. Shipping may
-                      be arranged separately.
+                  ) : (
+                    <p className="flex items-center gap-2 text-[14px] text-[#474648]">
+                      <UserRound className="h-4.5 w-4.5 text-[#611192]" aria-hidden />
+                      Signed in as <span className="font-semibold text-[#0B0112]">{session?.user?.email}</span>
                     </p>
                   )}
-                </div>
-                {isGuestCheckout ? (
-                  <GuestPaymentMethods
-                    setSelectedPaymentMethod={setSelectedPaymentMethod}
-                    selectedAddress={selectedAddress}
-                    guestName={guestName}
-                  />
-                ) : (
-                  <PaymentMethodsArea
-                    setSelectedPaymentMethod={setSelectedPaymentMethod}
-                    selectedShippingAddress={selectedAddress}
-                  />
-                )}
-              </div>
-            </div>
+                </Step>
 
-            <div className="basket-page-right-cont sm:order-1 col-span-5 md:col-span-6 sm:col-span-full">
-              <div className="basket-page-right-cont-wrapper overflow-hidden bg-white py-6">
-                <div className="mb-4 flex items-end justify-between bg-[#FCF2FF] px-6 py-4">
-                  <h3 className="font-primary text-[24px] text-[#0B0112]">Order summary</h3>
-                  <p className="text-[18px] font-semibold text-[#611192]">
-                    {money(totalProductPrice)}
-                  </p>
-                </div>
+                <Step n={3} title="Delivery address" done={addressDone}>
+                  <ShippingAddress setSelectedAddress={setSelectedAddress} embedded />
+                </Step>
 
-                {/* Collapsible */}
-                <div className="order-item-list-box">
-                  <p
-                    className={`colaps-title body-regular px-6 mb-4 cursor-pointer flex items-center gap-[4px] ${
-                      isCollapsed ? 'collapsed' : 'collapsed-open'
-                    }`}
-                    onClick={() => setIsCollapsed(!isCollapsed)}
-                  >
-                    Order details
-                    <span className="number-of-product-for-price">
-                      ({cartItems.length} items)
-                    </span>
-                    <span className="arrow-down">
-                      <ArrowDownIcon />
-                    </span>
-                  </p>
+                <Step
+                  n={4}
+                  title="Delivery"
+                  done={addressDone}
+                  hint={addressDone ? undefined : 'Add a delivery address first.'}
+                >
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShippingSelection({ carrierCode: '', serviceCode: '' });
+                        setShipmentCost(0);
+                      }}
+                      aria-pressed={!shippingSelection.carrierCode}
+                      className={`rounded-2xl p-4 text-left ring-1 transition ${!shippingSelection.carrierCode ? 'bg-[#FBF7FD] ring-2 ring-[#611192]' : 'bg-white ring-[#E2DDE5] hover:ring-[#611192]'}`}
+                    >
+                      <span className="flex items-center gap-2 text-[14.5px] font-semibold text-[#0B0112]">
+                        <Truck className="h-4.5 w-4.5 text-[#611192]" aria-hidden /> Arranged by the seller
+                      </span>
+                      <span className="mt-1 block text-[13px] text-[#6B686E]">
+                        The seller ships it and shares tracking. Nothing extra to pay now.
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowShippingModal(true)}
+                      disabled={!selectedAddress}
+                      aria-pressed={Boolean(shippingSelection.carrierCode)}
+                      className={`rounded-2xl p-4 text-left ring-1 transition disabled:cursor-not-allowed disabled:opacity-50 ${shippingSelection.carrierCode ? 'bg-[#FBF7FD] ring-2 ring-[#611192]' : 'bg-white ring-[#E2DDE5] hover:ring-[#611192]'}`}
+                    >
+                      <span className="flex items-center justify-between gap-2 text-[14.5px] font-semibold text-[#0B0112]">
+                        <span className="flex items-center gap-2">
+                          <PackageCheck className="h-4.5 w-4.5 text-[#611192]" aria-hidden /> Choose a carrier
+                        </span>
+                        {shippingSelection.carrierCode ? <span className="tabular-nums">{money(shipmentCost)}</span> : null}
+                      </span>
+                      <span className="mt-1 block text-[13px] text-[#6B686E]">
+                        {shippingSelection.carrierCode ? 'Tap to change carrier or speed.' : 'Pick a carrier and speed; the rate is added to your total.'}
+                      </span>
+                    </button>
+                  </div>
+                </Step>
 
-                  {!isCollapsed && (
-                    <div className="product-list px-6">
-                      {cartItems.map((item, index) => {
-                        const split = cartLineSplit(item);
-
-                        return (
-                          <div className="mb-6" key={index}>
-                            <p className="eyebrow-medium">
-                              {item.productId.brand}
-                            </p>
-                            <p className="caption-bold sm:text-[14px] mt-1 text-mono-80">
-                              {item.productId.name}
-                            </p>
-
-                            <div className="flex justify-between mt-2 caption-bold">
-                              <p className="caption text-mono-80">Price</p>
-                              <p className="caption text-mono-100 mt-1">
-                                {money(item.quantity * item.productId.price)}
-                              </p>
-                            </div>
-
-                            <div className="flex justify-between caption-bold">
-                              <p className="caption text-mono-80">
-                                Charity
-                              </p>
-                              <p className="caption text-mono-100 mt-1">
-                                {money(split.charityProfit)}
-                              </p>
-                            </div>
-                            {split.sellerProfit > 0 && (
-                              <div className="flex justify-between caption-bold">
-                                <p className="caption text-mono-80">
-                                  Seller share
-                                </p>
-                                <p className="caption text-mono-100 mt-1">
-                                  {money(split.sellerProfit)}
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
+                <Step n={5} title="Payment" done={billingDone && cardComplete}>
+                  <div className="rounded-2xl bg-white p-4 ring-1 ring-[#E2DDE5] focus-within:ring-2 focus-within:ring-[#611192]">
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="flex items-center gap-2 text-[14px] font-semibold text-[#0B0112]">
+                        <CreditCard className="h-4.5 w-4.5 text-[#611192]" aria-hidden /> Card
+                      </span>
+                      <span className="flex items-center gap-1 text-[11px] font-semibold tracking-wide text-[#8A888C]">
+                        <Lock className="h-3.5 w-3.5" aria-hidden /> Secured by Stripe
+                      </span>
                     </div>
-                  )}
-                </div>
-
-                {/* Summary */}
-                <div className="summary-foot border-t pt-6 px-6">
-                  <div className="flex justify-between mb-2">
-                    <p className="caption text-mono-80">Angelpage platform fee</p>
-                    <p className="caption text-mono-100">
-                      {money(adminFee)}
-                    </p>
+                    <CardElement
+                      options={CARD_ELEMENT_OPTIONS}
+                      onChange={e => {
+                        setCardComplete(Boolean(e.complete));
+                        setCardError(e.error?.message || '');
+                      }}
+                    />
                   </div>
-
-                  {sellerProfit > 0 && (
-                    <div className="flex justify-between mb-2">
-                      <p className="caption text-mono-80">Seller share</p>
-                      <p className="caption text-mono-100">
-                        {money(sellerProfit)}
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="flex justify-between mb-2">
-                    <p className="caption text-mono-80">Charity total</p>
-                    <p className="caption text-mono-100">
-                      {money(charityProfit)}
-                    </p>
+                  {cardError ? (
+                    <p className="mt-2 text-[13px] text-[#B42318]" role="alert">{cardError}</p>
+                  ) : null}
+                  <div className="ap-checkout-billing mt-5">
+                    <p className="text-[14px] font-semibold text-[#0B0112]">Billing details</p>
+                    {isGuestCheckout ? (
+                      <GuestPaymentMethods
+                        setSelectedPaymentMethod={setSelectedPaymentMethod}
+                        selectedAddress={selectedAddress}
+                        guestName={guestName}
+                        embedded
+                      />
+                    ) : (
+                      <PaymentMethodsArea
+                        setSelectedPaymentMethod={setSelectedPaymentMethod}
+                        selectedShippingAddress={selectedAddress}
+                        embedded
+                      />
+                    )}
                   </div>
-
-                  <div className="flex justify-between mb-2">
-                    <p className="caption text-mono-80">Shipping cost</p>
-                    <p className="caption text-mono-100">
-                      {money(shipmentCost)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Total */}
-                <div className="flex justify-between font-bold px-6 border-t pt-4 mt-4">
-                  <p className="body-bold-medium">Total</p>
-                  <p className="font-primary text-[28px] text-[#611192]">
-                    {money(grandTotal)}
-                  </p>
-                </div>
-
-                <div className="strip-card-are px-6 border-t py-4">
-                  <p className="caption text-mono-70 mb-3">Card details</p>
-                  <CardElement options={CARD_ELEMENT_OPTIONS} />
-                </div>
-
-                <div className="pay px-6 mt-3">
-                  <Button
-                    className="w-full"
-                    variant="primary"
-                    onClick={handlePayment}
-                    disabled={loading}
-                  >
-                    {loading ? 'Processing...' : 'Pay Now'}
-                  </Button>
-                </div>
+                </Step>
               </div>
+
+              <aside className="sticky top-6 md:hidden" aria-label="Order summary">
+                {summary}
+              </aside>
             </div>
-          </section>
           </>
-          )}
-        </>
+        )}
       </div>
+
+      {/* phone: pay bar above the tab bar */}
+      {!isCartEmpty ? (
+        <div
+          className="fixed inset-x-0 z-[60] hidden border-t border-[#ECE8EE] bg-white/95 px-4 pt-3 pb-3 backdrop-blur-md sm:block"
+          style={{ bottom: 'calc(88px + env(safe-area-inset-bottom))' }}
+        >
+          {missing.length && !loading ? (
+            <p className="mb-1.5 truncate text-center text-[12px] text-[#6B686E]">
+              Add {missing.join(', ').replace(/, ([^,]*)$/, ' and $1')} to continue
+            </p>
+          ) : null}
+          <PayButton className="h-13" />
+        </div>
+      ) : null}
+
       <ShippingCarriersModal
         isOpen={showShippingModal}
         onClose={() => setShowShippingModal(false)}
@@ -1248,5 +761,42 @@ const BasketPage = () => {
     </div>
   );
 };
+
+/** A numbered checkout step card. */
+function Step({ n, title, done, hint, children }) {
+  return (
+    <section className="rounded-[24px] bg-white p-6 ring-1 ring-[#EEE8F1] sm:p-5" aria-labelledby={`step-${n}`}>
+      <div className="mb-4 flex items-center gap-3">
+        <span
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${
+            done ? 'bg-[#611192] text-white' : 'bg-[#F4F1F6] text-[#5C5560]'
+          }`}
+          aria-hidden
+        >
+          {done ? <Check className="h-4 w-4" /> : n}
+        </span>
+        <div className="min-w-0">
+          <h2 id={`step-${n}`} className="text-[18px] font-semibold text-[#0B0112]">{title}</h2>
+          {hint ? <p className="text-[13px] text-[#6B686E]">{hint}</p> : null}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Labelled input used in the contact step. */
+function Field({ label, error, ...props }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-[13px] font-medium text-[#2A2730]">{label}</span>
+      <input
+        {...props}
+        className={`h-12 w-full rounded-xl border bg-white px-4 text-[15px] text-[#0B0112] outline-none transition focus:border-[#611192] focus:ring-2 focus:ring-[#611192]/15 ${error ? 'border-[#B42318]' : 'border-[#E2DDE5]'}`}
+      />
+      {error ? <span className="mt-1 block text-[12.5px] text-[#B42318]">{error}</span> : null}
+    </label>
+  );
+}
 
 export default BasketPage;

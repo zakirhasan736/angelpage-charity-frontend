@@ -63,6 +63,7 @@ const GuestPaymentMethods = ({
 
   guestName,
 
+  embedded = false,
 }) => {
 
   const [paymentMethods, setPaymentMethods] = useState([]);
@@ -411,7 +412,7 @@ const GuestPaymentMethods = ({
 
       <div className="title-line-area-section flex pb-[13px] justify-between items-center gap-3 w-full border-0!">
 
-        <p className="body-bold-regular">Payment Methods</p>
+        {embedded ? <span /> : <p className="body-bold-regular">Payment Methods</p>}
 
         <Button
 

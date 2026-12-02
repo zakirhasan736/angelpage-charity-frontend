@@ -1,130 +1,174 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { ArrowDownIcon } from '@/icons';
-import Image from 'next/image';
+import React, { useMemo } from 'react';
+import Link from 'next/link';
+import { Lock, ShieldCheck } from 'lucide-react';
+import Image from '@/components/common/SafeImage';
+import { formatMarketMoney } from '@/lib/marketPreference';
+import { useLocale } from '@/i18n/LocaleProvider';
+
+const firstImage = item => {
+  const imgs = item?.productId?.images || item?.images || [];
+  const first = imgs[0];
+  if (!first) return '/images/products/card-placeholder-image.webp';
+  return typeof first === 'string' ? first : first.url || first.src;
+};
 
 const OrderSummary = ({ order }) => {
-  const [isCollapsed, setIsCollapsed] = useState(true);
+  const { locale } = useLocale();
+  const money = amount => formatMarketMoney(Number(amount) || 0, locale);
+  const products = order?.products || [];
 
-  const totals = useMemo(() => {
-    const products = order?.products || [];
-    return products.reduce(
-      (acc, item) => ({
-        charity: acc.charity + (item.charityProfit || 0),
-        platform: acc.platform + (item.adminFee || 0),
-        seller: acc.seller + (item.sellerProfit || 0),
-      }),
-      { charity: 0, platform: 0, seller: 0 },
+  const totals = useMemo(
+    () =>
+      products.reduce(
+        (acc, item) => ({
+          charity: acc.charity + (Number(item.charityProfit) || 0),
+          platform: acc.platform + (Number(item.adminFee) || 0),
+          seller: acc.seller + (Number(item.sellerProfit) || 0),
+        }),
+        { charity: 0, platform: 0, seller: 0 }
+      ),
+    [products]
+  );
+
+  const subtotal =
+    Number(order?.totalAmount) ||
+    products.reduce(
+      (s, i) => s + (Number(i.price) || 0) * (Number(i.quantity) || 1),
+      0
     );
-  }, [order?.products]);
+  const shipping = Number(order?.shipmentCost) || 0;
+  const grand = Number(order?.grandTotal) || subtotal + shipping;
+  const split = [
+    { label: 'Charity', value: totals.charity, color: '#611192' },
+    { label: 'Seller', value: totals.seller, color: '#B07FD0' },
+    { label: 'AngelPage', value: totals.platform, color: '#D9C7E6' },
+  ].filter(s => s.value > 0);
+  const splitSum = split.reduce((s, x) => s + x.value, 0) || 1;
+  const count = products.reduce((s, i) => s + (Number(i.quantity) || 1), 0);
 
   return (
-    <div className="basket-page-right-cont">
-      <div className="basket-page-right-cont-wrapper border py-6 bg-[#F1F1F7] relative">
-        <div className="paid-mark-imaage absolute top-[-30px] left-[-40px] sm:left-auto sm:right-0 sm:top-[-40px]">
-          <Image
-            src="/images/paid-mark.svg"
-            alt="paid mark image"
-            width={72}
-            height={72}
-          />
-        </div>
-        <div className="flex justify-between items-end px-6 pl-7">
-          <div className="group-details">
-            <h3 className="body-bold-medium mb-2">Order summary</h3>
-          </div>
-          <p className="font-semibold product-total-price">
-            £{order?.totalAmount.toFixed(2)}
-          </p>
+    <aside className="basket-page-right-cont min-w-0">
+      <div className="sticky top-28 rounded-[28px] border border-[#ECE7EF] bg-white p-6 shadow-[0_18px_50px_-30px_rgba(59,5,92,0.35)] sm:rounded-[22px] sm:p-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="ap-display text-[22px] text-[#0B0112]">Order summary</h2>
+          <span className="text-[13px] text-[#6b6573]">
+            {count} {count === 1 ? 'item' : 'items'}
+          </span>
         </div>
 
-        <div className="order-item-list-box">
-          <p
-            className={`colaps-title body-regular px-6 mb-4 cursor-pointer flex items-center gap-[4px] ${
-              isCollapsed ? 'collapsed' : 'collapsed-open'
-            }`}
-            onClick={() => setIsCollapsed(!isCollapsed)}
-          >
-            Order details{' '}
-            <span className="number-of-product-for-price">
-              ({order?.products.length} item)
-            </span>{' '}
-            <span className="arrow-down">
-              <ArrowDownIcon />
-            </span>
-          </p>
-          {!isCollapsed && (
-            <div className="product-list px-6">
-              {order?.products.map((item, index) => {
-                return (
-                  <div className="mb-6" key={index}>
-                    <p className="eyebrow-medium">{item.name || ''}</p>
-                    <p className="caption-bold text-mono-80">
-                      {item?.productId?.brand || ''}
-                    </p>
-                    <div className="flex justify-between caption-bold pl-[21px]">
-                      <p className="caption text-mono-80">Price</p>
-                      <p className="caption text-mono-100 mt-1">
-                        £{item?.price.toFixed(2) || ''}
-                      </p>
-                    </div>
-                    <div className="flex justify-between caption-bold pl-[21px]">
-                      <p className="caption text-mono-80">Charity</p>
-                      <p className="caption text-mono-100 mt-1">
-                        £{item?.charityProfit?.toFixed(2) || '0.00'}
-                      </p>
-                    </div>
-                    {(item?.sellerProfit || 0) > 0 && (
-                      <div className="flex justify-between caption-bold pl-[21px]">
-                        <p className="caption text-mono-80">Seller share</p>
-                        <p className="caption text-mono-100 mt-1">
-                          £{item.sellerProfit.toFixed(2)}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <ul className="mt-5 space-y-4">
+          {products.map((item, index) => {
+            const name = item.name || item.productId?.name || 'Item';
+            const slug = item.productId?.slug;
+            const qty = Number(item.quantity) || 1;
+            const thumb = (
+              <span className="relative block h-[68px] w-[68px] shrink-0 overflow-hidden rounded-2xl bg-[#F5F1F7]">
+                <Image
+                  src={firstImage(item)}
+                  alt=""
+                  fill
+                  sizes="68px"
+                  className="object-cover"
+                />
+                {qty > 1 ? (
+                  <span className="absolute right-1 top-1 rounded-full bg-[#0B0112] px-1.5 text-[11px] font-semibold text-white">
+                    ×{qty}
+                  </span>
+                ) : null}
+              </span>
+            );
+            return (
+              <li key={item._id || index} className="flex gap-3">
+                {slug ? <Link href={`/product/${slug}`}>{thumb}</Link> : thumb}
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-[14px] font-semibold leading-snug text-[#0B0112]">
+                    {name}
+                  </p>
+                  {item.productId?.brand ? (
+                    <p className="text-[12px] text-[#6b6573]">{item.productId.brand}</p>
+                  ) : null}
+                  {Number(item.charityProfit) > 0 ? (
+                    <span className="mt-1 inline-flex rounded-full bg-[#F2E8F8] px-2 py-0.5 text-[11px] font-semibold text-[#611192]">
+                      {money(item.charityProfit)} to{' '}
+                      {item.charity?.charityName || 'charity'}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="text-[14px] font-semibold text-[#0B0112]">
+                  {money((Number(item.price) || 0) * qty)}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
 
-        <div className="summary-foot border-t pt-6 px-6">
-          <div className="flex justify-between mb-2">
-            <p className="caption text-mono-80">Angelpage platform fee</p>
-            <p className="caption text-mono-100">£{totals.platform.toFixed(2)}</p>
+        <dl className="mt-6 space-y-2 border-t border-[#F0EBF3] pt-5 text-[14px]">
+          <div className="flex justify-between">
+            <dt className="text-[#6b6573]">Subtotal</dt>
+            <dd className="text-[#0B0112]">{money(subtotal)}</dd>
           </div>
-          {totals.seller > 0 && (
-            <div className="flex justify-between mb-2">
-              <p className="caption text-mono-80">Seller share</p>
-              <p className="caption text-mono-100">
-                £{totals.seller.toFixed(2)}
-              </p>
-            </div>
-          )}
-          <div className="flex justify-between mb-2">
-            <p className="caption text-mono-80">Charity total</p>
-            <p className="caption text-mono-100">
-              £{totals.charity.toFixed(2)}
+          <div className="flex justify-between">
+            <dt className="text-[#6b6573]">Delivery</dt>
+            <dd className="text-[#0B0112]">
+              {shipping > 0 ? money(shipping) : 'Arranged by seller'}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between border-t border-[#F0EBF3] pt-4">
+            <dt className="text-[15px] font-semibold text-[#0B0112]">Total paid</dt>
+            <dd className="ap-display text-[30px] leading-none text-[#0B0112]">
+              {money(grand)}
+            </dd>
+          </div>
+        </dl>
+
+        {split.length > 0 ? (
+          <div className="mt-6 rounded-2xl bg-[#FBF8FD] p-4">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#6b6573]">
+              Where your money goes
             </p>
+            <div
+              className="mt-3 flex h-2.5 gap-[2px] overflow-hidden rounded-full"
+              role="img"
+              aria-label={split.map(s => `${s.label} ${money(s.value)}`).join(', ')}
+            >
+              {split.map(s => (
+                <span
+                  key={s.label}
+                  style={{ width: `${(s.value / splitSum) * 100}%`, background: s.color }}
+                />
+              ))}
+            </div>
+            <ul className="mt-3 space-y-1.5 text-[13px]">
+              {split.map(s => (
+                <li key={s.label} className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-[#3d3845]">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ background: s.color }}
+                    />
+                    {s.label}
+                  </span>
+                  <span className="font-medium text-[#0B0112]">{money(s.value)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="flex justify-between mb-2">
-            <p className="caption text-mono-80">Shipping cost</p>
-            <p className="caption text-mono-100">
-              £{order?.shipmentCost.toFixed(2)}{' '}
-            </p>
-          </div>
-        </div>
+        ) : null}
 
-        <div className="flex justify-between font-bold px-6 border-t pt-4 mt-4">
-          <p className="body-bold-medium product-total-price">Total</p>
-          <p className="body-bold-medium text-mono-100">
-            £{order?.grandTotal.toFixed(2) || ''}
-          </p>
-        </div>
+        <ul className="mt-5 space-y-2 text-[12px] text-[#6b6573]">
+          <li className="flex items-center gap-2">
+            <Lock className="h-3.5 w-3.5 text-[#611192]" aria-hidden /> Paid securely with
+            Stripe
+          </li>
+          <li className="flex items-center gap-2">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#611192]" aria-hidden /> Held until
+            your item arrives
+          </li>
+        </ul>
       </div>
-    </div>
+    </aside>
   );
 };
 
