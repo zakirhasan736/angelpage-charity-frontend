@@ -144,7 +144,7 @@ const BlogAdmin: React.FC = () => {
       }));
       ToastService.success('AI generated SEO-friendly blog copy.');
     } catch {
-      ToastService.error('Blog AI assist failed. Check GEMINI_API_KEY.');
+      ToastService.error('Blog AI assist failed. Check OPENAI_API_KEY.');
     } finally {
       setAiLoading(false);
     }

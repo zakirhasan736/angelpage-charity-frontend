@@ -12,6 +12,7 @@ import {
   downloadBulkListingTemplate,
   parseSpreadsheetFile,
 } from '@/lib/excel';
+import { enrichSpreadsheetRows } from '@/lib/aiApi';
 
 const REQUIRED_COLUMNS = ['name', 'price', 'category'];
 
@@ -20,11 +21,14 @@ const BulkListPage = () => {
   const [fileName, setFileName] = useState('');
   const [preview, setPreview] = useState<Record<string, string>[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [rows, setRows] = useState<Record<string, string>[]>([]);
+  const [enriching, setEnriching] = useState(false);
 
   const parseFile = async (file: File) => {
-    const rows = await parseSpreadsheetFile(file);
-    setPreview(rows.slice(0, 5));
-    return rows;
+    const parsed = await parseSpreadsheetFile(file);
+    setRows(parsed);
+    setPreview(parsed.slice(0, 5));
+    return parsed;
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -35,6 +39,7 @@ const BulkListPage = () => {
       await parseFile(file);
     } catch {
       ToastService.error('Could not read file. Use CSV or Excel.');
+      setRows([]);
       setPreview([]);
     }
   };
@@ -49,8 +54,8 @@ const BulkListPage = () => {
 
     setUploading(true);
     try {
-      const rows = await parseFile(file);
-      const products = rows
+      const source = rows.length ? rows : await parseFile(file);
+      const products = source
         .filter(row => row.name && row.price && row.category)
         .map(row => ({
           name: String(row.name).trim(),
@@ -59,6 +64,7 @@ const BulkListPage = () => {
           subcategory: row.subcategory ? String(row.subcategory).trim() : '',
           condition: row.condition ? String(row.condition).trim() : '',
           brand: row.brand ? String(row.brand).trim() : '',
+          size: row.size ? String(row.size).trim() : '',
           quantity: row.quantity ? parseInt(String(row.quantity), 10) : 1,
           charity: row.charityId ? String(row.charityId).trim() : undefined,
           additionalInfo: row.additionalInfo ? String(row.additionalInfo).trim() : '',
@@ -87,6 +93,29 @@ const BulkListPage = () => {
       ToastService.error(msg);
     } finally {
       setUploading(false);
+    }
+  };
+
+  const fillWithAi = async () => {
+    if (!session?.token || rows.length === 0) {
+      ToastService.error('Choose a spreadsheet and sign in first.');
+      return;
+    }
+    setEnriching(true);
+    try {
+      const result = await enrichSpreadsheetRows(rows.slice(0, 30), session.token);
+      const next = result.rows || [];
+      setRows(next);
+      setPreview(next.slice(0, 5));
+      ToastService.success('Titles, sizes and descriptions were filled where they were missing.');
+    } catch (err: unknown) {
+      const msg =
+        axios.isAxiosError(err) && err.response?.data?.error
+          ? err.response.data.error
+          : 'AI could not read this spreadsheet.';
+      ToastService.error(msg);
+    } finally {
+      setEnriching(false);
     }
   };
 
@@ -141,9 +170,18 @@ const BulkListPage = () => {
 
           <p className="caption text-mono-70">
             Required columns: {REQUIRED_COLUMNS.join(', ')}. Optional: subcategory,
-            condition, brand, quantity, charityId, additionalInfo.
+            condition, brand, size, quantity, charityId, additionalInfo. Use AI
+            to fill missing titles, sizes and descriptions before you submit.
           </p>
 
+          <Button
+            variant="secondary"
+            type="button"
+            disabled={enriching || rows.length === 0}
+            onClick={fillWithAi}
+          >
+            {enriching ? 'Writing copy…' : 'Fill missing details with AI'}
+          </Button>
           <Button
             variant="primary"
             type="button"

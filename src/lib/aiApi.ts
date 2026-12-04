@@ -128,6 +128,42 @@ export async function smartProductSearch(query: string) {
   return res.data as SmartSearchResult & { success?: boolean };
 }
 
+export type GeneratedProductImage = {
+  angle: string;
+  label?: string;
+  mimeType: string;
+  base64: string;
+  url?: string;
+};
+
+export async function generateBrandedProductImages(
+  input: { file?: File; hint?: string; title?: string; brand?: string },
+  token?: string,
+) {
+  const body = new FormData();
+  if (input.file) body.append('image', input.file);
+  if (input.hint) body.append('hint', input.hint);
+  if (input.title) body.append('title', input.title);
+  if (input.brand) body.append('brand', input.brand);
+  const res = await axios.post(`${api()}/ai/generate-product-images`, body, {
+    headers: { ...authHeaders(token), 'Content-Type': 'multipart/form-data' },
+    timeout: 180000,
+  });
+  return res.data as { success?: boolean; images: GeneratedProductImage[] };
+}
+
+export async function enrichSpreadsheetRows(
+  rows: Record<string, string>[],
+  token?: string,
+) {
+  const res = await axios.post(
+    `${api()}/ai/enrich-spreadsheet`,
+    { rows },
+    { headers: authHeaders(token), timeout: 120000 },
+  );
+  return res.data as { success?: boolean; rows: Record<string, string>[] };
+}
+
 export async function searchProductsByImage(file: File) {
   const body = new FormData();
   body.append('image', file);

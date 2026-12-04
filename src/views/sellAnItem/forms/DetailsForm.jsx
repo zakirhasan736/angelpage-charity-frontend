@@ -139,7 +139,7 @@ const DetailsForm = ({
     } catch (err) {
       ToastService.error(
         err?.response?.data?.error ||
-          'AI assist is unavailable. Check GEMINI_API_KEY.'
+          'AI assist is unavailable. Check OPENAI_API_KEY.'
       );
     } finally {
       setAiLoading(false);

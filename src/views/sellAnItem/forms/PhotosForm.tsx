@@ -7,7 +7,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend';
 import { useSession } from 'next-auth/react';
 import { ToastService } from '@/components/elements/notifications/ToastService';
 import AiAssistButton from '@/components/ai/AiAssistButton';
-import { analyzeProductImage } from '@/lib/aiApi';
+import { analyzeProductImage, generateBrandedProductImages } from '@/lib/aiApi';
 interface UploadedImage {
   id: number;
   src: string;
@@ -56,6 +56,8 @@ const PhotosForm: React.FC<FormProps> = ({
   const [uploadedVideos, setUploadedVideos] = useState<UploadedVideo[]>(videos);
   const [error, setError] = useState<string>('');
   const [aiLoading, setAiLoading] = useState(false);
+  const [branding, setBranding] = useState(false);
+  const [hint, setHint] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -66,6 +68,64 @@ const PhotosForm: React.FC<FormProps> = ({
   useEffect(() => {
     setUploadedVideos(videos || []);
   }, [videos]);
+
+  const base64ToFile = (base64: string, name: string, mime: string) => {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new File([bytes], name, { type: mime || 'image/jpeg' });
+  };
+
+  const handleGeneratePhotos = async () => {
+    const featured =
+      uploadedImages.find(img => img.isFeatured) || uploadedImages[0];
+    if (!featured?.file && hint.trim().length < 3) {
+      ToastService.error('Upload a photo or describe the product first.');
+      return;
+    }
+    if (!session?.token) {
+      ToastService.error('Please log in to generate photos.');
+      return;
+    }
+    setBranding(true);
+    try {
+      const result = await generateBrandedProductImages(
+        { file: featured?.file, hint, title: hint },
+        session.token,
+      );
+      const generated = (result.images || []).map((image, index) => {
+        const file = base64ToFile(
+          image.base64,
+          `angelpage-${image.angle || index + 1}.jpg`,
+          image.mimeType,
+        );
+        return {
+          id: Date.now() + index,
+          src: URL.createObjectURL(file),
+          file,
+          isFeatured: uploadedImages.length === 0 && index === 0,
+        };
+      });
+      if (!generated.length) {
+        ToastService.error('No photos were generated.');
+        return;
+      }
+      const updatedImages = [...uploadedImages, ...generated].slice(0, 10);
+      if (!updatedImages.some(img => img.isFeatured) && updatedImages[0]) {
+        updatedImages[0].isFeatured = true;
+      }
+      setUploadedImages(updatedImages);
+      onSubmit(updatedImages);
+      ToastService.success('Three branded photos were added to this listing.');
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { error?: string } } })?.response?.data
+          ?.error || 'Branded photo generation failed.';
+      ToastService.error(msg);
+    } finally {
+      setBranding(false);
+    }
+  };
 
   const handleBrowseClick = () => {
     fileInputRef.current?.click();
@@ -282,17 +342,39 @@ const PhotosForm: React.FC<FormProps> = ({
           {error && (
             <p className="text-error text-body-small mb-2 mt-0">{error}</p>
           )}
+          <div className="mb-4 rounded-2xl border border-[#E7D7F0] bg-white px-4 py-4">
+            <p className="text-sm font-medium text-[#0B0112]">
+              Branded catalogue photos
+            </p>
+            <p className="caption text-mono-70 mt-1 mb-3">
+              Upload a photo or a short hint. AI makes three catalogue shots:
+              front, three-quarter, and detail. They are added here and upload
+              with the listing. Your own photos and videos stay as they are.
+            </p>
+            <input
+              value={hint}
+              onChange={event => setHint(event.target.value)}
+              placeholder="Example: navy wool coat, size M, brass buttons"
+              className="mb-3 w-full rounded-xl border border-[#E7D7F0] px-3 py-2 text-sm"
+            />
+            <AiAssistButton
+              label="Generate 3 branded photos"
+              loading={branding}
+              className="text-primary-color-100!"
+              onClick={handleGeneratePhotos}
+            />
+          </div>
           {uploadedImages.length > 0 && (
             <div className="mb-4">
               <AiAssistButton
-                label="✨ AI identify product from photo"
+                label="Write title, size and description from photo"
                 loading={aiLoading}
                 className="text-primary-color-100!"
                 onClick={handleAiFromPhoto}
               />
               <p className="caption text-mono-70 mt-1">
-                Uses your featured photo to suggest title, category, and
-                description.
+                Uses your featured photo to suggest the title, size, care notes,
+                category, and description.
               </p>
             </div>
           )}
