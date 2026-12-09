@@ -472,40 +472,6 @@ const ProductSinglepage = ({
                 </dl>
               ) : null}
 
-              {/* sold on Angelpage: who by (charity storefront, seller or the Angelpage team) */}
-              {!partner ? (
-                <div className="mt-5 flex items-center gap-3 rounded-[22px] bg-[#FAF7FC] p-4 ring-1 ring-[#EFE6F5]">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#611192] text-white">
-                    {origin.type === 'charity' ? (
-                      <HeartHandshake className="h-5 w-5" aria-hidden />
-                    ) : (
-                      <Store className="h-5 w-5" aria-hidden />
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-[#0B0112]">
-                      {origin.type === 'charity'
-                        ? `Sold by ${origin.label}, a charity shop on Angelpage`
-                        : origin.type === 'seller'
-                          ? `Sold on Angelpage by ${origin.label}`
-                          : 'Sold by Angelpage'}
-                    </p>
-                    <p className="mt-0.5 text-[13px] text-[#5D5866]">
-                      Secure Angelpage checkout. Your payment is held until the
-                      order arrives.
-                    </p>
-                  </div>
-                  {origin.type === 'charity' && origin.storefrontId ? (
-                    <Link
-                      href={`/charity/store/${origin.storefrontId}`}
-                      className="inline-flex h-9 shrink-0 items-center rounded-full bg-white px-3.5 text-[12.5px] font-semibold text-[#611192] ring-1 ring-[#E2DDE5] hover:ring-[#611192]"
-                    >
-                      Visit shop
-                    </Link>
-                  ) : null}
-                </div>
-              ) : null}
-
               {/* partner items: where it's sold (no charity claim on partner sales) */}
               {partner ? (
                 <div className="mt-5 flex items-center gap-3 rounded-[22px] bg-[#F6F4F7] p-4 ring-1 ring-[#ECE8EE]">

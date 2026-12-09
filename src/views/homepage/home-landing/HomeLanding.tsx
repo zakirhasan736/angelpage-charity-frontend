@@ -7,9 +7,6 @@ import OurPlatformSection from '@/components/homepage/OurPlatformSection';
 import TopCategoryProduct from '@/components/product/TopCategoryProducts';
 import WomansCategoryProducts from '@/components/product/WomansCategoryProducts';
 import BagsCategoryProducts from '@/components/product/BagsCategoryProducts';
-import HomeCampaignBanner from '@/components/homepage/HomeCampaignBanner';
-import HomeDealsRail from '@/components/homepage/HomeDealsRail';
-import HomeShopByStore from '@/components/homepage/HomeShopByStore';
 import PromotedProductsStrip from '@/components/product/PromotedProductsStrip';
 import HomeEventsSection from '@/components/homepage/HomeEventsSection';
 import HomeCharitiesStrip from '@/components/homepage/HomeCharitiesStrip';
@@ -26,8 +23,6 @@ const HomeLanding = () => {
       <HomeCampaignBanner />
       <HomeValueStrip />
       <TopCategoryProduct secClassName="" />
-      <HomeDealsRail />
-      <HomeShopByStore />
       <PromotedProductsStrip />
       {/* 2. browse by category, then more product rails */}
       <OurPlatformSection />
