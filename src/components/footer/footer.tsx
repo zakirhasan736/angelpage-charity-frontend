@@ -1,6 +1,12 @@
 'use client';
 import React, { useState } from 'react';
-import { Checkmark, FacebookIcon, TwitterIcon, InstagramIcon, LinkedinIcon } from '@/icons';
+import {
+  Checkmark,
+  FacebookIcon,
+  TwitterIcon,
+  InstagramIcon,
+  LinkedinIcon,
+} from '@/icons';
 import YoutubeIcon from '@/icons/youtube';
 import Link from 'next/link';
 import axios from 'axios';
@@ -13,11 +19,31 @@ import { ToastService } from '@/components/elements/notifications/ToastService';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 const socials = [
-  { label: 'Facebook', Icon: FacebookIcon, href: process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK_URL },
-  { label: 'X (Twitter)', Icon: TwitterIcon, href: process.env.NEXT_PUBLIC_SOCIAL_X_URL },
-  { label: 'Instagram', Icon: InstagramIcon, href: process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM_URL },
-  { label: 'LinkedIn', Icon: LinkedinIcon, href: process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN_URL },
-  { label: 'YouTube', Icon: YoutubeIcon, href: process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE_URL },
+  {
+    label: 'Facebook',
+    Icon: FacebookIcon,
+    href: process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK_URL,
+  },
+  {
+    label: 'X (Twitter)',
+    Icon: TwitterIcon,
+    href: process.env.NEXT_PUBLIC_SOCIAL_X_URL,
+  },
+  {
+    label: 'Instagram',
+    Icon: InstagramIcon,
+    href: process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM_URL,
+  },
+  {
+    label: 'LinkedIn',
+    Icon: LinkedinIcon,
+    href: process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN_URL,
+  },
+  {
+    label: 'YouTube',
+    Icon: YoutubeIcon,
+    href: process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE_URL,
+  },
 ];
 
 const Footer = () => {
@@ -92,6 +118,7 @@ const Footer = () => {
         { href: '/privacy-policy', label: t('footer.privacy') },
         { href: '/cookie-policy', label: t('footer.cookies') },
         { href: '/terms-of-service', label: t('footer.terms') },
+        { href: '/affiliate-disclosure', label: 'Affiliate disclosure' },
         { href: '/admin/login', label: t('footer.admin') },
       ],
     },
@@ -116,7 +143,10 @@ const Footer = () => {
               </p>
             </div>
             <div className="col-span-6 max-[991px]:col-span-full">
-              <form className="subscription-form w-full" onSubmit={handleSubmit}>
+              <form
+                className="subscription-form w-full"
+                onSubmit={handleSubmit}
+              >
                 <div className="flex items-center gap-2 rounded-full bg-white p-1.5 max-[767px]:flex-col max-[767px]:items-stretch max-[767px]:rounded-[20px]">
                   <label htmlFor="footer-email" className="sr-only">
                     {t('footer.emailPlaceholder')}
@@ -168,18 +198,32 @@ const Footer = () => {
               />
             </Link>
             <p className="mt-5 max-w-[320px] text-sm leading-6 text-[#5C5560]">
-              The charity marketplace. Buy and sell pre-loved goods and send most of each sale to a
-              cause you believe in.
+              The charity marketplace. Buy and sell pre-loved goods and send
+              most of each sale to a cause you believe in.
             </p>
-            <ul aria-label="Angelpage social profiles" className="mt-6 flex flex-wrap items-center gap-2">
+            <ul
+              aria-label="Angelpage social profiles"
+              className="mt-6 flex flex-wrap items-center gap-2"
+            >
               {socials.map(({ label, Icon, href }) => (
-                <li key={label} className="rounded-full ring-1 ring-[#ECE8EE] [&_svg]:h-[18px] [&_svg]:w-[18px]">
+                <li
+                  key={label}
+                  className="rounded-full ring-1 ring-[#ECE8EE] [&_svg]:h-[18px] [&_svg]:w-[18px]"
+                >
                   {href ? (
-                    <a href={href} aria-label={label} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#FCF2FF]">
+                    <a
+                      href={href}
+                      aria-label={label}
+                      className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#FCF2FF]"
+                    >
                       <Icon />
                     </a>
                   ) : (
-                    <span role="img" aria-label={label} className="flex h-10 w-10 items-center justify-center">
+                    <span
+                      role="img"
+                      aria-label={label}
+                      className="flex h-10 w-10 items-center justify-center"
+                    >
                       <Icon />
                     </span>
                   )}
@@ -221,13 +265,26 @@ const Footer = () => {
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
                   <path fill="#34A853" d="M3 20.5 13.5 12 3 3.5v17z" />
-                  <path fill="#FBBC04" d="M16.2 14.8 13.5 12l2.7-2.8 4.2 2.4c.8.5.8 1.3 0 1.8l-4.2 2.4z" />
-                  <path fill="#4285F4" d="M3 3.5 13.5 12l2.7-2.8L5.2 2.1A1.5 1.5 0 0 0 3 3.5z" />
-                  <path fill="#EA4335" d="M13.5 12 3 20.5a1.5 1.5 0 0 0 2.2 1.4l11-6.3L13.5 12z" />
+                  <path
+                    fill="#FBBC04"
+                    d="M16.2 14.8 13.5 12l2.7-2.8 4.2 2.4c.8.5.8 1.3 0 1.8l-4.2 2.4z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M3 3.5 13.5 12l2.7-2.8L5.2 2.1A1.5 1.5 0 0 0 3 3.5z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M13.5 12 3 20.5a1.5 1.5 0 0 0 2.2 1.4l11-6.3L13.5 12z"
+                  />
                 </svg>
                 <span className="leading-tight">
-                  <span className="block text-[9px] uppercase tracking-wide text-white/70!">Get it on</span>
-                  <span className="block text-[13px] font-medium text-white!">Google Play</span>
+                  <span className="block text-[9px] uppercase tracking-wide text-white/70!">
+                    Get it on
+                  </span>
+                  <span className="block text-[13px] font-medium text-white!">
+                    Google Play
+                  </span>
                 </span>
               </button>
               <button
@@ -236,13 +293,21 @@ const Footer = () => {
                 className="inline-flex h-12 items-center gap-2.5 rounded-xl bg-[#0B0112] px-4 text-left text-white! transition hover:bg-[#3B055C]"
                 aria-label="App Store, coming soon"
               >
-                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-white" aria-hidden>
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-5 w-5 fill-white"
+                  aria-hidden
+                >
                   <path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.9-0.8-3.1-.8c-1.6 0-3.1 1-3.9 2.4-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.5 3 2.4 1.2 0 1.6-.7 3-.7s1.8.7 3.1.7 2-.1 2.9-2.4c.7-1 1.2-2.1 1.5-3.2-3.9-1.5-3.8-5.4-1.8-6.5z" />
                   <path d="M14.2 6.2c.6-.8 1.1-1.9.9-3-1 .1-2.1.6-2.8 1.4-.6.7-1.2 1.8-.9 2.9 1.1.1 2.1-.5 2.8-1.3z" />
                 </svg>
                 <span className="leading-tight">
-                  <span className="block text-[9px] uppercase tracking-wide text-white/70!">Download on the</span>
-                  <span className="block text-[13px] font-medium text-white!">App Store</span>
+                  <span className="block text-[9px] uppercase tracking-wide text-white/70!">
+                    Download on the
+                  </span>
+                  <span className="block text-[13px] font-medium text-white!">
+                    App Store
+                  </span>
                 </span>
               </button>
             </div>
@@ -264,6 +329,18 @@ const Footer = () => {
             USA · Canada · UK
           </p>
         </div>
+        <p className="mt-4 text-[11.5px] leading-relaxed text-[#8A888C] max-[767px]:text-center">
+          Some items link to partner stores such as eBay and Amazon. When you
+          buy through those links, Angelpage may earn a commission at no extra
+          cost to you.{' '}
+          <Link
+            href="/affiliate-disclosure"
+            className="text-[#611192] hover:underline"
+          >
+            Learn more
+          </Link>
+          . As an Amazon Associate, Angelpage earns from qualifying purchases.
+        </p>
       </div>
     </footer>
   );

@@ -6,6 +6,7 @@ import HowItWorkSection from '@/components/homepage/HowItWorkSection';
 import OurPlatformSection from '@/components/homepage/OurPlatformSection';
 import TopCategoryProduct from '@/components/product/TopCategoryProducts';
 import WomansCategoryProducts from '@/components/product/WomansCategoryProducts';
+import BagsCategoryProducts from '@/components/product/BagsCategoryProducts';
 import PromotedProductsStrip from '@/components/product/PromotedProductsStrip';
 import HomeEventsSection from '@/components/homepage/HomeEventsSection';
 import HomeCharitiesStrip from '@/components/homepage/HomeCharitiesStrip';
@@ -20,14 +21,15 @@ const HomeLanding = () => {
       <HomeProductHero />
       <HomeValueStrip />
       <TopCategoryProduct secClassName="" />
-      {/* 2. browse by category */}
-      <OurPlatformSection />
       <PromotedProductsStrip />
-      {/* 3. how it works and real impact */}
+      {/* 2. browse by category, then more product rails */}
+      <OurPlatformSection />
+      <WomansCategoryProducts secClassName="" />
+      <BagsCategoryProducts secClassName="" />
+      {/* 3. how buying and selling works */}
       <HowItWorkSection />
       <HomeReelsStrip />
-      <WomansCategoryProducts secClassName="" />
-      {/* 5. who it helps */}
+      {/* 4. the good it does */}
       <HomeEventsSection />
       <HomeCharitiesStrip />
       <HomeMissionSection />

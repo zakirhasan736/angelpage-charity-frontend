@@ -5,12 +5,11 @@ import Link from 'next/link';
 import {
   ArrowRight,
   BadgeCheck,
-  HeartHandshake,
   PlusCircle,
   ShieldCheck,
+  ShoppingBag,
 } from 'lucide-react';
 import Image from '@/components/common/SafeImage';
-import { CHARITY_SHARE_PERCENT } from '@/constants/brand';
 import './home-product-hero.css';
 
 const CHIPS = [
@@ -52,8 +51,6 @@ const ART = {
   },
 };
 const usd = (n: number) => `$${n % 1 ? n.toFixed(2) : n}`;
-const share = (n: number) =>
-  `$${(Math.round(n * CHARITY_SHARE_PERCENT) / 100).toFixed(2)}`;
 
 function Frame({
   art,
@@ -98,17 +95,17 @@ export default function HomeProductHero() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#611192] opacity-50 motion-reduce:animate-none" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#611192]" />
             </span>
-            The charity marketplace
+            New and pre-loved, every day
           </p>
           <h1 className="ap-display mt-5 text-[62px] leading-[1.03] tracking-[-0.01em] text-[#0B0112] lg:text-[50px] md:text-[44px] sm:mt-4 sm:text-[36px]">
-            Pre-loved finds,
+            Great finds,
             <br />
-            <span className="ap-hero-accent">real good done.</span>
+            <span className="ap-hero-accent">fair prices.</span>
           </h1>
           <p className="mt-5 max-w-[480px] text-[17px] leading-relaxed text-[#4A4452] sm:mt-3 sm:text-[15px]">
-            Clothes, bags and homeware from sellers and charities. Up to{' '}
-            {CHARITY_SHARE_PERCENT}% of every price goes to the cause on the
-            tag.
+            Fashion, bags, homeware and tech from top online stores, independent
+            sellers and charity shops, all in one place. Buy here or straight
+            from the store.
           </p>
           <div className="mt-7 flex flex-wrap gap-3 sm:mt-5">
             <Link href="/product" className="ap-hero-btn ap-hero-btn--primary">
@@ -135,11 +132,11 @@ export default function HomeProductHero() {
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-[#5D5866] sm:hidden">
             <li className="inline-flex items-center gap-1.5">
               <BadgeCheck className="h-4 w-4 text-[#611192]" aria-hidden />{' '}
-              Verified charities
+              Seller shown on every item
             </li>
             <li className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-[#611192]" aria-hidden />{' '}
-              Payment held until delivery
+              Secure checkout
             </li>
           </ul>
         </div>
@@ -161,8 +158,7 @@ export default function HomeProductHero() {
                   {usd(ART.dress.price)}
                 </span>
                 <span className="inline-flex items-center gap-1 font-semibold text-[#611192]">
-                  <HeartHandshake className="h-3.5 w-3.5" aria-hidden />{' '}
-                  {share(ART.dress.price)} to charity
+                  <ShoppingBag className="h-3.5 w-3.5" aria-hidden /> Women
                 </span>
               </span>
             </span>
@@ -200,16 +196,16 @@ export default function HomeProductHero() {
               </defs>
               <text className="fill-[#3B055C] text-[10.5px] font-semibold tracking-[0.18em] uppercase">
                 <textPath href="#ap-seal-path">
-                  Shop · Give · Repeat · Shop · Give · Repeat ·
+                  Discover · Compare · Shop · Discover · Compare ·
                 </textPath>
               </text>
             </svg>
             <span className="absolute inset-[24%] flex flex-col items-center justify-center rounded-full bg-[#611192] text-white">
-              <span className="font-primary text-[18px] leading-none lg:text-[15px] sm:text-[14px]">
-                {CHARITY_SHARE_PERCENT}%
+              <span className="font-primary text-[17px] leading-none lg:text-[14px] sm:text-[13px]">
+                New
               </span>
               <span className="mt-0.5 text-[7px] font-semibold tracking-[0.1em] uppercase lg:text-[6px]">
-                to charity
+                every day
               </span>
             </span>
           </div>

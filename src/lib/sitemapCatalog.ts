@@ -2,7 +2,11 @@ import type { MetadataRoute } from 'next';
 import { categoriesData } from '@/libs/categoriesData';
 import { absoluteImage, absoluteUrl, SITE_URL } from '@/lib/siteSeo';
 import { shopHref } from '@/lib/shopUrls';
-import { fetchShopCategories, serverFetch, type CommunityEventRecord } from '@/lib/server-api';
+import {
+  fetchShopCategories,
+  serverFetch,
+  type CommunityEventRecord,
+} from '@/lib/server-api';
 
 /**
  * Sitemap index, batched by topic so Search Console reports coverage per
@@ -24,7 +28,9 @@ import { fetchShopCategories, serverFetch, type CommunityEventRecord } from '@/l
 export const SITEMAP_CHUNK = 5000;
 
 /** Indexable hubs. Private, transactional and settings pages are excluded. */
-const STATIC_PATHS: Array<[string, MetadataRoute.Sitemap[number]['changeFrequency'], number]> = [
+const STATIC_PATHS: Array<
+  [string, MetadataRoute.Sitemap[number]['changeFrequency'], number]
+> = [
   ['/', 'daily', 1],
   ['/product', 'daily', 0.9],
   ['/events', 'daily', 0.8],
@@ -37,6 +43,7 @@ const STATIC_PATHS: Array<[string, MetadataRoute.Sitemap[number]['changeFrequenc
   ['/privacy-policy', 'yearly', 0.2],
   ['/cookie-policy', 'yearly', 0.2],
   ['/terms-of-service', 'yearly', 0.2],
+  ['/affiliate-disclosure', 'yearly', 0.2],
 ];
 
 export function sitemapEntry(
@@ -51,15 +58,21 @@ export function sitemapEntry(
     changeFrequency,
     priority,
   };
-  if (lastModified && !Number.isNaN(new Date(lastModified).getTime())) entry.lastModified = new Date(lastModified);
-  const imgs = (images || []).filter(Boolean).slice(0, 5).map(src => absoluteImage(src));
+  if (lastModified && !Number.isNaN(new Date(lastModified).getTime()))
+    entry.lastModified = new Date(lastModified);
+  const imgs = (images || [])
+    .filter(Boolean)
+    .slice(0, 5)
+    .map(src => absoluteImage(src));
   if (imgs.length) entry.images = imgs;
   return entry;
 }
 
 /* ---------- pages ---------- */
 export function staticPageEntries(): MetadataRoute.Sitemap {
-  return STATIC_PATHS.map(([path, freq, priority]) => sitemapEntry(path, freq, priority));
+  return STATIC_PATHS.map(([path, freq, priority]) =>
+    sitemapEntry(path, freq, priority)
+  );
 }
 
 /* ---------- categories ---------- */
@@ -67,7 +80,9 @@ export async function categoryEntries(): Promise<MetadataRoute.Sitemap> {
   const cats = await fetchShopCategories();
   return cats.flatMap(c => [
     sitemapEntry(shopHref(c.id), 'daily', 0.8),
-    ...c.subCategories.map(s => sitemapEntry(shopHref(c.id, s.id), 'daily', 0.7)),
+    ...c.subCategories.map(s =>
+      sitemapEntry(shopHref(c.id, s.id), 'daily', 0.7)
+    ),
   ]);
 }
 
@@ -76,14 +91,23 @@ type StorefrontRow = { storefrontId?: string; updatedAt?: string };
 type StorefrontSitemap = { charities?: StorefrontRow[]; total?: number };
 
 /** Storefront pages only. The find-a-charity directory stays out of the sitemap. */
-export async function charityChunkEntries(chunk: number): Promise<MetadataRoute.Sitemap> {
+export async function charityChunkEntries(
+  chunk: number
+): Promise<MetadataRoute.Sitemap> {
   const data = await serverFetch<StorefrontSitemap>('/charity/sitemap', {
     revalidate: 3600,
     params: { page: chunk + 1, limit: SITEMAP_CHUNK },
   });
   return (data?.charities ?? [])
     .filter(c => c.storefrontId)
-    .map(c => sitemapEntry(`/charity/store/${c.storefrontId}`, 'weekly', 0.7, c.updatedAt));
+    .map(c =>
+      sitemapEntry(
+        `/charity/store/${c.storefrontId}`,
+        'weekly',
+        0.7,
+        c.updatedAt
+      )
+    );
 }
 
 export async function charitySitemapCount() {
@@ -98,23 +122,45 @@ export async function charitySitemapCount() {
 /* ---------- events ---------- */
 export async function eventEntries(): Promise<MetadataRoute.Sitemap> {
   const limit = 100;
-  const first = await serverFetch<{ events?: CommunityEventRecord[]; pages?: number }>('/events', { revalidate: 3600, params: { page: 1, limit } });
+  const first = await serverFetch<{
+    events?: CommunityEventRecord[];
+    pages?: number;
+  }>('/events', { revalidate: 3600, params: { page: 1, limit } });
   const events = [...(first?.events ?? [])];
   const pages = Math.max(1, Number(first?.pages) || 1);
   for (let page = 2; page <= pages; page += 1) {
-    const next = await serverFetch<{ events?: CommunityEventRecord[] }>('/events', { revalidate: 3600, params: { page, limit } });
+    const next = await serverFetch<{ events?: CommunityEventRecord[] }>(
+      '/events',
+      { revalidate: 3600, params: { page, limit } }
+    );
     events.push(...(next?.events ?? []));
   }
-  return events.filter(e => e.slug).map(e => sitemapEntry(`/events/${e.slug}`, 'daily', 0.7, e.startAt, [e.coverImage || '']));
+  return events
+    .filter(e => e.slug)
+    .map(e =>
+      sitemapEntry(`/events/${e.slug}`, 'daily', 0.7, e.startAt, [
+        e.coverImage || '',
+      ])
+    );
 }
 
 /* ---------- blog ---------- */
 type CountResponse = { total?: number; category?: string };
 
-async function chunkCount(path: string, params: Record<string, string | number> = {}) {
-  const data = await serverFetch<CountResponse>(path, { revalidate: 3600, params: { page: 1, limit: 1, ...params } });
+async function chunkCount(
+  path: string,
+  params: Record<string, string | number> = {}
+) {
+  const data = await serverFetch<CountResponse>(path, {
+    revalidate: 3600,
+    params: { page: 1, limit: 1, ...params },
+  });
   const total = Number(data?.total) || 0;
-  return { chunks: Math.max(1, Math.ceil(total / SITEMAP_CHUNK) || 1), total, data };
+  return {
+    chunks: Math.max(1, Math.ceil(total / SITEMAP_CHUNK) || 1),
+    total,
+    data,
+  };
 }
 
 export async function blogSitemapCount() {
@@ -137,35 +183,57 @@ export async function productSitemapIds(): Promise<string[]> {
   }
   const ids: string[] = [];
   for (const cat of [...cats, OTHER_BUCKET]) {
-    const params: Record<string, string> = cat === OTHER_BUCKET ? { excludeCategories: cats.join(',') } : { category: cat };
+    const params: Record<string, string> =
+      cat === OTHER_BUCKET
+        ? { excludeCategories: cats.join(',') }
+        : { category: cat };
     const { chunks, total } = await chunkCount('/products/sitemap', params);
-    if (total > 0 || cat === cats[0]) for (let i = 0; i < chunks; i += 1) ids.push(`${cat}-${i}`);
+    if (total > 0 || cat === cats[0])
+      for (let i = 0; i < chunks; i += 1) ids.push(`${cat}-${i}`);
   }
   return ids;
 }
 
 export function parseProductSitemapId(id: string) {
   const m = /^([a-z0-9-]+)-(\d+)$/.exec(id);
-  return m ? { bucket: m[1], page: Number(m[2]) + 1 } : { bucket: 'all', page: 1 };
+  return m
+    ? { bucket: m[1], page: Number(m[2]) + 1 }
+    : { bucket: 'all', page: 1 };
 }
 
 /* ---------- index ---------- */
 export async function sitemapIndexLocs() {
-  const [charities, blogs, products] = await Promise.all([charitySitemapCount(), blogSitemapCount(), productSitemapIds()]);
-  const files = (base: string, ids: Array<string | number>) => ids.map(id => `${SITE_URL}${base}/${id}.xml`);
+  const [charities, blogs, products] = await Promise.all([
+    charitySitemapCount(),
+    blogSitemapCount(),
+    productSitemapIds(),
+  ]);
+  const files = (base: string, ids: Array<string | number>) =>
+    ids.map(id => `${SITE_URL}${base}/${id}.xml`);
   return [
     ...files('/sitemap-pages/sitemap', [0]),
     ...files('/sitemap-categories/sitemap', [0]),
-    ...files('/sitemap-charities/sitemap', Array.from({ length: charities }, (_, i) => i)),
+    ...files(
+      '/sitemap-charities/sitemap',
+      Array.from({ length: charities }, (_, i) => i)
+    ),
     ...files('/sitemap-events/sitemap', [0]),
-    ...files('/sitemap-blogs/sitemap', Array.from({ length: blogs }, (_, i) => i)),
+    ...files(
+      '/sitemap-blogs/sitemap',
+      Array.from({ length: blogs }, (_, i) => i)
+    ),
     ...files('/sitemap-products/sitemap', products),
   ];
 }
 
 export function sitemapIndexXml(locs: string[]) {
   const now = new Date().toISOString();
-  const body = locs.map(loc => `  <sitemap>\n    <loc>${loc}</loc>\n    <lastmod>${now}</lastmod>\n  </sitemap>`).join('\n');
+  const body = locs
+    .map(
+      loc =>
+        `  <sitemap>\n    <loc>${loc}</loc>\n    <lastmod>${now}</lastmod>\n  </sitemap>`
+    )
+    .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${body}

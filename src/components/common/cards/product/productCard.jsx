@@ -3,7 +3,13 @@
 import React, { useState, useEffect } from 'react';
 import Image from '@/components/common/SafeImage';
 import Link from 'next/link';
-import { Check, HeartHandshake, ShoppingBag, ArrowUpRight } from 'lucide-react';
+import {
+  Check,
+  HeartHandshake,
+  ShoppingBag,
+  ArrowUpRight,
+  Store,
+} from 'lucide-react';
 import FavoriteButton from '@/components/elements/button/FavoriteButton';
 import { ToastService } from '@/components/elements/notifications/ToastService';
 import { useSelector, useDispatch } from 'react-redux';
@@ -287,7 +293,23 @@ const ProductCard = ({
             </p>
           ) : null}
 
-          {priceNum > 0 ? (
+          {partner ? (
+            // partner listings: say where it's bought; no charity claim, since
+            // stores like Amazon don't allow tying purchases to donations
+            <div className="ap-pcard__store mt-3 flex items-center gap-2 rounded-[14px] px-2.5 py-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0B0112] text-white">
+                <Store className="h-3.5 w-3.5" aria-hidden />
+              </span>
+              <span className="min-w-0 text-[12px] leading-tight">
+                <span className="block truncate font-semibold text-[#0B0112]">
+                  Sold by {partner.name}
+                </span>
+                <span className="block truncate text-[#6B6573]">
+                  Checkout on {partner.name}
+                </span>
+              </span>
+            </div>
+          ) : priceNum > 0 && charityAmount > 0 ? (
             <div className="ap-pcard__impact mt-3 flex items-center gap-2 rounded-[14px] px-2.5 py-2">
               <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#611192] text-white">
                 {hasCharityLogo ? (

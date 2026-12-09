@@ -195,7 +195,9 @@ const ProductSinglepage = ({
     ? [product.seller?.firstName, product.seller?.lastName]
         .filter(Boolean)
         .join(' ') || 'Angelpage seller'
-    : product.seller?.charityName || charityName || 'Charity shop';
+    : product.seller?.charityName ||
+      charityName ||
+      (partner ? 'Angelpage' : 'Charity shop');
   const sellerImage =
     (isUserSeller
       ? product.seller?.profileImage
@@ -263,9 +265,12 @@ const ProductSinglepage = ({
         Buy on {partner.name}
         <ExternalLink className="h-4 w-4" aria-hidden />
       </a>
-      <p className="mt-2 text-center text-[12px] text-[#6B686E]">
-        Opens {partner.name} in a new tab. Angelpage earns a commission that
-        supports charity.
+      <p className="mt-2 text-center text-[12px] text-[#6B686E] sm:hidden">
+        Opens {partner.name} in a new tab. Angelpage may earn a commission, at
+        no extra cost to you.{' '}
+        <Link href="/affiliate-disclosure" className="underline">
+          How this works
+        </Link>
       </p>
     </div>
   ) : (
@@ -446,74 +451,98 @@ const ProductSinglepage = ({
                 </dl>
               ) : null}
 
-              {/* impact */}
-              <div className="ap-impact mt-5 overflow-hidden rounded-[22px] p-5 text-white">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-                    <HeartHandshake className="h-5 w-5" aria-hidden />
+              {/* partner items: where it's sold (no charity claim on partner sales) */}
+              {partner ? (
+                <div className="mt-5 flex items-center gap-3 rounded-[22px] bg-[#F6F4F7] p-4 ring-1 ring-[#ECE8EE]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0B0112] text-white">
+                    <Store className="h-5 w-5" aria-hidden />
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[22px] leading-tight font-semibold text-white!">
-                      {money(split.charityProfit)}{' '}
-                      <span className="text-[15px] font-normal text-white/80">
-                        goes to charity
-                      </span>
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-semibold text-[#0B0112]">
+                      Sold and shipped by {partner.name}
                     </p>
-                    <p className="mt-0.5 truncate text-[13px] text-white/75">
-                      {charityName
-                        ? `Supporting ${charityName}`
-                        : 'Supporting a verified charity'}
+                    <p className="mt-0.5 text-[13px] text-[#5D5866]">
+                      You pay on {partner.name}; their delivery and returns
+                      apply. The price and stock there are final. Angelpage may
+                      earn a commission, at no extra cost to you.{' '}
+                      <Link href="/affiliate-disclosure" className="underline">
+                        How this works
+                      </Link>
                     </p>
                   </div>
                 </div>
-                <div
-                  className="mt-4 flex h-2 overflow-hidden rounded-full bg-white/15"
-                  aria-hidden
-                >
-                  <span className="flex-1 bg-white" />
-                  {split.sellerProfit > 0 ? (
-                    <span
-                      className="ml-[2px] bg-[#6FE0C3]"
-                      style={{ width: `${split.sellerSharePercent}%` }}
-                    />
-                  ) : null}
-                  <span
-                    className="ml-[2px] bg-[#F7C77E]"
-                    style={{ width: `${split.platformFeePercent}%` }}
-                  />
-                </div>
-                <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/80">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className="h-2 w-2 rounded-full bg-white"
-                      aria-hidden
-                    />
-                    <dt>Charity {ofPrice(split.charityProfit)}%</dt>
+              ) : null}
+
+              {/* impact (items sold on Angelpage) */}
+              {!partner && split.charityProfit > 0 ? (
+                <div className="ap-impact mt-5 overflow-hidden rounded-[22px] p-5 text-white">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+                      <HeartHandshake className="h-5 w-5" aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[22px] leading-tight font-semibold text-white!">
+                        {money(split.charityProfit)}{' '}
+                        <span className="text-[15px] font-normal text-white/80">
+                          goes to charity
+                        </span>
+                      </p>
+                      <p className="mt-0.5 truncate text-[13px] text-white/75">
+                        {charityName
+                          ? `Supporting ${charityName}`
+                          : 'Supporting a verified charity'}
+                      </p>
+                    </div>
                   </div>
-                  {split.sellerProfit > 0 ? (
+                  <div
+                    className="mt-4 flex h-2 overflow-hidden rounded-full bg-white/15"
+                    aria-hidden
+                  >
+                    <span className="flex-1 bg-white" />
+                    {split.sellerProfit > 0 ? (
+                      <span
+                        className="ml-[2px] bg-[#6FE0C3]"
+                        style={{ width: `${split.sellerSharePercent}%` }}
+                      />
+                    ) : null}
+                    <span
+                      className="ml-[2px] bg-[#F7C77E]"
+                      style={{ width: `${split.platformFeePercent}%` }}
+                    />
+                  </div>
+                  <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/80">
                     <div className="flex items-center gap-1.5">
                       <span
-                        className="h-2 w-2 rounded-full bg-[#6FE0C3]"
+                        className="h-2 w-2 rounded-full bg-white"
+                        aria-hidden
+                      />
+                      <dt>Charity {ofPrice(split.charityProfit)}%</dt>
+                    </div>
+                    {split.sellerProfit > 0 ? (
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="h-2 w-2 rounded-full bg-[#6FE0C3]"
+                          aria-hidden
+                        />
+                        <dt>
+                          Seller {ofPrice(split.sellerProfit)}% ·{' '}
+                          {money(split.sellerProfit)}
+                        </dt>
+                      </div>
+                    ) : null}
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 rounded-full bg-[#F7C77E]"
                         aria-hidden
                       />
                       <dt>
-                        Seller {ofPrice(split.sellerProfit)}% ·{' '}
-                        {money(split.sellerProfit)}
+                        Platform {split.platformFeePercent}% ·{' '}
+                        {money(split.platformFee)}
                       </dt>
                     </div>
-                  ) : null}
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      className="h-2 w-2 rounded-full bg-[#F7C77E]"
-                      aria-hidden
-                    />
-                    <dt>
-                      Platform {split.platformFeePercent}% ·{' '}
-                      {money(split.platformFee)}
-                    </dt>
-                  </div>
-                </dl>
-              </div>
+                  </dl>
+                </div>
+              ) : null}
 
               {/* actions */}
               <div className="mt-5 flex items-stretch gap-3 sm:hidden">
@@ -535,7 +564,7 @@ const ProductSinglepage = ({
                   ? [
                       [ShieldCheck, `Sold by ${partner.name}`],
                       [Lock, `${partner.name} buyer protection`],
-                      [BadgeCheck, 'Commission to charity'],
+                      [BadgeCheck, 'Store price, no markup'],
                     ]
                   : [
                       [ShieldCheck, 'Secure checkout'],
@@ -562,7 +591,7 @@ const ProductSinglepage = ({
               />
               <div className="min-w-0 flex-1">
                 <p className="text-[12px] text-[#8A888C]">
-                  {isUserSeller ? 'Listed by' : 'Sold by'}
+                  {isUserSeller || partner ? 'Listed by' : 'Sold by'}
                 </p>
                 <p className="truncate text-[15px] font-semibold text-[#0B0112]">
                   {sellerName}
@@ -688,12 +717,18 @@ const ProductSinglepage = ({
                   </span>
                   <span>
                     <span className="block text-[14px] font-semibold text-[#0B0112]">
-                      {showLocation ? 'Ships from' : 'Good, delivered'}
+                      {showLocation
+                        ? 'Ships from'
+                        : partner
+                          ? 'Same price'
+                          : 'Good, delivered'}
                     </span>
                     <span className="mt-0.5 block text-[13px] leading-snug text-[#5D5866]">
                       {showLocation
                         ? location
-                        : `${money(split.charityProfit)} of this sale goes to charity.`}
+                        : partner
+                          ? `Same price as going to ${partner.name} directly. Clicking through costs you nothing extra.`
+                          : `${money(split.charityProfit)} of this sale goes to charity.`}
                     </span>
                   </span>
                 </li>
@@ -727,10 +762,16 @@ const ProductSinglepage = ({
           <p className="text-[19px] leading-none font-semibold text-[#0B0112]">
             {money(priceNum)}
           </p>
-          <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-[#611192]">
-            <HeartHandshake className="h-3 w-3" aria-hidden />{' '}
-            {money(split.charityProfit)} to charity
-          </p>
+          {partner ? (
+            <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-[#5D5866]">
+              <Store className="h-3 w-3" aria-hidden /> Sold by {partner.name}
+            </p>
+          ) : split.charityProfit > 0 ? (
+            <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-[#611192]">
+              <HeartHandshake className="h-3 w-3" aria-hidden />{' '}
+              {money(split.charityProfit)} to charity
+            </p>
+          ) : null}
         </div>
         <div className="min-w-0 flex-1">{buyButton}</div>
       </div>

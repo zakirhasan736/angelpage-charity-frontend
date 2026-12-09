@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { Cookie, FileText, Mail, ShieldCheck } from 'lucide-react';
+import { Cookie, FileText, Link2, Mail, ShieldCheck } from 'lucide-react';
 import LegalToc from './LegalToc';
 import './legal.css';
 
@@ -8,6 +8,7 @@ const PAGES = [
   { href: '/privacy-policy', label: 'Privacy policy', icon: ShieldCheck },
   { href: '/cookie-policy', label: 'Cookie policy', icon: Cookie },
   { href: '/terms-of-service', label: 'Terms of use', icon: FileText },
+  { href: '/affiliate-disclosure', label: 'Affiliate disclosure', icon: Link2 },
 ];
 
 /**
