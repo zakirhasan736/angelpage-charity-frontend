@@ -229,6 +229,12 @@ const BottomNavMegamenu = () => {
         </ul>
         <div className="flex shrink-0 items-center gap-1 border-l border-[#ECE8EE] pl-4 laptop-m:hidden">
           <Link
+            href="/deals"
+            className={`ap-nav-link font-semibold text-[#C8102E]! ${pathname?.startsWith('/deals') ? 'is-current' : ''}`}
+          >
+            Deals
+          </Link>
+          <Link
             href="/charity/find-a-charity"
             className={`ap-nav-link ${pathname?.startsWith('/charity') ? 'is-current' : ''}`}
           >
@@ -243,12 +249,6 @@ const BottomNavMegamenu = () => {
               aria-hidden
             />
             Events
-          </Link>
-          <Link
-            href="/blog"
-            className={`ap-nav-link ${pathname?.startsWith('/blog') ? 'is-current' : ''}`}
-          >
-            Journal
           </Link>
         </div>
         <LanguageSwitch />

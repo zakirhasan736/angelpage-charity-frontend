@@ -51,6 +51,13 @@ const ProductList = ({ products, isLoggedIn }) => {
                 affiliateStoreName={product.affiliateStoreName}
                 ebayAffiliateUrl={product.ebayAffiliateUrl}
                 ebayItemId={product.ebayItemId}
+                origin={product.origin}
+                deal={product.deal}
+                compareAtPrice={product.compareAtPrice}
+                previousPrice={product.previousPrice}
+                priceDroppedAt={product.priceDroppedAt}
+                seller={product.seller}
+                charity={product.charity}
                 location={location}
                 dimensionHeight={product.dimensions?.height || ''}
                 dimensionWidth={product.dimensions?.width || ''}

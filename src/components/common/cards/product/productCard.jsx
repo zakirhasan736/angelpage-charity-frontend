@@ -21,6 +21,8 @@ import { calculateProfitSplit } from '@/lib/profitSplit';
 import { useLocale } from '@/i18n/LocaleProvider';
 import './product-card.css';
 import { affiliatePartner, affiliateLinkProps } from '@/lib/affiliate';
+import { productDeal, productOrigin } from '@/lib/productOrigin';
+import OriginBadge from '@/components/common/origin/OriginBadge';
 
 const formatMoney = (amount, locale) =>
   new Intl.NumberFormat(locale === 'fr' ? 'fr-CA' : 'en-US', {
@@ -56,6 +58,13 @@ const ProductCard = ({
   affiliateStoreName,
   ebayAffiliateUrl,
   ebayItemId,
+  origin: originProp,
+  deal: dealProp,
+  compareAtPrice,
+  previousPrice,
+  priceDroppedAt,
+  seller,
+  charity,
   isDemo = false,
 }) => {
   const dispatch = useDispatch();
@@ -68,6 +77,24 @@ const ProductCard = ({
     affiliateStoreName,
     ebayAffiliateUrl,
     ebayItemId,
+  });
+  // who sells it (Amazon, eBay, a store, a charity shop, a seller, Angelpage) and any deal
+  const origin = productOrigin({
+    origin: originProp,
+    checkoutMode,
+    affiliateUrl,
+    affiliateStoreName,
+    ebayAffiliateUrl,
+    ebayItemId,
+    seller,
+    charity,
+  });
+  const deal = productDeal({
+    deal: dealProp,
+    price,
+    compareAtPrice,
+    previousPrice,
+    priceDroppedAt,
   });
   const linkProps = partner
     ? affiliateLinkProps(partner, id)
@@ -188,13 +215,13 @@ const ProductCard = ({
         </div>
 
         <div className="pointer-events-none absolute top-2.5 left-2.5 flex max-w-[calc(100%-60px)] flex-wrap gap-1.5">
-          {partner ? (
-            <span className="ap-pcard__tag bg-white/90 text-[#3B055C]">
-              {partner.name}
-            </span>
-          ) : condition ? (
-            <span className="ap-pcard__tag bg-white/90 text-[#3B055C]">
-              {condition}
+          <OriginBadge
+            origin={origin}
+            className="shadow-[0_2px_8px_rgba(11,1,18,0.10)]"
+          />
+          {deal ? (
+            <span className="ap-pcard__tag bg-[#C8102E] text-white">
+              −{deal.percentOff}%
             </span>
           ) : null}
           {!partner && fulfillmentType && fulfillmentType !== 'uk_shipping' ? (
@@ -231,9 +258,11 @@ const ProductCard = ({
           <span className="truncate">
             {brand && brand !== 'Unknown Brand' ? brand : '\u00A0'}
           </span>
-          {size ? (
-            <span className="shrink-0 tracking-normal normal-case">
-              Size {size}
+          {size || condition ? (
+            <span className="shrink-0 truncate tracking-normal normal-case">
+              {[condition, size ? `Size ${size}` : '']
+                .filter(Boolean)
+                .join(' · ')}
             </span>
           ) : null}
         </div>
@@ -245,8 +274,17 @@ const ProductCard = ({
 
         <div className="mt-auto pt-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[19px] leading-none font-bold tracking-[-0.01em] text-[#0B0112]">
-              {priceNum > 0 ? formatMoney(priceNum, locale) : '—'}
+            <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 leading-none">
+              <span
+                className={`text-[19px] font-bold tracking-[-0.01em] ${deal ? 'text-[#C8102E]' : 'text-[#0B0112]'}`}
+              >
+                {priceNum > 0 ? formatMoney(priceNum, locale) : '—'}
+              </span>
+              {deal ? (
+                <s className="text-[12.5px] font-medium text-[#8A888C]">
+                  {formatMoney(deal.wasPrice, locale)}
+                </s>
+              ) : null}
             </p>
             {partner ? (
               <a

@@ -19,6 +19,8 @@ const HomeLanding = () => {
     <div className="homepage-main-wrapper">
       {/* 1. products first: the hero is a mosaic of real listings */}
       <HomeProductHero />
+      {/* seasonal: Christmas, Eid, Diwali, Black Friday… for the shopper's market */}
+      <HomeCampaignBanner />
       <HomeValueStrip />
       <TopCategoryProduct secClassName="" />
       <PromotedProductsStrip />

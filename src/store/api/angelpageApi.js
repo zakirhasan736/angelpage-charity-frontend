@@ -21,7 +21,17 @@ const baseQuery = fetchBaseQuery({
 export const angelpageApi = createApi({
   reducerPath: 'angelpageApi',
   baseQuery,
-  tagTypes: ['Product', 'ProductList', 'CharityList', 'BlogList', 'Blog', 'EventList', 'Event'],
+  tagTypes: [
+    'Product',
+    'ProductList',
+    'CharityList',
+    'BlogList',
+    'Blog',
+    'EventList',
+    'Event',
+    'Campaign',
+    'Alerts',
+  ],
   keepUnusedDataFor: 300,
   endpoints: builder => ({
     getProductDetails: builder.query({
@@ -30,9 +40,7 @@ export const angelpageApi = createApi({
         params: { isArchived: false },
       }),
       transformResponse: response => response.product,
-      providesTags: (result, error, slug) => [
-        { type: 'Product', id: slug },
-      ],
+      providesTags: (result, error, slug) => [{ type: 'Product', id: slug }],
     }),
     getLatestProducts: builder.query({
       query: () => ({
@@ -129,6 +137,94 @@ export const angelpageApi = createApi({
       transformResponse: response => response.event,
       providesTags: (result, error, slug) => [{ type: 'Event', id: slug }],
     }),
+    // ── deals, seasonal campaigns, price alerts, shopping assistant ──
+    getDeals: builder.query({
+      query: ({
+        origin = '',
+        category = '',
+        limit = 24,
+        sort = 'deals',
+      } = {}) => ({
+        url: '/products/all',
+        params: {
+          deals: 'true',
+          sort,
+          limit,
+          ...(origin ? { origin } : {}),
+          ...(category ? { category } : {}),
+        },
+      }),
+      transformResponse: response => response.products || [],
+      providesTags: [{ type: 'ProductList', id: 'DEALS' }],
+    }),
+    getOriginCounts: builder.query({
+      query: () => '/products/origins',
+      transformResponse: response => response?.counts || {},
+    }),
+    getActiveCampaigns: builder.query({
+      query: (market = '') => ({
+        url: '/campaigns/active',
+        params: market ? { market } : {},
+      }),
+      transformResponse: response => ({
+        live: response?.live || [],
+        upcoming: response?.upcoming || [],
+      }),
+      providesTags: [{ type: 'Campaign', id: 'ACTIVE' }],
+    }),
+    getCampaign: builder.query({
+      query: ({ key, origin = '', sort = '' }) => ({
+        url: `/campaigns/${key}`,
+        params: { ...(origin ? { origin } : {}), ...(sort ? { sort } : {}) },
+      }),
+      providesTags: (result, error, { key }) => [{ type: 'Campaign', id: key }],
+    }),
+    getMyAlerts: builder.query({
+      query: () => '/alerts',
+      providesTags: [{ type: 'Alerts', id: 'MINE' }],
+    }),
+    getProductAlert: builder.query({
+      query: productId => `/alerts/product/${productId}`,
+      providesTags: (result, error, productId) => [
+        { type: 'Alerts', id: productId },
+      ],
+    }),
+    createPriceAlert: builder.mutation({
+      query: ({ productId, targetPrice }) => ({
+        url: '/alerts',
+        method: 'POST',
+        body: { productId, ...(targetPrice ? { targetPrice } : {}) },
+      }),
+      invalidatesTags: (result, error, { productId }) => [
+        { type: 'Alerts', id: 'MINE' },
+        { type: 'Alerts', id: productId },
+      ],
+    }),
+    deletePriceAlert: builder.mutation({
+      query: productId => ({
+        url: `/alerts/product/${productId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (result, error, productId) => [
+        { type: 'Alerts', id: 'MINE' },
+        { type: 'Alerts', id: productId },
+      ],
+    }),
+    setDealAlerts: builder.mutation({
+      query: enabled => ({
+        url: '/alerts/deals',
+        method: 'PUT',
+        body: { enabled },
+      }),
+      invalidatesTags: [{ type: 'Alerts', id: 'MINE' }],
+    }),
+    askShopAssistant: builder.mutation({
+      query: ({ messages, context }) => ({
+        url: '/ai/shop-assistant',
+        method: 'POST',
+        body: { messages, context },
+      }),
+    }),
   }),
 });
 
@@ -145,4 +241,14 @@ export const {
   useGetBlogBySlugQuery,
   useGetEventsQuery,
   useGetEventBySlugQuery,
+  useGetDealsQuery,
+  useGetOriginCountsQuery,
+  useGetActiveCampaignsQuery,
+  useGetCampaignQuery,
+  useGetMyAlertsQuery,
+  useGetProductAlertQuery,
+  useCreatePriceAlertMutation,
+  useDeletePriceAlertMutation,
+  useSetDealAlertsMutation,
+  useAskShopAssistantMutation,
 } = angelpageApi;

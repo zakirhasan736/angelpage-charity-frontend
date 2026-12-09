@@ -14,6 +14,7 @@ import ProductReviewsAdmin from './ProductReviewsAdmin';
 import PromotedListingsAdmin from './PromotedListingsAdmin';
 import BlogAdmin from './BlogAdmin';
 import EventsAdmin from './EventsAdmin';
+import CampaignsAdmin from './CampaignsAdmin';
 import OperationsPanel from './OperationsPanel';
 import FinancePanel from './FinancePanel';
 import AdminTeamPanel from './AdminTeamPanel';
@@ -30,10 +31,26 @@ import DashboardLayout from '@/components/account/DashboardLayout';
 import { getTabsForRole } from '@/constants/adminPanels';
 
 const ADMIN_TAB_GROUP_DEFS: AccountTabGroup[] = [
-  { id: 'marketplace', label: 'Marketplace', tabIds: ['review', 'product-reviews', 'promoted'] },
-  { id: 'content', label: 'Content', tabIds: ['blog', 'events', 'gallery', 'social-posting'] },
-  { id: 'imports', label: 'Imports', tabIds: ['charity-import', 'affiliate-import'] },
-  { id: 'platform', label: 'Platform', tabIds: ['operations', 'finance', 'team', 'audit'] },
+  {
+    id: 'marketplace',
+    label: 'Marketplace',
+    tabIds: ['review', 'product-reviews', 'promoted', 'campaigns'],
+  },
+  {
+    id: 'content',
+    label: 'Content',
+    tabIds: ['blog', 'events', 'gallery', 'social-posting'],
+  },
+  {
+    id: 'imports',
+    label: 'Imports',
+    tabIds: ['charity-import', 'affiliate-import'],
+  },
+  {
+    id: 'platform',
+    label: 'Platform',
+    tabIds: ['operations', 'finance', 'team', 'audit'],
+  },
 ];
 interface Order {
   createdAt: string;
@@ -62,7 +79,9 @@ const AdminAccount = () => {
   const [totalUsers, setTotalUsers] = useState<number>(0);
   const [userChangePercent, setUserChangePercent] = useState<number>(0);
   const [productDetails, setProductDetails] = useState<Order[]>([]);
-  const [salesChartData, setSalesChartData] = useState<{ label: string; revenue: number; orders: number }[]>([]);
+  const [salesChartData, setSalesChartData] = useState<
+    { label: string; revenue: number; orders: number }[]
+  >([]);
 
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -230,7 +249,10 @@ const AdminAccount = () => {
             title="No admin access yet"
             body="This account doesn’t have any admin panels. Ask a Super Admin to give you access from the Team tab, or sign in with a team account."
             action={
-              <a href="/admin/login" className="inline-flex h-11 items-center rounded-xl bg-[#611192] px-5 text-[14px] font-medium text-white">
+              <a
+                href="/admin/login"
+                className="inline-flex h-11 items-center rounded-xl bg-[#611192] px-5 text-[14px] font-medium text-white"
+              >
                 Admin sign in
               </a>
             }
@@ -264,107 +286,114 @@ const AdminAccount = () => {
         trailing={<LogoutButton />}
         title="Admin console"
         notice={
-          activeTabId === 'analytics' && <AdminRoleBanner
-            role={session?.user?.role}
-            permissions={
-              (session?.user as { permissions?: string[] })?.permissions
-            }
-          />
+          activeTabId === 'analytics' && (
+            <AdminRoleBanner
+              role={session?.user?.role}
+              permissions={
+                (session?.user as { permissions?: string[] })?.permissions
+              }
+            />
+          )
         }
       >
-            {activeTabId === 'analytics' && (
-              <li className="tabs-cont-item">
-                <AnalyticsPage
-                  totalUsersLength={totalUsers}
-                  userChangePerchent={userChangePercent}
-                  soldItemsCount={soldItemsCount}
-                  totalRevenue={totalRevenue}
-                  salesChange={salesChange}
-                  totalReturningUsers={totalReturningUser}
-                  returningUserPercent={returningUserPercent}
-                  totalUserSessions={totalUserSessions}
-                  sessionsUserPercent={sessionsUserPercent}
-                  productDetails={productDetails}
-                  salesChartData={salesChartData}
-                  loading={loading}
-                  onPeriodChange={p =>
-                    fetchSalesStats(
-                      p === 'Week' ? 'week' : p === 'Year' ? 'year' : 'month'
-                    )
-                  }
-                />
-              </li>
-            )}
-            {activeTabId === 'account' && (
-              <li className="tabs-cont-item">
-                <UsersAccountInfoMain />
-              </li>
-            )}
-            {activeTabId === 'charity-import' && (
-              <li className="tabs-cont-item">
-                <UploadPage />
-              </li>
-            )}
-            {activeTabId === 'affiliate-import' && (
-              <li className="tabs-cont-item">
-                <AffiliateDashboard allowEbayImport />
-              </li>
-            )}
-            {activeTabId === 'gallery' && (
-              <li className="tabs-cont-item">
-                <GalleryPanel allowModeration />
-              </li>
-            )}
-            {activeTabId === 'social-posting' && (
-              <li className="tabs-cont-item">
-                <SocialDashboard />
-              </li>
-            )}
-            {activeTabId === 'review' && (
-              <li className="tabs-cont-item">
-                <PendingListings />
-              </li>
-            )}
-            {activeTabId === 'product-reviews' && (
-              <li className="tabs-cont-item">
-                <ProductReviewsAdmin />
-              </li>
-            )}
-            {activeTabId === 'promoted' && (
-              <li className="tabs-cont-item">
-                <PromotedListingsAdmin />
-              </li>
-            )}
-            {activeTabId === 'blog' && (
-              <li className="tabs-cont-item">
-                <BlogAdmin />
-              </li>
-            )}
-            {activeTabId === 'events' && (
-              <li className="tabs-cont-item">
-                <EventsAdmin />
-              </li>
-            )}
-            {activeTabId === 'team' && (
-              <li className="tabs-cont-item">
-                <AdminTeamPanel />
-              </li>
-            )}
-            {activeTabId === 'operations' && (
-              <li className="tabs-cont-item">
-                <OperationsPanel />
-              </li>
-            )}
-            {activeTabId === 'finance' && (
-              <li className="tabs-cont-item">
-                <FinancePanel />
-              </li>
-            )}
-            {activeTabId === 'audit' && (
-              <li className="tabs-cont-item">
-                <AdminAuditLogPanel />
-              </li>
-            )}
+        {activeTabId === 'analytics' && (
+          <li className="tabs-cont-item">
+            <AnalyticsPage
+              totalUsersLength={totalUsers}
+              userChangePerchent={userChangePercent}
+              soldItemsCount={soldItemsCount}
+              totalRevenue={totalRevenue}
+              salesChange={salesChange}
+              totalReturningUsers={totalReturningUser}
+              returningUserPercent={returningUserPercent}
+              totalUserSessions={totalUserSessions}
+              sessionsUserPercent={sessionsUserPercent}
+              productDetails={productDetails}
+              salesChartData={salesChartData}
+              loading={loading}
+              onPeriodChange={p =>
+                fetchSalesStats(
+                  p === 'Week' ? 'week' : p === 'Year' ? 'year' : 'month'
+                )
+              }
+            />
+          </li>
+        )}
+        {activeTabId === 'account' && (
+          <li className="tabs-cont-item">
+            <UsersAccountInfoMain />
+          </li>
+        )}
+        {activeTabId === 'charity-import' && (
+          <li className="tabs-cont-item">
+            <UploadPage />
+          </li>
+        )}
+        {activeTabId === 'affiliate-import' && (
+          <li className="tabs-cont-item">
+            <AffiliateDashboard allowEbayImport />
+          </li>
+        )}
+        {activeTabId === 'gallery' && (
+          <li className="tabs-cont-item">
+            <GalleryPanel allowModeration />
+          </li>
+        )}
+        {activeTabId === 'social-posting' && (
+          <li className="tabs-cont-item">
+            <SocialDashboard />
+          </li>
+        )}
+        {activeTabId === 'review' && (
+          <li className="tabs-cont-item">
+            <PendingListings />
+          </li>
+        )}
+        {activeTabId === 'product-reviews' && (
+          <li className="tabs-cont-item">
+            <ProductReviewsAdmin />
+          </li>
+        )}
+        {activeTabId === 'promoted' && (
+          <li className="tabs-cont-item">
+            <PromotedListingsAdmin />
+          </li>
+        )}
+        {activeTabId === 'campaigns' && (
+          <li className="tabs-cont-item">
+            <CampaignsAdmin />
+          </li>
+        )}
+        {activeTabId === 'blog' && (
+          <li className="tabs-cont-item">
+            <BlogAdmin />
+          </li>
+        )}
+        {activeTabId === 'events' && (
+          <li className="tabs-cont-item">
+            <EventsAdmin />
+          </li>
+        )}
+        {activeTabId === 'team' && (
+          <li className="tabs-cont-item">
+            <AdminTeamPanel />
+          </li>
+        )}
+        {activeTabId === 'operations' && (
+          <li className="tabs-cont-item">
+            <OperationsPanel />
+          </li>
+        )}
+        {activeTabId === 'finance' && (
+          <li className="tabs-cont-item">
+            <FinancePanel />
+          </li>
+        )}
+        {activeTabId === 'audit' && (
+          <li className="tabs-cont-item">
+            <AdminAuditLogPanel />
+          </li>
+        )}
       </DashboardLayout>
     </div>
   );

@@ -20,6 +20,10 @@ import PreLoader from '../common/pre-loader/PreLoader';
 import FavoriteButton from '../elements/button/FavoriteButton';
 import ShareProductButtons from './ShareProductButtons';
 import ProductReviewsSection from './ProductReviewsSection';
+import CompareAlternatives from './CompareAlternatives';
+import PriceAlertButton from '@/components/alerts/PriceAlertButton';
+import OriginBadge from '@/components/common/origin/OriginBadge';
+import { productDeal, productOrigin } from '@/lib/productOrigin';
 import ProductFulfillmentBadge from '@/components/product/ProductFulfillmentBadge';
 import {
   calculateProfitSplit,
@@ -97,6 +101,8 @@ const ProductSinglepage = ({
   // eBay / Amazon / partner items are bought on the partner site, not here
   const partner = affiliatePartner(product);
   const isAffiliateCheckout = Boolean(partner);
+  const origin = productOrigin(product);
+  const deal = productDeal(product);
 
   const [adding, setAdding] = useState(false);
   const handleAddToCart = async () => {
@@ -389,6 +395,9 @@ const ProductSinglepage = ({
           <div className="sticky top-6 row-span-2 md:static md:row-span-1 sm:relative sm:z-10 sm:-mt-7 sm:rounded-t-[28px] sm:bg-white sm:px-5 sm:pt-6">
             <div className="ap-buybox">
               {/* eyebrow + title */}
+              <div className="mb-3">
+                <OriginBadge origin={origin} size="md" />
+              </div>
               <div className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
                 {product.brand ? (
                   <span className="text-[#611192]">{product.brand}</span>
@@ -407,9 +416,21 @@ const ProductSinglepage = ({
               </h1>
 
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <p className="text-[32px] leading-none font-semibold tracking-tight text-[#0B0112] sm:text-[28px]">
+                <p
+                  className={`text-[32px] leading-none font-semibold tracking-tight sm:text-[28px] ${deal ? 'text-[#C8102E]' : 'text-[#0B0112]'}`}
+                >
                   {money(priceNum)}
                 </p>
+                {deal ? (
+                  <span className="flex items-center gap-2">
+                    <s className="text-[17px] text-[#8A888C]">
+                      {money(deal.wasPrice)}
+                    </s>
+                    <span className="rounded-full bg-[#C8102E] px-2.5 py-1 text-[12px] font-bold text-white">
+                      −{deal.percentOff}%
+                    </span>
+                  </span>
+                ) : null}
                 {reviews.reviewCount > 0 ? (
                   <a
                     href="#reviews"
@@ -557,6 +578,16 @@ const ProductSinglepage = ({
                   />
                 </span>
               </div>
+
+              {/* price-drop / back-in-stock alert */}
+              {resolvedProductId && !isOwnListing ? (
+                <PriceAlertButton
+                  productId={String(resolvedProductId)}
+                  price={priceNum}
+                  productSlug={product.slug}
+                  className="mt-4"
+                />
+              ) : null}
 
               {/* trust */}
               <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#5C5560]">
@@ -737,6 +768,8 @@ const ProductSinglepage = ({
           </div>
         </div>
       </div>
+
+      <CompareAlternatives product={{ ...product, id: resolvedProductId }} />
 
       <div className="mt-16 sm:mt-8">
         <RelatedCategoryProducts

@@ -12,7 +12,7 @@ const ProductBannerSec = ({
   subcategory?: string;
 }) => {
   const isAll = !category || category === 'All Products';
-  const title = isAll ? 'Shop pre-loved' : subcategory || category;
+  const title = isAll ? 'Shop all' : subcategory || category;
   const crumbs: { label: string; href?: string }[] = [
     { label: 'Home', href: '/' },
     { label: 'Shop', href: isAll ? undefined : '/product' },
@@ -58,13 +58,13 @@ const ProductBannerSec = ({
             </h1>
             <p className="mt-2 max-w-[560px] text-[15px] text-[#5C5560] sm:text-[14px]">
               {isAll
-                ? 'One-of-a-kind finds from people and charity shops across the USA.'
-                : `Pre-loved ${String(title).toLowerCase()}, checked by sellers and charity shops.`}
+                ? 'New and pre-loved finds from Angelpage sellers, charity shops, Amazon, eBay and other stores.'
+                : `New and pre-loved ${String(title).toLowerCase()} from sellers, charity shops and partner stores.`}
             </p>
           </div>
           <p className="flex shrink-0 items-center gap-2 rounded-full bg-[#F2E8F8] px-4 py-2 text-[13px] font-medium text-[#3B055C]">
             <HeartHandshake className="h-4 w-4 text-[#611192]" aria-hidden />
-            Up to 90% of every sale goes to charity
+            Every item shows who sells it
           </p>
         </div>
       </div>
