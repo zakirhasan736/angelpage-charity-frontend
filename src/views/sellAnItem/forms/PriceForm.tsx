@@ -27,6 +27,8 @@ interface FormProps {
   onSocialPostingChange?: (prefs: SocialPostingPrefs) => void;
   listingVideoUrl?: string;
   isEditMode?: boolean;
+  sellingMode?: 'direct' | 'link';
+  storeName?: string;
 }
 
 interface PriceData {
@@ -54,7 +56,10 @@ const PriceForm: React.FC<FormProps> = ({
   onSocialPostingChange,
   listingVideoUrl = '',
   isEditMode = false,
+  sellingMode = 'direct',
+  storeName = '',
 }) => {
+  const isLink = sellingMode === 'link';
   const { locale } = useLocale();
   const money = (amount: number) => formatMarketMoney(amount, locale);
   const [price, setPrice] = useState<string>(formData.price || '');
@@ -139,10 +144,13 @@ const PriceForm: React.FC<FormProps> = ({
   return (
     <>
       <div className="flex w-full flex-col">
-        <p className="font-primary text-3xl text-[#0B0112]">Price and giving</p>
+        <p className="font-primary text-3xl text-[#0B0112]">
+          {isLink ? 'Price' : 'Price and giving'}
+        </p>
         <p className="mb-4 mt-2 text-sm leading-6 text-[#5C5560]">
-          Angelpage keeps {PLATFORM_FEE_PERCENT}% as a platform fee. You choose
-          how the rest is split between you and your charity.
+          {isLink
+            ? `Show the price as it is on ${storeName.trim() || 'your store'}. Shoppers pay there, so there is no Angelpage fee or charity split on this listing.`
+            : `Angelpage keeps ${PLATFORM_FEE_PERCENT}% as a platform fee. You choose how the rest is split between you and your charity.`}
         </p>
 
         <div className="mb-6">
@@ -158,94 +166,101 @@ const PriceForm: React.FC<FormProps> = ({
           {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
         </div>
 
-        <div className="mb-6">
-          <p className="forms mb-2">Your share (after platform fee)</p>
-          <div className="flex flex-wrap gap-2">
-            {SHARE_PRESETS.map(preset => (
-              <button
-                key={preset.value}
-                type="button"
-                onClick={() => handleShareChange(preset.value)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                  sellerSharePercent === preset.value
-                    ? 'border-[#611192] bg-[#FCF2FF] text-[#611192]'
-                    : 'border-mono-40 bg-white text-mono-80 hover:border-[#E8D4F4]'
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-          <div className="mt-4">
-            <label className="forms mb-1 block" htmlFor="seller-share-range">
-              Custom: you keep {sellerSharePercent}% of remainder
-            </label>
-            <input
-              id="seller-share-range"
-              type="range"
-              min={0}
-              max={100}
-              step={5}
-              value={sellerSharePercent}
-              onChange={e => handleShareChange(Number(e.target.value))}
-              className="w-full accent-[#611192]"
-            />
-          </div>
-        </div>
-
-        {numericPrice > 0 && (
-          <div className="mb-6 rounded-3xl bg-[#FCF2FF] p-4">
-            <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#611192]">
-              Breakdown on a {money(numericPrice)} sale
-            </p>
-            <div className="mt-3 space-y-2 text-sm">
-              <div className="flex justify-between text-[#5C5560]">
-                <span>Platform ({split.platformFeePercent}%)</span>
-                <span>{money(split.platformFee)}</span>
+        {!isLink && (
+          <>
+            <div className="mb-6">
+              <p className="forms mb-2">Your share (after platform fee)</p>
+              <div className="flex flex-wrap gap-2">
+                {SHARE_PRESETS.map(preset => (
+                  <button
+                    key={preset.value}
+                    type="button"
+                    onClick={() => handleShareChange(preset.value)}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                      sellerSharePercent === preset.value
+                        ? 'border-[#611192] bg-[#FCF2FF] text-[#611192]'
+                        : 'border-mono-40 bg-white text-mono-80 hover:border-[#E8D4F4]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
-              <div className="flex justify-between text-[#5C5560]">
-                <span>Your share ({split.sellerSharePercent}%)</span>
-                <span>{money(split.sellerProfit)}</span>
-              </div>
-              <div className="flex justify-between border-t border-[#E6E3E7] pt-2 font-medium text-[#611192]">
-                <span>Charity receives ({split.charitySharePercent}%)</span>
-                <span>{money(split.charityProfit)}</span>
+              <div className="mt-4">
+                <label
+                  className="forms mb-1 block"
+                  htmlFor="seller-share-range"
+                >
+                  Custom: you keep {sellerSharePercent}% of remainder
+                </label>
+                <input
+                  id="seller-share-range"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={sellerSharePercent}
+                  onChange={e => handleShareChange(Number(e.target.value))}
+                  className="w-full accent-[#611192]"
+                />
               </div>
             </div>
-          </div>
+
+            {numericPrice > 0 && (
+              <div className="mb-6 rounded-3xl bg-[#FCF2FF] p-4">
+                <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#611192]">
+                  Breakdown on a {money(numericPrice)} sale
+                </p>
+                <div className="mt-3 space-y-2 text-sm">
+                  <div className="flex justify-between text-[#5C5560]">
+                    <span>Platform ({split.platformFeePercent}%)</span>
+                    <span>{money(split.platformFee)}</span>
+                  </div>
+                  <div className="flex justify-between text-[#5C5560]">
+                    <span>Your share ({split.sellerSharePercent}%)</span>
+                    <span>{money(split.sellerProfit)}</span>
+                  </div>
+                  <div className="flex justify-between border-t border-[#E6E3E7] pt-2 font-medium text-[#611192]">
+                    <span>Charity receives ({split.charitySharePercent}%)</span>
+                    <span>{money(split.charityProfit)}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="mb-4 rounded-2xl bg-[#FCF2FF] px-4 py-4">
+              <p className="text-body-small text-[#474648]">
+                <span className="text-body-caption mb-2 flex gap-[10px] font-medium text-primary-color-100">
+                  <Image
+                    src="/images/icons/price.svg"
+                    alt=""
+                    width={12}
+                    height={12}
+                  />
+                  Pricing tip
+                </span>
+                You can give 100% to charity (0% seller share) or keep part of
+                the sale — buyers always see exactly where their money goes.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-[#FCF2FF] px-4 py-4">
+              <p className="text-body-small text-[#474648]">
+                <span className="text-body-caption mb-2 flex gap-[10px] font-medium text-primary-color-100">
+                  <Image
+                    src="/images/icons/price.svg"
+                    alt=""
+                    width={12}
+                    height={12}
+                  />
+                  Shipping
+                </span>
+                Shipping costs are paid by the buyer unless you chose collection
+                only in item details.
+              </p>
+            </div>
+          </>
         )}
-
-        <div className="mb-4 rounded-2xl bg-[#FCF2FF] px-4 py-4">
-          <p className="text-body-small text-[#474648]">
-            <span className="text-body-caption mb-2 flex gap-[10px] font-medium text-primary-color-100">
-              <Image
-                src="/images/icons/price.svg"
-                alt=""
-                width={12}
-                height={12}
-              />
-              Pricing tip
-            </span>
-            You can give 100% to charity (0% seller share) or keep part of the
-            sale — buyers always see exactly where their money goes.
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-[#FCF2FF] px-4 py-4">
-          <p className="text-body-small text-[#474648]">
-            <span className="text-body-caption mb-2 flex gap-[10px] font-medium text-primary-color-100">
-              <Image
-                src="/images/icons/price.svg"
-                alt=""
-                width={12}
-                height={12}
-              />
-              Shipping
-            </span>
-            Shipping costs are paid by the buyer unless you chose collection
-            only in item details.
-          </p>
-        </div>
 
         <div className="mt-6">
           <SocialPostingToggles

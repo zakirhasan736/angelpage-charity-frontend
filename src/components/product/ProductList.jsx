@@ -48,6 +48,7 @@ const ProductList = ({ products, isLoggedIn }) => {
                 sellAreas={product.sellAreas || []}
                 checkoutMode={product.checkoutMode}
                 affiliateUrl={product.affiliateUrl}
+                affiliateStoreName={product.affiliateStoreName}
                 ebayAffiliateUrl={product.ebayAffiliateUrl}
                 ebayItemId={product.ebayItemId}
                 location={location}
