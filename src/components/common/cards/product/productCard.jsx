@@ -47,6 +47,7 @@ const ProductCard = ({
   sellAreas = [],
   checkoutMode,
   affiliateUrl,
+  affiliateStoreName,
   ebayAffiliateUrl,
   ebayItemId,
   isDemo = false,
@@ -58,6 +59,7 @@ const ProductCard = ({
   const partner = affiliatePartner({
     checkoutMode,
     affiliateUrl,
+    affiliateStoreName,
     ebayAffiliateUrl,
     ebayItemId,
   });

@@ -7,6 +7,7 @@ import { useSession } from 'next-auth/react';
 import DetailsForm from './forms/DetailsForm';
 import PhotosForm from './forms/PhotosForm';
 import PriceForm from './forms/PriceForm';
+import SellingModePicker, { type SellingMode } from './SellingModePicker';
 import TabNavigation from './navigation/TabNavigation';
 import ConfirmationModal from './forms/popupModal';
 import {
@@ -84,6 +85,9 @@ interface SellItemFormData {
     'uk_shipping' | 'personal_delivery' | 'self_collect' | 'local_only';
   sellAreas: string[];
   socialPosting: SocialPostingPrefs;
+  sellingMode: SellingMode;
+  affiliateUrl: string;
+  storeName: string;
   stepCompletion: {
     details: boolean;
     photos: boolean;
@@ -154,6 +158,9 @@ const SellAnItem: React.FC = () => {
     fulfillmentType: 'uk_shipping',
     sellAreas: [],
     socialPosting: defaultSocialPostingPrefs(),
+    sellingMode: 'direct',
+    affiliateUrl: '',
+    storeName: '',
     stepCompletion: { details: false, photos: false, price: false },
   };
 
@@ -222,6 +229,12 @@ const SellAnItem: React.FC = () => {
             ...(product.socialPosting || defaultSocialPostingPrefs()),
             crossPost: product.crossPost || {},
           },
+          sellingMode:
+            product.checkoutMode === 'affiliate_redirect' && !product.ebayItemId
+              ? 'link'
+              : 'direct',
+          affiliateUrl: product.affiliateUrl || '',
+          storeName: product.affiliateStoreName || '',
           stepCompletion: {
             details: true,
             photos: mappedImages.length > 0,
@@ -304,6 +317,20 @@ const SellAnItem: React.FC = () => {
     );
     uploadForm.append('fulfillmentType', data.fulfillmentType || 'uk_shipping');
     uploadForm.append('sellAreas', JSON.stringify(data.sellAreas || []));
+    uploadForm.append('sellingMode', data.sellingMode || 'direct');
+    if (data.sellingMode === 'link') {
+      uploadForm.append('affiliateUrl', data.affiliateUrl.trim());
+      uploadForm.append('storeName', data.storeName.trim());
+    }
+  };
+
+  const updateSellingMode = (
+    next: Partial<
+      Pick<SellItemFormData, 'sellingMode' | 'affiliateUrl' | 'storeName'>
+    >
+  ) => {
+    formDataRef.current = { ...formDataRef.current, ...next };
+    bumpFormVersion(v => v + 1);
   };
 
   const buildEditPayload = (finalData: SellItemFormData, status?: string) => {
@@ -333,6 +360,11 @@ const SellAnItem: React.FC = () => {
           '',
       },
       crossPost: finalData.socialPosting.crossPost || {},
+      sellingMode: finalData.sellingMode || 'direct',
+      affiliateUrl:
+        finalData.sellingMode === 'link' ? finalData.affiliateUrl.trim() : '',
+      storeName:
+        finalData.sellingMode === 'link' ? finalData.storeName.trim() : '',
     };
     if (status) payload.status = status;
     if (session?.user?.role === 'USER' && finalData.charityId) {
@@ -423,8 +455,21 @@ const SellAnItem: React.FC = () => {
       formData.append('selectedCharityId', finalData.charityId || '');
       appendListingMeta(formData, finalData);
       formData.append('status', 'DRAFT'); // Save as draft
-      // Charity handling for USER role
-      if (session.user.role === 'USER' && !finalData.charityId) {
+      if (
+        finalData.sellingMode === 'link' &&
+        !/^https?:\/\/\S+\.\S+/i.test(finalData.affiliateUrl.trim())
+      ) {
+        ToastService.error(
+          'Add the full link to this item in your store (https://…).'
+        );
+        return;
+      }
+      // Charity handling for USER role (link listings don't need one)
+      if (
+        session.user.role === 'USER' &&
+        !finalData.charityId &&
+        finalData.sellingMode !== 'link'
+      ) {
         ToastService.error('You must select a charity to save the product.');
         return;
       }
@@ -510,7 +555,7 @@ const SellAnItem: React.FC = () => {
         ToastService.error('You must select a charity to save the product.');
         return;
       }
-      if (session.user.role === 'USER') {
+      if (session.user.role === 'USER' && finalData.charityId) {
         formData.append('charity', finalData.charityId);
       }
 
@@ -651,46 +696,57 @@ const SellAnItem: React.FC = () => {
             )}
           </div>
         </div>
-        <div className="col-span-8 rounded-3xl border border-[#E6E3E7] bg-white p-6 sm:col-span-full sm:p-5">
-          {activeTab === 'details' && (
-            <DetailsForm
-              setActiveTab={setActiveTab}
-              onSubmit={updateDetails}
-              formData={formDataRef.current}
-              hideCharitySelection={userRole === 'CHARITY'}
-              onSaveAsDraft={saveDraft}
-              onAiApplied={applyAiToDetails}
-            />
-          )}
-          {activeTab === 'photos' && (
-            <PhotosForm
-              setActiveTab={setActiveTab}
-              onSubmit={updateImages}
-              images={formDataRef.current.images}
-              videos={formDataRef.current.videos}
-              onVideosChange={updateVideos}
-              onBack={() => handleBack('photos')}
-              onSaveAsDraft={saveDraft}
-              onAiDetailsApplied={applyAiToDetails}
-              onGoToDetails={() => setActiveTab('details')}
-              isEditMode={isEditMode}
-            />
-          )}
-          {activeTab === 'price' && (
-            <PriceForm
-              isSubmitting={isSubmitting}
-              setActiveTab={setActiveTab}
-              onSubmit={updatePrice}
-              onBack={() => handleBack('price')}
-              onFinish={handleFinalSubmit}
-              formData={formDataRef.current}
-              onSaveAsDraft={saveDraft}
-              socialPosting={formDataRef.current.socialPosting}
-              onSocialPostingChange={updateSocialPosting}
-              listingVideoUrl={formDataRef.current.videos?.[0]?.src || ''}
-              isEditMode={isEditMode}
-            />
-          )}
+        <div className="col-span-8 space-y-5 sm:col-span-full">
+          <SellingModePicker
+            mode={formDataRef.current.sellingMode}
+            affiliateUrl={formDataRef.current.affiliateUrl}
+            storeName={formDataRef.current.storeName}
+            onChange={updateSellingMode}
+          />
+          <div className="rounded-3xl border border-[#E6E3E7] bg-white p-6 sm:p-5">
+            {activeTab === 'details' && (
+              <DetailsForm
+                setActiveTab={setActiveTab}
+                onSubmit={updateDetails}
+                formData={formDataRef.current}
+                hideCharitySelection={userRole === 'CHARITY'}
+                sellingMode={formDataRef.current.sellingMode}
+                onSaveAsDraft={saveDraft}
+                onAiApplied={applyAiToDetails}
+              />
+            )}
+            {activeTab === 'photos' && (
+              <PhotosForm
+                setActiveTab={setActiveTab}
+                onSubmit={updateImages}
+                images={formDataRef.current.images}
+                videos={formDataRef.current.videos}
+                onVideosChange={updateVideos}
+                onBack={() => handleBack('photos')}
+                onSaveAsDraft={saveDraft}
+                onAiDetailsApplied={applyAiToDetails}
+                onGoToDetails={() => setActiveTab('details')}
+                isEditMode={isEditMode}
+              />
+            )}
+            {activeTab === 'price' && (
+              <PriceForm
+                isSubmitting={isSubmitting}
+                setActiveTab={setActiveTab}
+                onSubmit={updatePrice}
+                onBack={() => handleBack('price')}
+                onFinish={handleFinalSubmit}
+                formData={formDataRef.current}
+                onSaveAsDraft={saveDraft}
+                socialPosting={formDataRef.current.socialPosting}
+                onSocialPostingChange={updateSocialPosting}
+                listingVideoUrl={formDataRef.current.videos?.[0]?.src || ''}
+                isEditMode={isEditMode}
+                sellingMode={formDataRef.current.sellingMode}
+                storeName={formDataRef.current.storeName}
+              />
+            )}
+          </div>
         </div>
       </div>
 

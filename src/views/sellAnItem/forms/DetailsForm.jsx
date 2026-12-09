@@ -22,7 +22,10 @@ const DetailsForm = ({
   onSaveAsDraft,
   hideCharitySelection = false,
   onAiApplied,
+  sellingMode = 'direct',
 }) => {
+  // link listings are bought on the seller's own store: no shipping here, charity optional
+  const isLink = sellingMode === 'link';
   const [unit, setUnit] = useState('in');
   const { data: session } = useSession() || {};
   const [categories, setCategories] = useState(categoriesData.categories);
@@ -76,8 +79,8 @@ const DetailsForm = ({
       : formData.sellAreas || ''
   );
 
-  const needsPackageInfo = fulfillmentType === 'uk_shipping';
-  const needsAreas = fulfillmentType === 'local_only';
+  const needsPackageInfo = !isLink && fulfillmentType === 'uk_shipping';
+  const needsAreas = !isLink && fulfillmentType === 'local_only';
 
   const applyListingAi = data => {
     const title = data.suggestedTitle || data.title;
@@ -169,7 +172,7 @@ const DetailsForm = ({
   const handleSubmit = e => {
     e.preventDefault();
     if (
-      (!hideCharitySelection && (!charityId || !charityName)) ||
+      (!hideCharitySelection && !isLink && (!charityId || !charityName)) ||
       !itemTitle ||
       selectedCategory === 'Select' ||
       !condition
@@ -348,7 +351,9 @@ const DetailsForm = ({
     <>
       <p className="font-primary text-3xl text-[#0B0112]">Item details</p>
       <p className="mb-5 mt-2 text-sm leading-6 text-[#5C5560]">
-        Tell buyers what you are listing and which charity the sale supports.
+        {isLink
+          ? 'Tell shoppers what the item is. They buy it on your store.'
+          : 'Tell buyers what you are listing and which charity the sale supports.'}
       </p>
       {PLATFORM_LISTING_POLICY.tangibleProductsOnly && (
         <p className="body-small mb-4 rounded-2xl bg-[#FCF2FF] px-4 py-3 text-[#5C5560]">
@@ -361,7 +366,9 @@ const DetailsForm = ({
         <div className="relative">
           {!hideCharitySelection && (
             <Input
-              label="Choose Charity"
+              label={
+                isLink ? 'Charity you support (optional)' : 'Choose Charity'
+              }
               name="charity"
               value={charityName}
               onChange={handleCharityInputChange}
@@ -545,13 +552,15 @@ const DetailsForm = ({
             />
           </>
         )}
-        {/* Fulfillment / delivery */}
-        <FulfillmentSelector
-          value={fulfillmentType}
-          sellAreas={sellAreas}
-          onChange={setFulfillmentType}
-          onSellAreasChange={setSellAreas}
-        />
+        {/* Fulfillment / delivery (only for items sold on Angelpage) */}
+        {!isLink && (
+          <FulfillmentSelector
+            value={fulfillmentType}
+            sellAreas={sellAreas}
+            onChange={setFulfillmentType}
+            onSellAreasChange={setSellAreas}
+          />
+        )}
 
         {needsPackageInfo && (
           <>
