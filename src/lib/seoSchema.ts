@@ -16,12 +16,22 @@ export const SITE_FAQS: FaqItem[] = [
   {
     question: 'What is Angelpage?',
     answer:
-      'Angelpage is a charity marketplace. People buy and sell pre-loved goods, and the seller chooses how much of the sale goes to a charity. The shop started in the United States and also sells in Canada and the United Kingdom.',
+      'Angelpage is an online shop and price-comparison marketplace for fashion, bags, homeware and electronics. It brings together partner stores (Amazon, eBay and others), independent sellers and charity shops, shows who sells each item, and highlights deals. Items sold on Angelpage support a charity.',
   },
   {
     question: 'Where does Angelpage sell?',
     answer:
-      'Angelpage sells in the United States, Canada, and the United Kingdom. The marketplace started in the United States.',
+      'Angelpage has three regional shops: the United States (US dollars), the United Kingdom (pounds) and Canada (Canadian dollars). Each region shows its own products and prices; shoppers in other countries see the US shop.',
+  },
+  {
+    question: 'Do I buy on Angelpage or on Amazon and eBay?',
+    answer:
+      'Both, and every item says which. Items sold on Angelpage go in your basket and use secure Angelpage checkout. Partner items have a “Buy on Amazon”, “Buy on eBay” or store button that opens that store, where you pay and their delivery and returns apply. Angelpage may earn a commission at no extra cost.',
+  },
+  {
+    question: 'How do deals and price alerts work?',
+    answer:
+      'Deals show the previous or list price and the percentage off. On any product page, tap “Alert me on a price drop” to be notified in Angelpage and on your phone when the price falls or the item is back in stock.',
   },
   {
     question: 'How does a purchase support a charity?',
@@ -36,7 +46,7 @@ export const SITE_FAQS: FaqItem[] = [
   {
     question: 'Which currency is used at checkout?',
     answer:
-      'Checkout uses US dollars in the United States, Canadian dollars in Canada, and pounds in the United Kingdom. The listed amount stays the same number in the local currency.',
+      'Prices and checkout use US dollars in the United States, pounds in the United Kingdom and Canadian dollars in Canada. Each regional shop lists items priced in its own currency.',
   },
   {
     question: 'How do I change my cookie choices?',
@@ -54,6 +64,7 @@ export const HOME_FAQS = SITE_FAQS.slice(0, 4);
 
 export const SITE_SECTIONS: Crumb[] = [
   { name: 'Shop', path: '/product' },
+  { name: 'Deals', path: '/deals' },
   { name: 'How it works', path: '/how-it-works' },
   { name: 'Events', path: '/events' },
   { name: 'Reels', path: '/reels' },
@@ -64,7 +75,12 @@ export const SITE_SECTIONS: Crumb[] = [
   { name: 'Contact', path: '/contact' },
 ];
 
-export function shopCrumbs(category?: string, subcategory?: string, categoryName?: string, subcategoryName?: string): Crumb[] {
+export function shopCrumbs(
+  category?: string,
+  subcategory?: string,
+  categoryName?: string,
+  subcategoryName?: string
+): Crumb[] {
   const crumbs: Crumb[] = [
     { name: 'Home', path: '/' },
     { name: 'Shop', path: '/product' },
@@ -72,11 +88,17 @@ export function shopCrumbs(category?: string, subcategory?: string, categoryName
   if (!category) return crumbs;
 
   const cat = categoriesData.categories.find(item => item.id === category);
-  crumbs.push({ name: categoryName || cat?.name || category, path: shopHref(category) });
+  crumbs.push({
+    name: categoryName || cat?.name || category,
+    path: shopHref(category),
+  });
 
   if (subcategory) {
     const sub = cat?.subCategories.find(item => item.id === subcategory);
-    crumbs.push({ name: subcategoryName || sub?.name || subcategory, path: shopHref(category, subcategory) });
+    crumbs.push({
+      name: subcategoryName || sub?.name || subcategory,
+      path: shopHref(category, subcategory),
+    });
   }
   return crumbs;
 }

@@ -62,11 +62,25 @@ const num = (v: unknown) => {
   return Number.isFinite(n) ? n : 0;
 };
 
+function matchesQuery(p: ShopItem, q: string) {
+  if (!q) return true;
+  const hay = [p.name, p.brand, p.category, p.subcategory]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every(w => hay.includes(w.replace(/s$/, '')));
+}
+
 function applyFilters(
   list: ShopItem[],
   f: ShopFilterState,
   sort: string,
-  source: SourceKey = ''
+  source: SourceKey = '',
+  q = ''
 ) {
   const min = f.priceMin === '' ? -Infinity : num(f.priceMin);
   const max = f.priceMax === '' ? Infinity : num(f.priceMax);
@@ -80,7 +94,8 @@ function applyFilters(
         f.delivery.includes(deliveryGroup(p.fulfillmentType))) &&
       num(p.price) >= min &&
       num(p.price) <= max &&
-      matchesSource(p, source)
+      matchesSource(p, source) &&
+      matchesQuery(p, q)
   );
   if (sort === 'price-asc') out.sort((a, b) => num(a.price) - num(b.price));
   else if (sort === 'price-desc')
@@ -315,6 +330,13 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
     if (searchParams?.get('deals')) return 'deals';
     return (o as SourceKey) || '';
   });
+  const [query, setQuery] = useState(() =>
+    (searchParams?.get('q') || '').slice(0, 80)
+  );
+  useEffect(
+    () => setQuery((searchParams?.get('q') || '').slice(0, 80)),
+    [searchParams]
+  );
   const [sort, setSort] = useState(() =>
     searchParams?.get('deals') ? 'discount' : ''
   );
@@ -335,8 +357,8 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
   useEffect(() => setVisible(PAGE_STEP), [filters, sort, where]);
 
   const results = useMemo(
-    () => applyFilters(products, filters, sort, where),
-    [products, filters, sort, where]
+    () => applyFilters(products, filters, sort, where, query),
+    [products, filters, sort, where, query]
   );
   const chips = activeChips(filters);
   const shown = results.slice(0, visible);
@@ -417,6 +439,21 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
               </Link>
             ))}
           </nav>
+        </div>
+      ) : null}
+
+      {query ? (
+        <div className="custom-container mt-4">
+          <p className="flex flex-wrap items-center gap-2 text-[15px] text-[#4A4452]">
+            Results for <strong className="text-[#0B0112]">“{query}”</strong>
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="flex h-8 items-center gap-1 rounded-full bg-[#F2E8F8] px-3 text-[13px] font-medium text-[#3B055C]"
+            >
+              Clear <X className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          </p>
         </div>
       ) : null}
 

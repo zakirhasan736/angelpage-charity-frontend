@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import axios from 'axios';
+import { readCountryCode } from '@/lib/marketPreference';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { smartProductSearch, searchProductsByImage } from '@/lib/aiApi';
@@ -45,7 +46,12 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
   const lastFileRef = useRef<File | null>(null);
 
   const mapAiProducts = (
-    products: Array<{ _id: string; slug?: string; name: string; brand?: string }>,
+    products: Array<{
+      _id: string;
+      slug?: string;
+      name: string;
+      brand?: string;
+    }>
   ) =>
     products.map(item => ({
       id: item.slug || item._id,
@@ -66,10 +72,14 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
       const api = process.env.NEXT_PUBLIC_API_URL;
       const [legacyRes, productRes, aiRes] = await Promise.allSettled([
         axios.get(`${api}/search/suggestions`, {
-          params: { query: searchTerm },
+          params: { query: searchTerm, market: readCountryCode() || 'US' },
         }),
         axios.get(`${api}/products/search-suggest`, {
-          params: { q: searchTerm, limit: 6 },
+          params: {
+            q: searchTerm,
+            limit: 6,
+            market: readCountryCode() || 'US',
+          },
         }),
         smartProductSearch(searchTerm),
       ]);
@@ -87,7 +97,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
               storefrontId: item.storefrontId,
               brand: item.brand,
               charityId: item.charityId,
-            })),
+            }))
           );
         }
       }
@@ -96,13 +106,18 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
         const products = productRes.value.data?.suggestions || [];
         mapped.push(
           ...products.map(
-            (item: { _id: string; slug?: string; name: string; brand?: string }) => ({
+            (item: {
+              _id: string;
+              slug?: string;
+              name: string;
+              brand?: string;
+            }) => ({
               id: item.slug || item._id,
               name: item.name,
               type: 'Product' as const,
               brand: item.brand,
-            }),
-          ),
+            })
+          )
         );
       }
 
@@ -114,11 +129,11 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
       }
 
       const unique = Array.from(
-        new Map(mapped.map(s => [`${s.type}-${s.id}`, s])).values(),
+        new Map(mapped.map(s => [`${s.type}-${s.id}`, s])).values()
       );
 
       setSuggestions(
-        unique.sort((a, b) => a.name.localeCompare(b.name)).slice(0, 10),
+        unique.sort((a, b) => a.name.localeCompare(b.name)).slice(0, 10)
       );
     } catch (error) {
       console.error('Error fetching suggestions:', error);
@@ -162,7 +177,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
       setAiIntent(
         result.analysis
           ? `Visual match: ${result.analysis.category || 'product'}`
-          : '',
+          : ''
       );
       setSuggestions(mapped);
 
@@ -174,7 +189,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
               analysis: result.analysis,
               products,
             }
-          : null,
+          : null
       );
     } catch (err) {
       const raw =
@@ -194,7 +209,7 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
               phase: 'error',
               error: message,
             }
-          : null,
+          : null
       );
     }
   };
@@ -221,9 +236,8 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
       suggestion.type === 'Category' ||
       suggestion.type === 'Subcategory'
     ) {
-      router.push(
-        `/products/listing?${suggestion.type.toLowerCase()}=${suggestion.name}`,
-      );
+      // the old /products/listing route no longer exists: search the shop instead
+      router.push(`/product?q=${encodeURIComponent(suggestion.name)}`);
     } else if (suggestion.type === 'Charity') {
       router.push(`/charity/store/${suggestion.storefrontId}`);
     }
@@ -236,9 +250,19 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
   return (
     <>
       <div
-        className={`global-search-bar relative w-full ${className?.includes("w-full") ? "" : "max-w-[300px]"} ${className}`}
+        className={`global-search-bar relative w-full ${className?.includes('w-full') ? '' : 'max-w-[300px]'} ${className}`}
       >
-        <form className="global-search-form w-full" onSubmit={e => e.preventDefault()}>
+        <form
+          className="global-search-form w-full"
+          role="search"
+          onSubmit={e => {
+            e.preventDefault();
+            const t = query.trim();
+            if (!t) return;
+            setSuggestions([]);
+            router.push(`/product?q=${encodeURIComponent(t)}`);
+          }}
+        >
           <div className="global-search-group-field relative w-full">
             <input
               id="searchid1"
@@ -300,7 +324,9 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
                   className="suggestion-item flex cursor-pointer flex-col border-b border-mono-20/50 px-3 py-2.5 text-sm text-gray-700 last:border-0 hover:bg-[#FCF2FF]/60"
                   onClick={() => handleSuggestionClick(suggestion)}
                 >
-                  <span className="body-bold text-mono-100">{suggestion.name}</span>
+                  <span className="body-bold text-mono-100">
+                    {suggestion.name}
+                  </span>
                   <span className="caption-bold text-mono-70">
                     {suggestion.type}
                     {suggestion.brand ? ` · ${suggestion.brand}` : ''}
@@ -326,7 +352,8 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({ className }) => {
         onRetry={() => {
           const file = lastFileRef.current;
           if (file) {
-            if (imageModal?.previewUrl) URL.revokeObjectURL(imageModal.previewUrl);
+            if (imageModal?.previewUrl)
+              URL.revokeObjectURL(imageModal.previewUrl);
             runImageSearch(file);
           } else {
             openImageScanner();

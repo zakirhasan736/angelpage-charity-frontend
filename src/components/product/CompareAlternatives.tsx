@@ -1,5 +1,6 @@
 'use client';
 
+import { formatPrice } from '@/lib/price';
 import React, { useMemo } from 'react';
 import Link from 'next/link';
 import Image from '@/components/common/SafeImage';
@@ -14,10 +15,7 @@ import { openShopAssistant } from '@/components/assistant/openShopAssistant';
 
 type P = Record<string, any>;
 
-const money = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
-    n || 0
-  );
+const money = (n: number, currency?: string | null) => formatPrice(n, currency);
 
 /**
  * "Compare similar": this item against the cheapest similar items from any
@@ -72,7 +70,7 @@ export default function CompareAlternatives({ product }: { product: P }) {
                   />
                   A similar item is{' '}
                   <strong className="text-[#0F7A4F]">
-                    {money(save)} cheaper
+                    {money(save, product.currency)} cheaper
                   </strong>
                   .
                 </>
@@ -155,11 +153,11 @@ export default function CompareAlternatives({ product }: { product: P }) {
                       <span
                         className={`font-semibold ${d ? 'text-[#C8102E]' : 'text-[#0B0112]'}`}
                       >
-                        {money(Number(r.price))}
+                        {money(Number(r.price), r.currency)}
                       </span>
                       {d ? (
                         <s className="ml-1.5 text-[12px] text-[#8A888C]">
-                          {money(d.wasPrice)}
+                          {money(d.wasPrice, r.currency)}
                         </s>
                       ) : null}
                       {best ? (

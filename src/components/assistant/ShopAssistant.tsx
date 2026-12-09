@@ -1,5 +1,6 @@
 'use client';
 
+import { formatPrice } from '@/lib/price';
 import React, {
   useCallback,
   useEffect,
@@ -41,6 +42,7 @@ type CompareRow = {
   name: string;
   image?: string | null;
   price: number;
+  currency?: string;
   wasPrice?: number | null;
   percentOff?: number;
   condition?: string;
@@ -65,10 +67,7 @@ type Msg = {
 };
 
 const STORE_KEY = 'ap-assistant-v1';
-const money = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
-    n || 0
-  );
+const money = (n: number, currency?: string | null) => formatPrice(n, currency);
 
 const HIDDEN =
   /^\/(admin|auth|reels|messaging|charity\/account|user\/account|charity\/complete-registrations)/;
@@ -145,10 +144,12 @@ function ProductMini({ p }: { p: P }) {
           <span
             className={`text-[14px] font-bold ${d ? 'text-[#C8102E]' : 'text-[#0B0112]'}`}
           >
-            {money(Number(p.price))}
+            {money(Number(p.price), p.currency)}
           </span>
           {d ? (
-            <s className="text-[11px] text-[#8A888C]">{money(d.wasPrice)}</s>
+            <s className="text-[11px] text-[#8A888C]">
+              {money(d.wasPrice, p.currency)}
+            </s>
           ) : null}
         </p>
         <Link
@@ -194,7 +195,9 @@ function CompareTable({ c }: { c: NonNullable<Msg['comparison']> }) {
                 ) : null}
               </td>
               <td className="border-t border-[#F0ECF2] px-2 py-2 whitespace-nowrap">
-                <span className="font-semibold">{money(r.price)}</span>
+                <span className="font-semibold">
+                  {money(r.price, r.currency)}
+                </span>
                 {c.picks?.lowestPrice === r.id ? (
                   <span className="ml-1 rounded-full bg-[#E8F6EF] px-1.5 text-[10px] font-semibold text-[#0F5132]">
                     Lowest

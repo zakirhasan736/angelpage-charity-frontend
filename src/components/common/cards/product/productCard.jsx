@@ -24,11 +24,7 @@ import { affiliatePartner, affiliateLinkProps } from '@/lib/affiliate';
 import { productDeal, productOrigin } from '@/lib/productOrigin';
 import OriginBadge from '@/components/common/origin/OriginBadge';
 
-const formatMoney = (amount, locale) =>
-  new Intl.NumberFormat(locale === 'fr' ? 'fr-CA' : 'en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount || 0);
+import { formatPrice } from '@/lib/price';
 
 const fulfillmentKey = type => {
   if (type === 'personal_delivery') return 'card.personal';
@@ -65,6 +61,7 @@ const ProductCard = ({
   priceDroppedAt,
   seller,
   charity,
+  currency,
   isDemo = false,
 }) => {
   const dispatch = useDispatch();
@@ -89,6 +86,7 @@ const ProductCard = ({
     seller,
     charity,
   });
+  const formatMoney = (amount, lang) => formatPrice(amount, currency, lang);
   const deal = productDeal({
     deal: dealProp,
     price,

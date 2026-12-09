@@ -10,6 +10,7 @@ import {
   useGetProductAlertQuery,
 } from '@/store/api/angelpageApi';
 import { ToastService } from '@/components/elements/notifications/ToastService';
+import { currencySymbol, formatPrice } from '@/lib/price';
 
 /**
  * "Alert me": notify when this item gets cheaper (any drop, or at/below a
@@ -20,11 +21,13 @@ export default function PriceAlertButton({
   productId,
   price,
   productSlug,
+  currency,
   className = '',
 }: {
   productId: string;
   price: number;
   productSlug?: string;
+  currency?: string | null;
   className?: string;
 }) {
   const { status } = useSession() || {};
@@ -71,7 +74,7 @@ export default function PriceAlertButton({
       >
         <BellRing className="h-4 w-4" aria-hidden />
         {data?.targetPrice
-          ? `Watching for $${Number(data.targetPrice).toFixed(2)} or less`
+          ? `Watching for ${formatPrice(data.targetPrice, currency)} or less`
           : 'Watching for price drops'}
         <BellOff className="h-3.5 w-3.5 opacity-60" aria-hidden />
       </button>
@@ -127,7 +130,9 @@ export default function PriceAlertButton({
             }}
           >
             <label className="flex h-10 flex-1 items-center gap-1 rounded-full px-3 ring-1 ring-[#E2DDE5] focus-within:ring-[#611192]">
-              <span className="text-[13px] text-[#8A888C]">$</span>
+              <span className="text-[13px] text-[#8A888C]">
+                {currencySymbol(currency)}
+              </span>
               <input
                 inputMode="decimal"
                 value={target}

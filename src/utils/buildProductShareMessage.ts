@@ -17,6 +17,23 @@ export type ProductShareDetails = {
   size?: string;
   category?: string;
   imageUrl?: string;
+  /** USD / GBP / CAD: the product's own currency */
+  currency?: string;
+  /** partner store name (Amazon, eBay…) for items bought on another site */
+  partnerName?: string;
+};
+
+const CUR_LOCALE: Record<string, string> = {
+  USD: 'en-US',
+  GBP: 'en-GB',
+  CAD: 'en-CA',
+};
+const money = (n: number, currency = 'USD') => {
+  const cur = CUR_LOCALE[currency] ? currency : 'USD';
+  return new Intl.NumberFormat(CUR_LOCALE[cur], {
+    style: 'currency',
+    currency: cur,
+  }).format(Number(n) || 0);
 };
 
 export type SharePayload = {
@@ -78,10 +95,12 @@ const resolveCharityLine = (details: ProductShareDetails) => {
   const profit = details.charityProfit ?? split.charityProfit;
   const pct = split.charitySharePercent;
 
+  // partner-store items: no charity claim (Amazon and others don't allow it)
+  if (details.partnerName || !profit) return null;
   if (split.sellerSharePercent === 0) {
-    return `${pct}% (£${profit.toFixed(2)}) supports ${charityName}.`;
+    return `${pct}% (${money(profit, details.currency)}) supports ${charityName}.`;
   }
-  return `£${profit.toFixed(2)} (${pct}%) to ${charityName} · seller keeps ${split.sellerSharePercent}%.`;
+  return `${money(profit, details.currency)} (${pct}%) to ${charityName} · seller keeps ${split.sellerSharePercent}%.`;
 };
 
 export const buildOgDescription = (details: ProductShareDetails) => {
@@ -89,7 +108,9 @@ export const buildOgDescription = (details: ProductShareDetails) => {
   const description = details.description?.trim();
 
   const parts = [
-    `£${details.price} on Angelpage.`,
+    details.partnerName
+      ? `${money(details.price, details.currency)} at ${details.partnerName}, compared on Angelpage.`
+      : `${money(details.price, details.currency)} on Angelpage.`,
     features.length ? features.join(' · ') : null,
     description ? truncate(description, 160) : null,
     resolveCharityLine(details),
@@ -115,7 +136,9 @@ export const buildSharePayload = (
 
   const lines = [
     `✨ ${details.name}`,
-    `£${details.price} on Angelpage — pre-loved fashion that gives back.`,
+    details.partnerName
+      ? `${money(details.price, details.currency)} at ${details.partnerName}, found on Angelpage.`
+      : `${money(details.price, details.currency)} on Angelpage.`,
     features.length ? '' : null,
     features.length ? 'Key features:' : null,
     ...features.map(feature => `• ${feature}`),
@@ -123,7 +146,7 @@ export const buildSharePayload = (
     description ? 'About this item:' : null,
     description ? truncate(description, 280) : null,
     '',
-    `💜 ${charityLine}`,
+    charityLine ? `💜 ${charityLine}` : null,
     'Shop consciously on Angelpage.',
     '',
     '🔗 View listing:',
@@ -133,10 +156,12 @@ export const buildSharePayload = (
   const fullMessage = lines.join('\n');
   const shortMessage = truncate(
     [
-      `✨ ${details.name} — £${details.price} on Angelpage.`,
+      `✨ ${details.name} — ${money(details.price, details.currency)}${details.partnerName ? ` at ${details.partnerName}` : ''} on Angelpage.`,
       features.slice(0, 3).join(' · '),
       description ? truncate(description, 100) : null,
-      `💜 £${profit.toFixed(2)} to ${charityName}.`,
+      details.partnerName || !profit
+        ? null
+        : `💜 ${money(profit, details.currency)} to ${charityName}.`,
       url,
     ]
       .filter(Boolean)

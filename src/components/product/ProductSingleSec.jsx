@@ -30,7 +30,7 @@ import {
   getFulfillmentSpecLabel,
 } from '@/lib/profitSplit';
 import { formatProductLocation } from '@/lib/productLocation';
-import { formatMarketMoney } from '@/lib/marketPreference';
+import { formatPrice } from '@/lib/price';
 import { useLocale } from '@/i18n/LocaleProvider';
 import MessageButton from '@/app/messaging/chat/startChat';
 import {
@@ -170,7 +170,9 @@ const ProductSinglepage = ({
     product.selectedCharityName ||
     product.selectCharityName ||
     '';
-  const money = amount => formatMarketMoney(Number(amount) || 0, locale);
+  // the product's own currency (UK items in £, Canadian in CA$), else the shopper's
+  const money = amount =>
+    formatPrice(Number(amount) || 0, product.currency, locale);
   const specs = [
     ['Condition', product.condition],
     ['Brand', product.brand],
@@ -619,6 +621,7 @@ const ProductSinglepage = ({
                   productId={String(resolvedProductId)}
                   price={priceNum}
                   productSlug={product.slug}
+                  currency={product.currency}
                   className="mt-4"
                 />
               ) : null}

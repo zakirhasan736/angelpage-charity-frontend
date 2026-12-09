@@ -52,6 +52,7 @@ const ProductList = ({ products, isLoggedIn }) => {
                 ebayAffiliateUrl={product.ebayAffiliateUrl}
                 ebayItemId={product.ebayItemId}
                 origin={product.origin}
+                currency={product.currency}
                 deal={product.deal}
                 compareAtPrice={product.compareAtPrice}
                 previousPrice={product.previousPrice}

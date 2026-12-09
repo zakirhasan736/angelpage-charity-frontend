@@ -10,48 +10,161 @@
  */
 import { categoriesData } from '@/libs/categoriesData';
 
-export const BRAND_KEYWORDS = ['Angelpage', 'Angelpage charity marketplace', 'angelpage.shop'];
+export const BRAND_KEYWORDS = ['Angelpage', 'Angelpage shop', 'angelpage.shop'];
 
-/** Head terms the whole site competes for. */
+/** Head terms the whole site competes for: shopping and deals first, giving back second. */
 export const CORE_KEYWORDS = [
-  'charity marketplace',
+  'compare prices online',
+  'best deals today',
+  'price drop alerts',
+  'online shopping deals',
+  'Amazon and eBay deals',
+  'secondhand designer bags',
+  'pre-loved clothes online',
+  'refurbished electronics deals',
+  'shop online and support charity',
   'online charity shop',
-  'shop for charity',
-  'sell for charity',
-  'donate items to charity',
-  'secondhand clothes online',
-  'pre-loved clothes',
-  'online thrift store',
-  'sustainable shopping',
-  'second hand designer',
 ];
 
 export const TOPIC_KEYWORDS = {
-  home: [...CORE_KEYWORDS, 'buy secondhand support charity', 'charity shop USA', 'charity shop UK', 'charity shop Canada'],
-  shop: ['shop pre-loved', 'secondhand marketplace', 'thrift online', 'charity shop online', 'pre-loved fashion', 'used homeware', 'refurbished electronics'],
-  sell: ['sell clothes for charity', 'sell items to support charity', 'declutter for charity', 'donate and sell online', 'charity selling platform'],
-  charities: ['find a charity', 'verified charities', 'charity storefront', 'support local charity', 'charity shop near me', 'online fundraising for charities'],
-  events: ['charity appeal', 'charity fundraiser online', 'donate to charity appeal', 'community vote charity', 'charity live stream', 'charity events'],
-  blog: ['charity shopping tips', 'how to declutter', 'sustainable fashion guide', 'charity news', 'selling online for charity shops'],
-  howItWorks: ['how charity marketplace works', 'choose charity split', 'where your money goes charity', 'buyer protection charity shop'],
-  about: ['about Angelpage', 'charity marketplace mission', 'social enterprise marketplace'],
-  faq: ['Angelpage FAQ', 'charity marketplace questions', 'how donations work'],
+  home: [
+    ...CORE_KEYWORDS,
+    'AI shopping assistant',
+    'deals USA',
+    'deals UK',
+    'deals Canada',
+    'gift ideas',
+  ],
+  shop: [
+    'shop fashion online',
+    'compare prices',
+    'new and pre-loved',
+    'secondhand marketplace',
+    'designer bags for less',
+    'cheap headphones',
+    'refurbished electronics',
+    'homeware deals',
+  ],
+  deals: [
+    "today's best deals",
+    'price drops',
+    'Amazon deals today',
+    'eBay deals',
+    'Black Friday deals',
+    'Christmas gift deals',
+    'Eid sale',
+    'Diwali sale',
+    'discount fashion',
+  ],
+  sell: [
+    'sell clothes online',
+    'sell on Angelpage',
+    'link your online store',
+    'sell for charity',
+    'list items free',
+  ],
+  charities: [
+    'find a charity',
+    'charity shops online',
+    'charity storefront',
+    'support local charity',
+    'charity shop near me',
+  ],
+  events: [
+    'charity appeal',
+    'charity fundraiser online',
+    'community vote charity',
+    'charity live stream',
+    'charity events',
+  ],
+  blog: [
+    'shopping tips',
+    'how to find deals',
+    'sustainable fashion guide',
+    'gift guides',
+    'thrift tips',
+  ],
+  howItWorks: [
+    'how Angelpage works',
+    'buy on Angelpage or partner stores',
+    'where your money goes',
+    'buyer protection',
+  ],
+  about: [
+    'about Angelpage',
+    'shopping marketplace mission',
+    'social enterprise marketplace',
+  ],
+  faq: ['Angelpage FAQ', 'shipping and returns', 'price alerts help'],
   reels: ['charity impact stories', 'charity videos', 'impact reels'],
 } as const;
 
 /** Extra search phrasing per category (what people actually type). */
 const CATEGORY_TERMS: Record<string, { adjective: string; extra: string[] }> = {
-  women: { adjective: "women's", extra: ["secondhand women's clothing", "women's thrift clothes", "pre-loved womenswear"] },
-  men: { adjective: "men's", extra: ["secondhand men's clothing", "men's thrift clothes", 'pre-loved menswear'] },
-  children: { adjective: "children's", extra: ['secondhand kids clothes', "pre-loved children's clothing", 'kids thrift'] },
-  clothing: { adjective: '', extra: ['secondhand clothing', 'thrift clothing online', 'pre-loved clothes'] },
-  shoes: { adjective: '', extra: ['secondhand shoes', 'pre-loved trainers', 'used designer shoes'] },
-  bags: { adjective: '', extra: ['pre-loved handbags', 'secondhand designer bags', 'used luggage'] },
-  accessories: { adjective: '', extra: ['secondhand accessories', 'pre-loved sunglasses', 'vintage scarves'] },
-  jewellery: { adjective: '', extra: ['pre-loved jewelry', 'secondhand jewellery', 'vintage watches'] },
-  homeware: { adjective: '', extra: ['secondhand homeware', 'used furniture', 'pre-loved home decor'] },
-  books: { adjective: '', extra: ['secondhand books', 'used books online', 'charity shop books'] },
-  electronics: { adjective: '', extra: ['refurbished electronics', 'secondhand phones', 'used laptops'] },
+  women: {
+    adjective: "women's",
+    extra: [
+      "secondhand women's clothing",
+      "women's thrift clothes",
+      'pre-loved womenswear',
+    ],
+  },
+  men: {
+    adjective: "men's",
+    extra: [
+      "secondhand men's clothing",
+      "men's thrift clothes",
+      'pre-loved menswear',
+    ],
+  },
+  children: {
+    adjective: "children's",
+    extra: [
+      'secondhand kids clothes',
+      "pre-loved children's clothing",
+      'kids thrift',
+    ],
+  },
+  clothing: {
+    adjective: '',
+    extra: [
+      'secondhand clothing',
+      'thrift clothing online',
+      'pre-loved clothes',
+    ],
+  },
+  shoes: {
+    adjective: '',
+    extra: ['secondhand shoes', 'pre-loved trainers', 'used designer shoes'],
+  },
+  bags: {
+    adjective: '',
+    extra: ['pre-loved handbags', 'secondhand designer bags', 'used luggage'],
+  },
+  accessories: {
+    adjective: '',
+    extra: [
+      'secondhand accessories',
+      'pre-loved sunglasses',
+      'vintage scarves',
+    ],
+  },
+  jewellery: {
+    adjective: '',
+    extra: ['pre-loved jewelry', 'secondhand jewellery', 'vintage watches'],
+  },
+  homeware: {
+    adjective: '',
+    extra: ['secondhand homeware', 'used furniture', 'pre-loved home decor'],
+  },
+  books: {
+    adjective: '',
+    extra: ['secondhand books', 'used books online', 'charity shop books'],
+  },
+  electronics: {
+    adjective: '',
+    extra: ['refurbished electronics', 'secondhand phones', 'used laptops'],
+  },
 };
 
 /** How people name the top-level categories in search. */
@@ -69,10 +182,15 @@ const CATEGORY_TITLES: Record<string, string> = {
   electronics: 'Electronics and Phones',
 };
 
-export type CategoryInfo = { id: string; name: string; subCategories: { id: string; name: string }[] };
+export type CategoryInfo = {
+  id: string;
+  name: string;
+  subCategories: { id: string; name: string }[];
+};
 
 export function findCategory(id?: string): CategoryInfo | undefined {
-  return categoriesData.categories.find(c => c.id === id) as CategoryInfo | undefined;
+  return categoriesData.categories.find(c => c.id === id) as
+    CategoryInfo | undefined;
 }
 
 export function findSubcategory(categoryId?: string, subId?: string) {
@@ -92,12 +210,12 @@ export function categoryKeywords(categoryId: string, subId?: string): string[] {
   const sub = findSubcategory(categoryId, subId);
   const s = subject(categoryId, sub?.name);
   const list = [
+    `${s} deals`,
+    `cheap ${s}`,
     `pre-loved ${s}`,
     `secondhand ${s}`,
-    `second hand ${s}`,
-    `thrift ${s}`,
+    `${s} sale`,
     `${s} charity shop`,
-    `buy ${s} for charity`,
     ...(sub ? [] : CATEGORY_TERMS[categoryId]?.extra || []),
     cat?.name || categoryId,
     ...BRAND_KEYWORDS.slice(0, 1),
@@ -110,15 +228,19 @@ export function categoryCopy(categoryId: string, subId?: string) {
   const cat = findCategory(categoryId);
   const sub = findSubcategory(categoryId, subId);
   const s = subject(categoryId, sub?.name);
-  const Subject = s.replace(/(^|\s)\S/g, m => m.toUpperCase()).replace(/'S\b/g, "'s");
+  const Subject = s
+    .replace(/(^|\s)\S/g, m => m.toUpperCase())
+    .replace(/'S\b/g, "'s");
   const catTitle = CATEGORY_TITLES[categoryId] || cat?.name || Subject;
-  const title = sub ? `Pre-loved ${Subject}` : `Pre-loved ${catTitle}`;
-  const h1 = sub ? `Pre-loved ${s}` : `Pre-loved ${catTitle.toLowerCase()}`;
+  const title = sub
+    ? `${Subject}: Deals, New and Pre-loved`
+    : `${catTitle}: Deals, New and Pre-loved`;
+  const h1 = sub ? `${s.charAt(0).toUpperCase()}${s.slice(1)}` : catTitle;
   const description = sub
-    ? `Shop secondhand ${s} on Angelpage. Every piece funds a verified charity, and you see the split before you buy. USA, Canada and UK.`
-    : `Thrift pre-loved ${catTitle.toLowerCase()} on Angelpage, the charity marketplace. Up to 90% of every sale goes to a verified charity. USA, Canada and UK.`;
+    ? `Compare ${s} from Amazon, eBay, sellers and charity shops on Angelpage. New and pre-loved, with deals and price alerts. USA, UK and Canada.`
+    : `Shop ${catTitle.toLowerCase()} for less: compare new and pre-loved picks from Amazon, eBay, sellers and charity shops. Daily deals in the USA, UK and Canada.`;
   const intro = sub
-    ? `Every item here is listed by a person or a charity shop, and most of the price goes to the charity they picked. You see the split on every listing.`
-    : `Browse ${catTitle.toLowerCase()} from sellers and charity shops. Pick a section below, or scroll the latest listings. Each purchase funds a verified charity.`;
+    ? `New and pre-loved ${s} from partner stores, independent sellers and charity shops. Every item shows who sells it and where you pay.`
+    : `Browse ${catTitle.toLowerCase()} from Amazon, eBay, independent sellers and charity shops. Pick a section below or scroll the latest listings and deals.`;
   return { title, h1, description, intro };
 }
