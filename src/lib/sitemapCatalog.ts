@@ -76,6 +76,32 @@ export function staticPageEntries(): MetadataRoute.Sitemap {
   );
 }
 
+/** Seasonal shops (/deals/<key>) running now or coming up, in any region. */
+export async function campaignEntries(): Promise<MetadataRoute.Sitemap> {
+  type C = { key: string; startsAt?: string };
+  const lists = await Promise.all(
+    ['US', 'GB', 'CA'].map(market =>
+      serverFetch<{ live?: C[]; upcoming?: C[] }>('/campaigns/active', {
+        revalidate: 3600,
+        params: { market },
+      })
+    )
+  );
+  const seen = new Set<string>();
+  const out: MetadataRoute.Sitemap = [];
+  for (const l of lists) {
+    for (const [c, live] of [
+      ...(l?.live || []).map(c => [c, true] as const),
+      ...(l?.upcoming || []).map(c => [c, false] as const),
+    ]) {
+      if (!c?.key || seen.has(c.key)) continue;
+      seen.add(c.key);
+      out.push(sitemapEntry(`/deals/${c.key}`, 'daily', live ? 0.8 : 0.6));
+    }
+  }
+  return out;
+}
+
 /* ---------- categories ---------- */
 export async function categoryEntries(): Promise<MetadataRoute.Sitemap> {
   const cats = await fetchShopCategories();

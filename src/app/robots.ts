@@ -26,7 +26,9 @@ const PRIVATE_PATHS = [
  * crawl budget on products and category pages. Pagination (?page=) stays open.
  */
 // `q` and `w` are left out: next/image uses them (/_next/image?url=…&w=…&q=…).
-const FACET_PATTERNS = FACET_PARAMS.filter(p => p !== 'q' && p !== 'w').flatMap(p => [`/*?${p}=`, `/*&${p}=`]);
+const FACET_PATTERNS = FACET_PARAMS.filter(p => p !== 'q' && p !== 'w').flatMap(
+  p => [`/*?${p}=`, `/*&${p}=`]
+);
 
 /** Search engines and AI assistants we want to read and cite Angelpage. */
 const FRIENDLY_BOTS = [
@@ -64,7 +66,19 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       // '/_next/' is the longer (more specific) match, so assets and images stay crawlable
       { userAgent: '*', allow: ['/', '/_next/'], disallow },
-      { userAgent: FRIENDLY_BOTS, allow: ['/', '/_next/', '/llms.txt', '/llms-full.txt'], disallow },
+      {
+        userAgent: FRIENDLY_BOTS,
+        allow: [
+          '/',
+          '/_next/',
+          '/llms.txt',
+          '/llms-full.txt',
+          '/agents.txt',
+          '/feeds/',
+          '/.well-known/llms.txt',
+        ],
+        disallow,
+      },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

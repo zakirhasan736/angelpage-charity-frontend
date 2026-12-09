@@ -1,5 +1,5 @@
 'use client';
-import HomeProductHero from '@/components/banner/HomeProductHero';
+import HomeSearchHero from '@/components/banner/HomeSearchHero';
 import HomeValueStrip from '@/components/homepage/HomeValueStrip';
 import HomeMissionSection from '@/components/homepage/HomeMissionSection';
 import HowItWorkSection from '@/components/homepage/HowItWorkSection';
@@ -17,8 +17,8 @@ import React from 'react';
 const HomeLanding = () => {
   return (
     <div className="homepage-main-wrapper">
-      {/* 1. products first: the hero is a mosaic of real listings */}
-      <HomeProductHero />
+      {/* 1. search-first hero with live deals for the shopper's region */}
+      <HomeSearchHero />
       {/* seasonal: Christmas, Eid, Diwali, Black Friday… for the shopper's market */}
       <HomeCampaignBanner />
       <HomeValueStrip />

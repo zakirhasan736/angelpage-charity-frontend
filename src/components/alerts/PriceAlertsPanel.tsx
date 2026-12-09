@@ -1,5 +1,6 @@
 'use client';
 
+import { formatPrice } from '@/lib/price';
 import React from 'react';
 import Link from 'next/link';
 import { BellRing, Trash2 } from 'lucide-react';
@@ -11,10 +12,7 @@ import {
 import DealAlertsToggle from './DealAlertsToggle';
 import { productDeal } from '@/lib/productOrigin';
 
-const money = (n: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(
-    n || 0
-  );
+const money = (n: number, currency?: string | null) => formatPrice(n, currency);
 
 /** Account: items the shopper is watching for price drops, plus the deal-alerts switch. */
 export default function PriceAlertsPanel() {
@@ -93,16 +91,16 @@ export default function PriceAlertsPanel() {
                       <span
                         className={`font-semibold ${dropped || d ? 'text-[#C8102E]' : 'text-[#0B0112]'}`}
                       >
-                        {money(now)}
+                        {money(now, p.currency)}
                       </span>
                       {dropped ? (
                         <s className="ml-1.5 text-[12px] text-[#8A888C]">
-                          {money(a.priceAtSignup)}
+                          {money(a.priceAtSignup, p.currency)}
                         </s>
                       ) : null}
                       <span className="ml-2 text-[12px] text-[#6B6672]">
                         {a.targetPrice
-                          ? `Alert at ${money(a.targetPrice)} or less`
+                          ? `Alert at ${money(a.targetPrice, p.currency)} or less`
                           : 'Any price drop'}
                       </span>
                     </p>

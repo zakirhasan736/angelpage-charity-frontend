@@ -13,9 +13,10 @@ export const GA_STREAM_NAME = 'E-commerce Charity Website';
 
 export const INDEXABLE = process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'false';
 
-export const DEFAULT_TITLE = 'Angelpage | Shop Fashion, Bags, Homeware & Tech';
+export const DEFAULT_TITLE =
+  'Angelpage | Compare & Shop Fashion, Tech and Home Deals';
 export const DEFAULT_DESCRIPTION =
-  'Shop new and pre-loved fashion, bags, homeware and electronics from top online stores, independent sellers and charity shops. Buy on Angelpage or straight from the store.';
+  'Compare and shop new and pre-loved fashion, bags, homeware and tech from Amazon, eBay, sellers and charity shops. Daily deals, price alerts and an AI shopper.';
 
 export const DEFAULT_KEYWORDS = [
   ...BRAND_KEYWORDS.slice(0, 1),
@@ -55,6 +56,21 @@ export function hasFacets(
   );
 }
 
+/**
+ * Business details for structured data. Keep them identical to the Google
+ * Business Profile (name, address, phone) so Google links the two.
+ */
+export const BUSINESS = {
+  email: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@angelpage.co',
+  phone: process.env.NEXT_PUBLIC_BUSINESS_PHONE || '',
+  street: process.env.NEXT_PUBLIC_BUSINESS_STREET || '',
+  city: process.env.NEXT_PUBLIC_BUSINESS_CITY || '',
+  region: process.env.NEXT_PUBLIC_BUSINESS_REGION || '',
+  postalCode: process.env.NEXT_PUBLIC_BUSINESS_POSTCODE || '',
+  country: process.env.NEXT_PUBLIC_BUSINESS_COUNTRY || '',
+  gbpUrl: process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_URL || '',
+};
+
 /** Official profiles (fill in as they go live; empty entries are dropped). */
 export const SOCIAL_PROFILES = [
   process.env.NEXT_PUBLIC_SOCIAL_FACEBOOK_URL,
@@ -62,6 +78,8 @@ export const SOCIAL_PROFILES = [
   process.env.NEXT_PUBLIC_SOCIAL_X_URL,
   process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN_URL,
   process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE_URL,
+  process.env.NEXT_PUBLIC_SOCIAL_TIKTOK_URL,
+  process.env.NEXT_PUBLIC_GOOGLE_BUSINESS_URL,
 ].filter((u): u is string => Boolean(u));
 
 export function absoluteUrl(path = '/') {
@@ -185,7 +203,46 @@ export function organizationGraph() {
         image: absoluteUrl(DEFAULT_OG_IMAGE),
         sameAs: SOCIAL_PROFILES,
         description: DEFAULT_DESCRIPTION,
+        slogan: 'Find it for less, wherever it’s sold.',
         areaServed: ['United States', 'Canada', 'United Kingdom'],
+        knowsAbout: [
+          'price comparison',
+          'online deals',
+          'secondhand fashion',
+          'pre-loved designer bags',
+          'refurbished electronics',
+          'charity shops',
+          'Amazon deals',
+          'eBay deals',
+        ],
+        // Name, address and phone match the Google Business Profile when set (NAP consistency)
+        ...(BUSINESS.email || BUSINESS.phone
+          ? {
+              contactPoint: [
+                {
+                  '@type': 'ContactPoint',
+                  contactType: 'customer support',
+                  ...(BUSINESS.email ? { email: BUSINESS.email } : {}),
+                  ...(BUSINESS.phone ? { telephone: BUSINESS.phone } : {}),
+                  areaServed: ['US', 'GB', 'CA'],
+                  availableLanguage: ['English', 'French'],
+                },
+              ],
+            }
+          : {}),
+        ...(BUSINESS.street
+          ? {
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress: BUSINESS.street,
+                addressLocality: BUSINESS.city,
+                addressRegion: BUSINESS.region,
+                postalCode: BUSINESS.postalCode,
+                addressCountry: BUSINESS.country || 'US',
+              },
+            }
+          : {}),
+        ...(BUSINESS.gbpUrl ? { hasMap: BUSINESS.gbpUrl } : {}),
       },
       {
         '@type': 'WebSite',
@@ -195,6 +252,14 @@ export function organizationGraph() {
         description: DEFAULT_DESCRIPTION,
         inLanguage: 'en',
         publisher: { '@id': `${SITE_URL}/#organization` },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${SITE_URL}/product?q={search_term_string}`,
+          },
+          'query-input': 'required name=search_term_string',
+        },
       },
       {
         '@type': 'OnlineStore',
@@ -203,7 +268,14 @@ export function organizationGraph() {
         url: SITE_URL,
         description: DEFAULT_DESCRIPTION,
         currenciesAccepted: 'USD, CAD, GBP',
+        paymentAccepted: 'Credit card, Debit card, Apple Pay, Google Pay',
         areaServed: ['United States', 'Canada', 'United Kingdom'],
+        parentOrganization: { '@id': `${SITE_URL}/#organization` },
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: 'Angelpage catalogue',
+          url: absoluteUrl('/product'),
+        },
       },
     ],
   };

@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import JsonLd from '@/components/seo/JsonLd';
-import { fetchProductDetails, productIndexState, serverFetch } from '@/lib/server-api';
+import {
+  fetchProductDetails,
+  productIndexState,
+  serverFetch,
+} from '@/lib/server-api';
 import { shopHref } from '@/lib/shopUrls';
 import { categoryKeywords } from '@/lib/seoKeywords';
 import { absoluteUrl, pageMetadata } from '@/lib/siteSeo';
@@ -16,6 +20,18 @@ import {
   buildProductUrlForSlug,
 } from '@/utils/buildProductShareMessage';
 
+const REGION_NAME: Record<string, string> = { US: 'US', GB: 'GB', CA: 'CA' };
+
+/** Partner store name for items bought on another site (Amazon, eBay…), else undefined. */
+function partnerOf(product: Record<string, unknown>) {
+  const o = product.origin as { partner?: boolean; label?: string } | undefined;
+  if (o?.partner) return o.label;
+  if (product.checkoutMode === 'ebay_redirect') return 'eBay';
+  if (product.checkoutMode === 'affiliate_redirect')
+    return String(product.affiliateStoreName || 'a partner store');
+  return undefined;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -27,9 +43,10 @@ export async function generateMetadata({
   if (!product?.name) {
     return pageMetadata({
       title: 'Product',
-      description: 'Shop pre-loved items and support charity on Angelpage.',
+      description:
+        'Compare and shop new and pre-loved finds from Amazon, eBay, sellers and charity shops on Angelpage.',
       path: `/product/${slug}`,
-      keywords: ['Angelpage product', 'pre-loved', 'charity marketplace'],
+      keywords: ['Angelpage product', 'deals', 'pre-loved'],
     });
   }
 
@@ -49,11 +66,17 @@ export async function generateMetadata({
     color: product.color,
     size: product.size,
     category: product.category,
+    currency: String(product.currency || 'USD'),
+    partnerName: partnerOf(product),
   });
 
   const state = productIndexState(product);
   return pageMetadata({
-    title: product.brand && !product.name.toLowerCase().includes(String(product.brand).toLowerCase()) ? `${product.name} by ${product.brand}` : product.name,
+    title:
+      product.brand &&
+      !product.name.toLowerCase().includes(String(product.brand).toLowerCase())
+        ? `${product.name} by ${product.brand}`
+        : product.name,
     description,
     path: `/product/${canonicalSlug}`,
     // Sold, draft and pending items stay reachable for buyers but drop out of the index.
@@ -64,8 +87,12 @@ export async function generateMetadata({
       product.name,
       product.brand,
       product.category,
-      product.charity?.charityName || product.selectCharityName,
-      ...(product.category ? categoryKeywords(String(product.category).toLowerCase()).slice(0, 4) : ['pre-loved']),
+      partnerOf(product)
+        ? undefined
+        : product.charity?.charityName || product.selectCharityName,
+      ...(product.category
+        ? categoryKeywords(String(product.category).toLowerCase()).slice(0, 4)
+        : ['pre-loved']),
       'Angelpage',
     ].filter((item): item is string => Boolean(item)),
   });
@@ -87,7 +114,8 @@ export default async function ProductLayout({
   const url = buildProductUrlForSlug(canonicalSlug);
   const description =
     product.additionalInfo || product.description || product.name;
-  const condition = /new/i.test(product.condition || '')
+  // "New" / "New with tags" only: "Like new" is a used item
+  const condition = /^new\b/i.test(String(product.condition || '').trim())
     ? 'https://schema.org/NewCondition'
     : 'https://schema.org/UsedCondition';
   const crumbs: Crumb[] = [
@@ -157,11 +185,25 @@ export default async function ProductLayout({
     offers: {
       '@type': 'Offer',
       url,
-      priceCurrency: 'USD',
+      priceCurrency: String(product.currency || 'USD'),
       price: Number(product.price || 0).toFixed(2),
-      availability: productIndexState(product) === 'live' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+      availability:
+        productIndexState(product) === 'live'
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/SoldOut',
       itemCondition: condition,
-      seller: { '@type': 'Organization', name: 'Angelpage' },
+      // who actually sells it: the partner store, the charity shop, the seller or Angelpage
+      seller: {
+        '@type': 'Organization',
+        name:
+          (product.origin as { label?: string } | undefined)?.label ||
+          partnerOf(product) ||
+          'Angelpage',
+      },
+      eligibleRegion: {
+        '@type': 'Country',
+        name: REGION_NAME[String(product.market || 'US')] || 'United States',
+      },
     },
   };
   if (reviewCount > 0 && averageRating > 0 && averageRating <= 5) {

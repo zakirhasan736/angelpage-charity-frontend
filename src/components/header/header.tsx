@@ -17,6 +17,7 @@ import UserAccountMenu from './UserAccountMenu';
 import { useSession } from 'next-auth/react';
 import { getHomePathForRole } from '@/utils/navigationPaths';
 import LanguageSwitch from './LanguageSwitch';
+import MarketSwitch from './MarketSwitch';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { Plus } from 'lucide-react';
 
@@ -100,6 +101,12 @@ const Header = () => {
               <div className="header-right-cont flex shrink-0 items-center gap-1.5 max-[767px]:ml-auto">
                 {showTools && (
                   <>
+                    {/* shopping region (US / UK / Canada): desktop; phones pick it in the menu */}
+                    {!isCheckoutPage ? (
+                      <div className="mr-1 max-[767px]:hidden">
+                        <MarketSwitch />
+                      </div>
+                    ) : null}
                     {!session && !isTempLogin && (
                       <>
                         <Link

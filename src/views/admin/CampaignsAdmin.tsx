@@ -3,7 +3,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
-import { CalendarDays, Megaphone, Plus, Save } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronDown,
+  Megaphone,
+  Plus,
+  RefreshCw,
+  Save,
+} from 'lucide-react';
 import { Btn, EmptyState, RowSkeleton } from '@/components/dashboard/DashKit';
 import { ToastService } from '@/components/elements/notifications/ToastService';
 
@@ -24,6 +31,26 @@ type Campaign = {
   builtIn?: boolean;
   announcedAt?: string;
 };
+
+/** Accordion sections: campaigns for every region, then each region's own. */
+const REGION_GROUPS: {
+  id: string;
+  label: string;
+  match: (c: Campaign) => boolean;
+}[] = [
+  {
+    id: 'all',
+    label: 'All regions (religious, seasonal, shopping)',
+    match: c => !c.markets?.length,
+  },
+  { id: 'US', label: 'United States', match: c => !!c.markets?.includes('US') },
+  {
+    id: 'GB',
+    label: 'United Kingdom',
+    match: c => !!c.markets?.includes('GB'),
+  },
+  { id: 'CA', label: 'Canada', match: c => !!c.markets?.includes('CA') },
+];
 
 const day = (iso?: string) =>
   iso ? new Date(iso).toISOString().slice(0, 10) : '';
@@ -250,6 +277,21 @@ export default function CampaignsAdmin() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Btn
+            variant="ghost"
+            size="sm"
+            icon={RefreshCw}
+            onClick={async () => {
+              await axios.get(`${api}/campaigns/admin/all`, {
+                headers,
+                params: { refresh: 1 },
+              });
+              load();
+              ToastService.success('Calendar refreshed');
+            }}
+          >
+            Refresh calendar
+          </Btn>
           <Btn variant="ghost" size="sm" onClick={() => setShowPast(v => !v)}>
             {showPast ? 'Hide past' : 'Show past'}
           </Btn>
@@ -266,6 +308,31 @@ export default function CampaignsAdmin() {
         </div>
       </div>
 
+      <div className="rounded-2xl bg-[#F5EEFA] p-4 text-[13px] leading-relaxed text-[#3B055C]">
+        <p className="font-semibold">How this updates itself</p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          <li>
+            Every day the server adds this year’s and next year’s campaigns:
+            fixed days (Christmas, July 4), weekday rules (Thanksgiving,
+            Mother’s Day, Labor Day), Easter, and Ramadan/Eid from the Islamic
+            calendar. Holi, Durga Puja, Diwali and Lunar New Year come from
+            published date tables.
+          </li>
+          <li>
+            Each campaign goes live and ends on its own dates, and only shows in
+            its regions.
+          </li>
+          <li>
+            Your edits are kept: change a date when Eid or Puja is confirmed,
+            switch one off, or add your own.
+          </li>
+          <li>
+            When a campaign opens, deal-alert subscribers get a notification
+            once.
+          </li>
+        </ul>
+      </div>
+
       {editing === 'new' ? form : null}
 
       {loading ? (
@@ -277,61 +344,98 @@ export default function CampaignsAdmin() {
           body="Add one to show a seasonal shop."
         />
       ) : (
-        <ul className="space-y-2">
-          {visible.map(c => {
-            const st = status(c);
+        <div className="space-y-3">
+          {REGION_GROUPS.map(g => {
+            const list = visible.filter(g.match);
+            if (!list.length) return null;
+            const live = list.filter(c => status(c).label === 'Live').length;
             return (
-              <li
-                key={c._id}
-                className="rounded-2xl border border-[#ECE8EE] bg-white p-4"
+              <details
+                key={g.id}
+                open={g.id === 'all' || live > 0}
+                className="group rounded-2xl border border-[#ECE8EE] bg-[#FCFAFD] open:bg-white"
               >
-                <div className="flex items-center gap-3 max-[767px]:flex-wrap">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${st.cls}`}
-                  >
-                    {st.label}
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5">
+                  <span>
+                    <span className="text-[15px] font-semibold text-[#0B0112]">
+                      {g.label}
+                    </span>
+                    <span className="ml-2 text-[12.5px] text-[#6B6672]">
+                      {list.length} campaigns{live ? ` · ${live} live` : ''}
+                    </span>
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-semibold text-[#0B0112]">
-                      {c.name}{' '}
-                      <span className="text-[12px] font-normal text-[#8A888C]">
-                        · {c.kind}
-                      </span>
-                    </p>
-                    <p className="text-[12.5px] text-[#5D5866]">
-                      {day(c.eventDate)} · shop {day(c.startsAt)} →{' '}
-                      {day(c.endsAt)} ·{' '}
-                      {c.markets?.length ? c.markets.join(', ') : 'All markets'}
-                      {c.announcedAt ? ' · announced' : ''}
-                    </p>
-                  </div>
-                  <Btn variant="ghost" size="sm" onClick={() => toggle(c)}>
-                    {c.active ? 'Switch off' : 'Switch on'}
-                  </Btn>
-                  <Btn
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setEditing(c._id);
-                      setDraft(c);
-                    }}
-                  >
-                    Edit
-                  </Btn>
-                  <Btn
-                    variant="ghost"
-                    size="sm"
-                    icon={Megaphone}
-                    onClick={() => announce(c)}
-                  >
-                    Notify
-                  </Btn>
-                </div>
-                {editing === c._id ? <div className="mt-3">{form}</div> : null}
-              </li>
+                  <ChevronDown
+                    className="h-4 w-4 text-[#8A888C] transition group-open:rotate-180"
+                    aria-hidden
+                  />
+                </summary>
+                <ul className="space-y-2 px-3 pb-3">
+                  {list.map(c => {
+                    const st = status(c);
+                    return (
+                      <li
+                        key={c._id}
+                        className="rounded-2xl border border-[#ECE8EE] bg-white p-4"
+                      >
+                        <div className="flex items-center gap-3 max-[767px]:flex-wrap">
+                          <span
+                            className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${st.cls}`}
+                          >
+                            {st.label}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[15px] font-semibold text-[#0B0112]">
+                              {c.name}{' '}
+                              <span className="text-[12px] font-normal text-[#8A888C]">
+                                · {c.kind}
+                              </span>
+                            </p>
+                            <p className="text-[12.5px] text-[#5D5866]">
+                              {day(c.eventDate)} · shop {day(c.startsAt)} →{' '}
+                              {day(c.endsAt)} ·{' '}
+                              {c.markets?.length
+                                ? c.markets.join(', ')
+                                : 'All markets'}
+                              {c.announcedAt ? ' · announced' : ''}
+                            </p>
+                          </div>
+                          <Btn
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggle(c)}
+                          >
+                            {c.active ? 'Switch off' : 'Switch on'}
+                          </Btn>
+                          <Btn
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setEditing(c._id);
+                              setDraft(c);
+                            }}
+                          >
+                            Edit
+                          </Btn>
+                          <Btn
+                            variant="ghost"
+                            size="sm"
+                            icon={Megaphone}
+                            onClick={() => announce(c)}
+                          >
+                            Notify
+                          </Btn>
+                        </div>
+                        {editing === c._id ? (
+                          <div className="mt-3">{form}</div>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
             );
           })}
-        </ul>
+        </div>
       )}
     </div>
   );

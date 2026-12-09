@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import MarketSwitch from './MarketSwitch';
 import { useSession } from 'next-auth/react';
 import {
   CalendarDays,
@@ -128,6 +129,13 @@ const MobileViewOffcanvas = () => {
                   {label}
                 </Link>
               ))}
+            </div>
+
+            <div className="px-4 pb-5">
+              <p className="mb-2 text-[11px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
+                Shopping region
+              </p>
+              <MarketSwitch variant="list" />
             </div>
 
             <MobileCatalogMenu />

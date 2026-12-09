@@ -8,7 +8,7 @@ export const setApiAuthToken = token => {
   apiAuthToken = token || null;
 };
 
-const baseQuery = fetchBaseQuery({
+const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_BASE_URL,
   prepareHeaders: headers => {
     if (apiAuthToken) {
@@ -17,6 +17,21 @@ const baseQuery = fetchBaseQuery({
     return headers;
   },
 });
+
+// The shopper's market (US / GB / CA from the country cookie; US by default).
+// Catalogue endpoints use it to show that region's products in its currency.
+const currentMarket = () => {
+  if (typeof document === 'undefined') return 'US';
+  const m = document.cookie.match(/(?:^|; )angelpage-country=(US|CA|GB)/);
+  return m?.[1] || 'US';
+};
+const baseQuery = (args, api, extra) => {
+  const req = typeof args === 'string' ? { url: args } : { ...args };
+  if (!req.method || req.method === 'GET') {
+    req.params = { market: currentMarket(), ...(req.params || {}) };
+  }
+  return rawBaseQuery(req, api, extra);
+};
 
 export const angelpageApi = createApi({
   reducerPath: 'angelpageApi',

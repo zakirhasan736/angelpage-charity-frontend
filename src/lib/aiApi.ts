@@ -5,9 +5,7 @@ export function resolveCategoryId(categoryName?: string) {
   if (!categoryName) return null;
   const normalized = categoryName.trim().toLowerCase();
   const cat = categoriesData.categories.find(
-    c =>
-      c.id === normalized ||
-      c.name.toLowerCase() === normalized,
+    c => c.id === normalized || c.name.toLowerCase() === normalized
   );
   return cat?.id || null;
 }
@@ -18,7 +16,7 @@ export function resolveSubcategoryId(categoryId: string, subName?: string) {
   if (!cat) return null;
   const normalized = subName.trim().toLowerCase();
   const sub = cat.subCategories.find(
-    s => s.id === normalized || s.name.toLowerCase() === normalized,
+    s => s.id === normalized || s.name.toLowerCase() === normalized
   );
   return sub?.id || null;
 }
@@ -95,7 +93,7 @@ export async function analyzeProductImage(file: File, token?: string) {
 
 export async function enhanceListing(
   fields: Record<string, unknown>,
-  token?: string,
+  token?: string
 ) {
   const res = await axios.post(`${api()}/ai/enhance-listing`, fields, {
     headers: authHeaders(token),
@@ -105,7 +103,7 @@ export async function enhanceListing(
 
 export async function enhanceBlogSeo(
   fields: Record<string, unknown>,
-  token?: string,
+  token?: string
 ) {
   const res = await axios.post(`${api()}/ai/enhance-blog`, fields, {
     headers: authHeaders(token),
@@ -115,7 +113,7 @@ export async function enhanceBlogSeo(
 
 export async function suggestEvent(
   fields: Record<string, unknown>,
-  token?: string,
+  token?: string
 ) {
   const res = await axios.post(`${api()}/ai/suggest-event`, fields, {
     headers: authHeaders(token),
@@ -124,7 +122,14 @@ export async function suggestEvent(
 }
 
 export async function smartProductSearch(query: string) {
-  const res = await axios.post(`${api()}/ai/smart-search`, { query });
+  const m =
+    typeof document !== 'undefined'
+      ? document.cookie.match(/(?:^|; )angelpage-country=(US|CA|GB)/)?.[1]
+      : undefined;
+  const res = await axios.post(`${api()}/ai/smart-search`, {
+    query,
+    market: m || 'US',
+  });
   return res.data as SmartSearchResult & { success?: boolean };
 }
 
@@ -138,7 +143,7 @@ export type GeneratedProductImage = {
 
 export async function generateBrandedProductImages(
   input: { file?: File; hint?: string; title?: string; brand?: string },
-  token?: string,
+  token?: string
 ) {
   const body = new FormData();
   if (input.file) body.append('image', input.file);
@@ -154,12 +159,12 @@ export async function generateBrandedProductImages(
 
 export async function enrichSpreadsheetRows(
   rows: Record<string, string>[],
-  token?: string,
+  token?: string
 ) {
   const res = await axios.post(
     `${api()}/ai/enrich-spreadsheet`,
     { rows },
-    { headers: authHeaders(token), timeout: 120000 },
+    { headers: authHeaders(token), timeout: 120000 }
   );
   return res.data as { success?: boolean; rows: Record<string, string>[] };
 }
