@@ -28,6 +28,12 @@ import {
   useGetCategoryProductsQuery,
 } from '@/store/api/angelpageApi';
 import { shopHref } from '@/lib/shopUrls';
+import { useSearchParams } from 'next/navigation';
+import SourceFilter, {
+  matchesSource,
+  type SourceKey,
+} from '@/components/product/shop/SourceFilter';
+import { productDeal } from '@/lib/productOrigin';
 import { Product } from '@/types/productTypes';
 
 interface ProductsListsSecProps {
@@ -48,6 +54,7 @@ const SORTS: { value: string; label: string }[] = [
   { value: 'date-desc', label: 'Newest first' },
   { value: 'price-asc', label: 'Price: low to high' },
   { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'discount', label: 'Biggest discount' },
 ];
 
 const num = (v: unknown) => {
@@ -55,7 +62,12 @@ const num = (v: unknown) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-function applyFilters(list: ShopItem[], f: ShopFilterState, sort: string) {
+function applyFilters(
+  list: ShopItem[],
+  f: ShopFilterState,
+  sort: string,
+  source: SourceKey = ''
+) {
   const min = f.priceMin === '' ? -Infinity : num(f.priceMin);
   const max = f.priceMax === '' ? Infinity : num(f.priceMax);
   const out = list.filter(
@@ -67,11 +79,17 @@ function applyFilters(list: ShopItem[], f: ShopFilterState, sort: string) {
       (!f.delivery.length ||
         f.delivery.includes(deliveryGroup(p.fulfillmentType))) &&
       num(p.price) >= min &&
-      num(p.price) <= max
+      num(p.price) <= max &&
+      matchesSource(p, source)
   );
   if (sort === 'price-asc') out.sort((a, b) => num(a.price) - num(b.price));
   else if (sort === 'price-desc')
     out.sort((a, b) => num(b.price) - num(a.price));
+  else if (sort === 'discount')
+    out.sort(
+      (a, b) =>
+        (productDeal(b)?.percentOff || 0) - (productDeal(a)?.percentOff || 0)
+    );
   else if (sort === 'date-desc')
     out.sort(
       (a, b) =>
@@ -290,7 +308,16 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
   const failed = source.isError;
 
   const [filters, setFilters] = useState<ShopFilterState>(EMPTY_FILTERS);
-  const [sort, setSort] = useState('');
+  const searchParams = useSearchParams();
+  // ?origin=amazon|ebay|store|charity|seller|angelpage|onsite|partner, ?deals=1
+  const [where, setWhere] = useState<SourceKey>(() => {
+    const o = searchParams?.get('origin') || '';
+    if (searchParams?.get('deals')) return 'deals';
+    return (o as SourceKey) || '';
+  });
+  const [sort, setSort] = useState(() =>
+    searchParams?.get('deals') ? 'discount' : ''
+  );
   const [visible, setVisible] = useState(PAGE_STEP);
   const [dense, setDense] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -305,11 +332,11 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
     setFilters(EMPTY_FILTERS);
     setVisible(PAGE_STEP);
   }, [category, subcategory]);
-  useEffect(() => setVisible(PAGE_STEP), [filters, sort]);
+  useEffect(() => setVisible(PAGE_STEP), [filters, sort, where]);
 
   const results = useMemo(
-    () => applyFilters(products, filters, sort),
-    [products, filters, sort]
+    () => applyFilters(products, filters, sort, where),
+    [products, filters, sort, where]
   );
   const chips = activeChips(filters);
   const shown = results.slice(0, visible);
@@ -335,7 +362,10 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
       chips
     />
   );
-  const clearAll = () => setFilters(EMPTY_FILTERS);
+  const clearAll = () => {
+    setFilters(EMPTY_FILTERS);
+    setWhere('');
+  };
 
   if (failed) {
     return (
@@ -389,6 +419,11 @@ const ProductsListsSec: React.FC<ProductsListsSecProps> = () => {
           </nav>
         </div>
       ) : null}
+
+      {/* Where to buy: Angelpage sellers, charity shops, Amazon, eBay, other stores, deals */}
+      <div className="custom-container mt-5 sm:mt-4">
+        <SourceFilter products={products} value={where} onChange={setWhere} />
+      </div>
 
       {/* Sticky toolbar: filter dropdowns on desktop, a Filters button below 992px */}
       <div className="ap-shop-toolbar sticky top-0 z-30 mt-5 border-y border-[#EEEAF0] bg-white/90 backdrop-blur-xl sm:mt-4">

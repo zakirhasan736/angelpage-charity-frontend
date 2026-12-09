@@ -98,7 +98,8 @@ export const ADMIN_ROLE_LABELS: Record<string, string> = {
 export const ADMIN_ROLE_DESCRIPTIONS: Record<string, string> = {
   ADMIN: 'Full access — analytics, team management, all panels.',
   OPS_ADMIN: 'Orders, disputes, and escrow release.',
-  CONTENT_ADMIN: 'Listing review, promoted items, charity import, blog, and events.',
+  CONTENT_ADMIN:
+    'Listing review, promoted items, charity import, blog, and events.',
   FINANCE_ADMIN: 'Revenue, payouts, and finance reports.',
 };
 
@@ -132,10 +133,19 @@ export const ADMIN_TABS: AdminTab[] = [
   { id: 'analytics', label: 'Analytics', permission: 'analytics' },
   { id: 'account', label: 'Account', permission: 'account' },
   { id: 'review', label: 'Review Listings', permission: 'review' },
-  { id: 'product-reviews', label: 'Product Reviews', permission: 'product-reviews' },
+  {
+    id: 'product-reviews',
+    label: 'Product Reviews',
+    permission: 'product-reviews',
+  },
   { id: 'promoted', label: 'Promoted', permission: 'promoted' },
+  { id: 'campaigns', label: 'Campaigns', permission: 'promoted' },
   { id: 'operations', label: 'Operations', permission: 'operations' },
-  { id: 'charity-import', label: 'Listed Charity', permission: 'charity-import' },
+  {
+    id: 'charity-import',
+    label: 'Listed Charity',
+    permission: 'charity-import',
+  },
   { id: 'affiliate-import', label: 'Affiliate', permission: 'charity-import' },
   { id: 'gallery', label: 'Gallery', permission: 'blog' },
   { id: 'social-posting', label: 'Social posting', permission: 'blog' },
@@ -158,7 +168,19 @@ export const getTabsForRole = (
   const panels = getPanelsForRole(role);
   return ADMIN_TABS.filter(tab => {
     if (tab.permission === 'operations') return panels.includes('operations');
-    if (['review', 'product-reviews', 'promoted', 'charity-import', 'affiliate-import', 'gallery', 'blog', 'events', 'social-posting'].includes(tab.permission)) {
+    if (
+      [
+        'review',
+        'product-reviews',
+        'promoted',
+        'charity-import',
+        'affiliate-import',
+        'gallery',
+        'blog',
+        'events',
+        'social-posting',
+      ].includes(tab.permission)
+    ) {
       return panels.includes('content');
     }
     if (tab.permission === 'finance') return panels.includes('finance');

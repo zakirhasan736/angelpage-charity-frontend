@@ -39,6 +39,7 @@ const STATIC_PATHS: Array<
   ['/about', 'monthly', 0.6],
   ['/faq', 'monthly', 0.6],
   ['/reels', 'weekly', 0.5],
+  ['/deals', 'daily', 0.8],
   ['/contact', 'yearly', 0.4],
   ['/privacy-policy', 'yearly', 0.2],
   ['/cookie-policy', 'yearly', 0.2],

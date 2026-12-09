@@ -20,6 +20,10 @@ import PreLoader from '../common/pre-loader/PreLoader';
 import FavoriteButton from '../elements/button/FavoriteButton';
 import ShareProductButtons from './ShareProductButtons';
 import ProductReviewsSection from './ProductReviewsSection';
+import CompareAlternatives from './CompareAlternatives';
+import PriceAlertButton from '@/components/alerts/PriceAlertButton';
+import OriginBadge from '@/components/common/origin/OriginBadge';
+import { productDeal, productOrigin } from '@/lib/productOrigin';
 import ProductFulfillmentBadge from '@/components/product/ProductFulfillmentBadge';
 import {
   calculateProfitSplit,
@@ -97,6 +101,8 @@ const ProductSinglepage = ({
   // eBay / Amazon / partner items are bought on the partner site, not here
   const partner = affiliatePartner(product);
   const isAffiliateCheckout = Boolean(partner);
+  const origin = productOrigin(product);
+  const deal = productDeal(product);
 
   const [adding, setAdding] = useState(false);
   const handleAddToCart = async () => {
@@ -389,6 +395,9 @@ const ProductSinglepage = ({
           <div className="sticky top-6 row-span-2 md:static md:row-span-1 sm:relative sm:z-10 sm:-mt-7 sm:rounded-t-[28px] sm:bg-white sm:px-5 sm:pt-6">
             <div className="ap-buybox">
               {/* eyebrow + title */}
+              <div className="mb-3">
+                <OriginBadge origin={origin} size="md" />
+              </div>
               <div className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
                 {product.brand ? (
                   <span className="text-[#611192]">{product.brand}</span>
@@ -407,9 +416,21 @@ const ProductSinglepage = ({
               </h1>
 
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <p className="text-[32px] leading-none font-semibold tracking-tight text-[#0B0112] sm:text-[28px]">
+                <p
+                  className={`text-[32px] leading-none font-semibold tracking-tight sm:text-[28px] ${deal ? 'text-[#C8102E]' : 'text-[#0B0112]'}`}
+                >
                   {money(priceNum)}
                 </p>
+                {deal ? (
+                  <span className="flex items-center gap-2">
+                    <s className="text-[17px] text-[#8A888C]">
+                      {money(deal.wasPrice)}
+                    </s>
+                    <span className="rounded-full bg-[#C8102E] px-2.5 py-1 text-[12px] font-bold text-white">
+                      −{deal.percentOff}%
+                    </span>
+                  </span>
+                ) : null}
                 {reviews.reviewCount > 0 ? (
                   <a
                     href="#reviews"
@@ -449,6 +470,40 @@ const ProductSinglepage = ({
                     </div>
                   ))}
                 </dl>
+              ) : null}
+
+              {/* sold on Angelpage: who by (charity storefront, seller or the Angelpage team) */}
+              {!partner ? (
+                <div className="mt-5 flex items-center gap-3 rounded-[22px] bg-[#FAF7FC] p-4 ring-1 ring-[#EFE6F5]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#611192] text-white">
+                    {origin.type === 'charity' ? (
+                      <HeartHandshake className="h-5 w-5" aria-hidden />
+                    ) : (
+                      <Store className="h-5 w-5" aria-hidden />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-semibold text-[#0B0112]">
+                      {origin.type === 'charity'
+                        ? `Sold by ${origin.label}, a charity shop on Angelpage`
+                        : origin.type === 'seller'
+                          ? `Sold on Angelpage by ${origin.label}`
+                          : 'Sold by Angelpage'}
+                    </p>
+                    <p className="mt-0.5 text-[13px] text-[#5D5866]">
+                      Secure Angelpage checkout. Your payment is held until the
+                      order arrives.
+                    </p>
+                  </div>
+                  {origin.type === 'charity' && origin.storefrontId ? (
+                    <Link
+                      href={`/charity/store/${origin.storefrontId}`}
+                      className="inline-flex h-9 shrink-0 items-center rounded-full bg-white px-3.5 text-[12.5px] font-semibold text-[#611192] ring-1 ring-[#E2DDE5] hover:ring-[#611192]"
+                    >
+                      Visit shop
+                    </Link>
+                  ) : null}
+                </div>
               ) : null}
 
               {/* partner items: where it's sold (no charity claim on partner sales) */}
@@ -557,6 +612,16 @@ const ProductSinglepage = ({
                   />
                 </span>
               </div>
+
+              {/* price-drop / back-in-stock alert */}
+              {resolvedProductId && !isOwnListing ? (
+                <PriceAlertButton
+                  productId={String(resolvedProductId)}
+                  price={priceNum}
+                  productSlug={product.slug}
+                  className="mt-4"
+                />
+              ) : null}
 
               {/* trust */}
               <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#5C5560]">
@@ -737,6 +802,8 @@ const ProductSinglepage = ({
           </div>
         </div>
       </div>
+
+      <CompareAlternatives product={{ ...product, id: resolvedProductId }} />
 
       <div className="mt-16 sm:mt-8">
         <RelatedCategoryProducts

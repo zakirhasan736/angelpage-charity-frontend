@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
+import Link from 'next/link';
 import { Bell, CheckCheck, X } from 'lucide-react';
 import { ToastService } from '@/components/elements/notifications/ToastService';
 import { connectSocket } from '@/utils/socketClient';
@@ -13,7 +14,14 @@ interface NotificationItem {
   message: string;
   isRead: boolean;
   createdAt: string;
+  metadata?: { url?: string } | null;
 }
+
+const LINK_LABEL: Record<string, string> = {
+  PRICE_DROP: 'View item',
+  BACK_IN_STOCK: 'View item',
+  DEAL_ALERT: 'See the deals',
+};
 
 const NotificationsCentre = () => {
   const { data: session } = useSession() || {};
@@ -50,7 +58,7 @@ const NotificationsCentre = () => {
       setItems(prev =>
         prev.some(item => item._id === notification._id)
           ? prev
-          : [notification, ...prev],
+          : [notification, ...prev]
       );
       if (!notification.isRead) setUnreadCount(count => count + 1);
     };
@@ -85,14 +93,20 @@ const NotificationsCentre = () => {
     if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
     if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
     if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
-    return new Date(d).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
+    return new Date(d).toLocaleDateString('en-US', {
+      day: 'numeric',
+      month: 'short',
+    });
   };
 
   if (loading) {
     return (
       <ul className="space-y-2">
         {[1, 2, 3, 4].map(k => (
-          <li key={k} className="h-[76px] animate-pulse rounded-2xl bg-[#F6F3F8]" />
+          <li
+            key={k}
+            className="h-[76px] animate-pulse rounded-2xl bg-[#F6F3F8]"
+          />
         ))}
       </ul>
     );
@@ -105,11 +119,15 @@ const NotificationsCentre = () => {
           {unreadCount > 0 ? (
             <>
               <span className="ap-live-dot text-[#611192]" aria-hidden />
-              <strong className="font-semibold text-mono-100">{unreadCount}</strong> unread
+              <strong className="font-semibold text-mono-100">
+                {unreadCount}
+              </strong>{' '}
+              unread
             </>
           ) : (
             <>
-              <CheckCheck className="h-4 w-4 text-[#137A22]" aria-hidden /> All caught up
+              <CheckCheck className="h-4 w-4 text-[#137A22]" aria-hidden /> All
+              caught up
             </>
           )}
         </p>
@@ -129,8 +147,12 @@ const NotificationsCentre = () => {
           <span className="flex h-14 w-14 items-center justify-center rounded-[18px] bg-white text-[#611192] shadow-[0_8px_20px_rgba(59,5,92,0.1)]">
             <Bell className="h-6 w-6" aria-hidden />
           </span>
-          <p className="mt-4 text-[15px] font-medium text-mono-100">No notifications yet</p>
-          <p className="mt-1 text-[13px] text-mono-70">Order updates, messages and offers will appear here.</p>
+          <p className="mt-4 text-[15px] font-medium text-mono-100">
+            No notifications yet
+          </p>
+          <p className="mt-1 text-[13px] text-mono-70">
+            Order updates, messages and offers will appear here.
+          </p>
         </div>
       ) : (
         <ul className="space-y-2">
@@ -138,24 +160,44 @@ const NotificationsCentre = () => {
             <li
               key={n._id}
               className={`group flex items-start gap-3 rounded-2xl border p-4 transition max-[767px]:p-3.5 ${
-                n.isRead ? 'border-[#ECE8EE] bg-white' : 'border-[#611192]/20 bg-[#FCF2FF]'
+                n.isRead
+                  ? 'border-[#ECE8EE] bg-white'
+                  : 'border-[#611192]/20 bg-[#FCF2FF]'
               }`}
             >
               <span
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                  n.isRead ? 'bg-[#F4F1F6] text-mono-70' : 'bg-[#611192] text-white'
+                  n.isRead
+                    ? 'bg-[#F4F1F6] text-mono-70'
+                    : 'bg-[#611192] text-white'
                 }`}
               >
-                <Bell className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
+                <Bell
+                  className="h-[18px] w-[18px]"
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-[#611192]">
                     {n.notificationType?.replace(/_/g, ' ') || 'Update'}
                   </p>
-                  <span className="shrink-0 text-[11px] text-mono-70">{timeAgo(n.createdAt)}</span>
+                  <span className="shrink-0 text-[11px] text-mono-70">
+                    {timeAgo(n.createdAt)}
+                  </span>
                 </div>
-                <p className="mt-1 text-[14px] leading-6 text-mono-100">{n.message}</p>
+                <p className="mt-1 text-[14px] leading-6 text-mono-100">
+                  {n.message}
+                </p>
+                {n.metadata?.url && n.metadata.url.startsWith('/') ? (
+                  <Link
+                    href={n.metadata.url}
+                    className="mt-1 inline-block text-[13px] font-semibold text-[#611192] hover:underline"
+                  >
+                    {LINK_LABEL[n.notificationType] || 'Open'}
+                  </Link>
+                ) : null}
               </div>
               <button
                 type="button"

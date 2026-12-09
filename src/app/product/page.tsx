@@ -7,16 +7,20 @@ import { hasFacets, pageMetadata } from '@/lib/siteSeo';
 
 type ShopParams = Record<string, string | string[] | undefined>;
 
-const TITLE = 'Shop Pre-loved Fashion, Homeware and More';
+const TITLE = 'Shop Fashion, Bags, Homeware and Electronics';
 const DESCRIPTION =
-  'Thrift pre-loved clothes, shoes, bags, homeware and electronics on Angelpage. Up to 90% of every sale goes to a verified charity in the USA, Canada or UK.';
+  'Shop new and pre-loved clothes, shoes, bags, homeware and electronics from Angelpage sellers, charity shops, Amazon, eBay and other stores, with deals and price alerts.';
 
 /**
  * /product is the all-products hub. Category views live on /shop/… (the proxy
  * redirects old ?category= links). Any sort/filter/search variant is noindex,
  * follow and canonicalises here, so Search Console never sees thin duplicates.
  */
-export async function generateMetadata({ searchParams }: { searchParams: Promise<ShopParams> }): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<ShopParams>;
+}): Promise<Metadata> {
   const params = await searchParams;
   const page = Number(params.page) || 1;
   const facet = hasFacets(params);
@@ -33,7 +37,12 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default function ProductsLists() {
   return (
     <>
-      <SeoTrail crumbs={shopCrumbs()} title={TITLE} description={DESCRIPTION} hideNav />
+      <SeoTrail
+        crumbs={shopCrumbs()}
+        title={TITLE}
+        description={DESCRIPTION}
+        hideNav
+      />
       <div className="products-page-main-wrapper">
         <ProductsPage />
       </div>
