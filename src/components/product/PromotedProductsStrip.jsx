@@ -12,8 +12,8 @@ const PromotedProductsStrip = () => {
   return (
     <ProductRail
       eyebrow="Featured"
-      title="Promoted listings"
-      description="Hand-picked items supporting charities on Angelpage this week."
+      title="Featured picks"
+      description="Hand-picked items our shoppers are loving this week."
       products={products}
       loading={isLoading}
       viewAllHref="/product"

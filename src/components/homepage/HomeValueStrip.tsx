@@ -4,11 +4,17 @@ import React from 'react';
 
 const VALUE_POINTS = [
   {
-    id: 'sustainable',
-    title: 'Sustainable',
-    text: 'Give pre-loved items a second life',
+    id: 'range',
+    title: 'Thousands of items',
+    text: 'New and pre-loved, from top stores and independent sellers',
     icon: (
-      <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <svg
+        className="h-6 w-6"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -20,10 +26,15 @@ const VALUE_POINTS = [
   },
   {
     id: 'charity',
-    title: 'You choose the split',
-    text: 'Up to 90% of each sale can go to charity',
+    title: 'Shopping that gives back',
+    text: 'Items sold on Angelpage support a charity you can see',
     icon: (
-      <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 20 20" aria-hidden>
+      <svg
+        className="h-6 w-6"
+        fill="currentColor"
+        viewBox="0 0 20 20"
+        aria-hidden
+      >
         <path
           fillRule="evenodd"
           d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
@@ -34,10 +45,16 @@ const VALUE_POINTS = [
   },
   {
     id: 'trusted',
-    title: 'Buyer protection',
-    text: 'Payment is held until your order arrives',
+    title: 'Clear and secure',
+    text: 'Every item shows who sells it. Angelpage checkout is protected',
     icon: (
-      <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <svg
+        className="h-6 w-6"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden
+      >
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -55,13 +72,20 @@ export default function HomeValueStrip() {
       <div className="custom-container">
         <div className="grid grid-cols-3 divide-x divide-[#ECE8EE] rounded-[24px] bg-[#FAF8FB] ring-1 ring-[#ECE8EE] max-[991px]:grid-cols-1 max-[991px]:divide-x-0 max-[991px]:divide-y">
           {VALUE_POINTS.map(point => (
-            <div key={point.id} className="flex items-center gap-4 px-7 py-5 max-[767px]:px-5 max-[767px]:py-4">
+            <div
+              key={point.id}
+              className="flex items-center gap-4 px-7 py-5 max-[767px]:px-5 max-[767px]:py-4"
+            >
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#611192] shadow-[0_2px_8px_rgba(59,5,92,0.08)] ring-1 ring-[#ECE8EE]">
                 {point.icon}
               </div>
               <div>
-                <p className="text-sm font-semibold text-mono-100">{point.title}</p>
-                <p className="mt-0.5 text-[13px] leading-5 text-mono-70">{point.text}</p>
+                <p className="text-sm font-semibold text-mono-100">
+                  {point.title}
+                </p>
+                <p className="mt-0.5 text-[13px] leading-5 text-mono-70">
+                  {point.text}
+                </p>
               </div>
             </div>
           ))}
