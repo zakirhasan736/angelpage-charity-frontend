@@ -11,6 +11,7 @@ type AffiliateLike = {
   outboundUrl?: string | null;
   ebayItemId?: string | null;
   source?: string;
+  affiliateStoreName?: string | null;
 };
 
 export type AffiliatePartner = { url: string; name: string };
@@ -42,7 +43,8 @@ export function affiliatePartner(
   let url = p.outboundUrl || p.affiliateUrl || p.ebayAffiliateUrl || '';
   if (!url && p.ebayItemId) url = `https://www.ebay.com/itm/${p.ebayItemId}`;
   if (!/^https?:\/\//i.test(url)) return null;
-  return { url, name: partnerName(url, p.checkoutMode) };
+  const store = (p.affiliateStoreName || '').trim();
+  return { url, name: store || partnerName(url, p.checkoutMode) };
 }
 
 /** Fire-and-forget click count; never blocks the navigation. */
