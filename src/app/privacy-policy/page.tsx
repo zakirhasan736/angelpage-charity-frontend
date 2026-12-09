@@ -1472,17 +1472,17 @@ const PrivacyPolicyPage = () => {
         <ul className="pl-8">
           <li className="body-large md:body-medium font-normal! list-disc! w-full mt-1">
             In the UK: You can contact the Information Commissioner’s Office
-            (ICO). Details on how to make a complaint are available in the "for
-            the public" section of the{' '}
-            <a className="underline!" href="/">
+            (ICO). Details on how to make a complaint are available in the
+            &quot;for the public&quot; section of the{' '}
+            <Link className="underline!" href="/">
               ICO’s website
-            </a>
+            </Link>
             .
           </li>
           <li className="body-large md:body-medium font-normal! list-disc! w-full mt-1">
             In Australia: You can contact the Office of the Australian
-            Information Commissioner (OAIC). Contact details are available
-            <a href="/">here</a>.
+            Information Commissioner (OAIC). Contact details are available{' '}
+            <Link href="/">here</Link>.
           </li>
         </ul>
         <p className="body-large md:body-medium font-bold! w-full inline-block mb-1">
@@ -1648,11 +1648,12 @@ const PrivacyPolicyPage = () => {
         </ul>
         <p className="body-large md:body-medium font-bold! w-full inline-block mb-1">
           Important: Misrepresenting infringement may result in liability for
-          damages, including costs and attorneys' fees. If unsure, consult a
-          legal advisor before submitting a report. Angelpage reserves the right
-          to reject reports or counter notices containing false, incomplete, or
-          fraudulent information or those submitted in bad faith. Abuse of this
-          policy may result in account termination or other consequences.
+          damages, including costs and attorneys&apos; fees. If unsure, consult
+          a legal advisor before submitting a report. Angelpage reserves the
+          right to reject reports or counter notices containing false,
+          incomplete, or fraudulent information or those submitted in bad faith.
+          Abuse of this policy may result in account termination or other
+          consequences.
         </p>
       </div>
 
@@ -1837,7 +1838,7 @@ const PrivacyPolicyPage = () => {
           access_token
         </p>
         <p className="body-large md:body-medium font-bold! w-full inline-block mt-1">
-          Used to store user's access token to maintain login
+          Used to store user&apos;s access token to maintain login
         </p>
         <p className="body-large md:body-medium font-bold! w-full inline-block mt-1">
           12 months
@@ -1874,7 +1875,7 @@ const PrivacyPolicyPage = () => {
           location
         </p>
         <p className="body-large md:body-medium font-bold! w-full inline-block mt-1">
-          Stores user's country preference
+          Stores user&apos;s country preference
         </p>
         <p className="body-large md:body-medium font-bold! w-full inline-block mt-1">
           Session
@@ -1883,7 +1884,7 @@ const PrivacyPolicyPage = () => {
           language
         </p>
         <p className="body-large md:body-medium font-bold! w-full inline-block mt-1">
-          Stores user's language preference
+          Stores user&apos;s language preference
         </p>
         <p className="body-large md:body-medium font-bold! w-full inline-block mt-1">
           Session

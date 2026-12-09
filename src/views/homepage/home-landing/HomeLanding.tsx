@@ -1,5 +1,6 @@
 'use client';
 import HomeSearchHero from '@/components/banner/HomeSearchHero';
+import HomeCampaignBanner from '@/components/homepage/HomeCampaignBanner';
 import HomeValueStrip from '@/components/homepage/HomeValueStrip';
 import HomeMissionSection from '@/components/homepage/HomeMissionSection';
 import HowItWorkSection from '@/components/homepage/HowItWorkSection';

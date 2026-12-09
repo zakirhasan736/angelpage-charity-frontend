@@ -19,11 +19,11 @@ const OurMissionSection = () => {
             </h5>
             <p className="text-mono-100 mt-4 body-regular max-w-[750px]">
               Angelpage provides a dedicated online marketplace for selling and
-              buying pre-loved items, with 90% of the sale's proceeds benefiting
-              selected UK charities.
+              buying pre-loved items, with 90% of the sale&apos;s proceeds
+              benefiting selected UK charities.
             </p>
           </div>
-          <div className='our-mission-model-area h-[416px]'>
+          <div className="our-mission-model-area h-[416px]">
             {/* <Image
               src="/images/how-it-works/mission.png"
               width={838}

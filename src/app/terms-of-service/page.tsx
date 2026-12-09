@@ -160,7 +160,7 @@ const TermServicePage = () => {
           8. Payment and Fundraising  
         </h4>
         <p className="body-large md:body-medium font-normal! w-full inline-block mb-1">
-          All payments must occur within Angelpage's platform for security and transparency. Our payment system supports Stripe and PayPal for UK users. 
+          All payments must occur within Angelpage&apos;s platform for security and transparency. Our payment system supports Stripe and PayPal for UK users. 
         </p>
         <p className="body-large md:body-medium font-normal! w-full inline-block mb-1">
           <strong>1.Seller Fees: </strong>
@@ -168,7 +168,7 @@ const TermServicePage = () => {
         </p>
         <p className="body-large md:body-medium font-normal! w-full inline-block">
           <strong>2.Charitable Giving: </strong>
-          Donations to charities are processed transparently through Angelpage's approved partners  
+          Donations to charities are processed transparently through Angelpage&apos;s approved partners  
         </p>
         <p className="body-large md:body-medium font-normal! w-full inline-block">
           <strong>3.Payment Security: </strong>

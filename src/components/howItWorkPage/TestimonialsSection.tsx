@@ -55,9 +55,7 @@ const TestimonialsSection = () => {
               </li>
             </ul>
             <p className="body-large sm:body-medium desc review-text text-center max-w-[768px] w-full mx-auto">
-              "It's a win-win—decluttering my home while supporting
-              sustainability and charity at the same time. Highly recommend for
-              anyone looking to make a difference in a meaningful way"
+              {`"It's a win-win—decluttering my home while supporting sustainability and charity at the same time. Highly recommend for anyone looking to make a difference in a meaningful way"`}
             </p>
             <div className="reviewer-info flex items-center gap-5 sm:flex-col sm:gap-3 mt-8 sm:mt-6 justify-center">
               <div className="left-cont flex items-center sm:flex-col gap-5 sm:gap-2">
