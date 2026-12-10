@@ -283,6 +283,8 @@ export function productIndexState(
 ) {
   if (!product) return 'missing' as const;
   if (product.status === 'REMOVED') return 'removed' as const;
+  // sample listings stay out of search results (noindex)
+  if ((product as { isDemo?: boolean }).isDemo) return 'unlisted' as const;
   if (product.status && product.status !== 'LIVE') return 'unlisted' as const;
   if (
     product.isArchived ||
