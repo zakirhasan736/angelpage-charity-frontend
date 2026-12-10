@@ -66,7 +66,9 @@ const mapProduct = item => ({
   id: item._id || item.id,
   slug: item.slug,
   charityImageSrc: item.charity?.profileImage,
-  charityImageAlt: item.charity?.charityName || 'Verified charity',
+  charityImageAlt:
+    item.charity?.charityName ||
+    (item.isDemo ? 'Sample listing' : 'Verified charity'),
   location: formatProductLocation(item.seller, item.charity),
 });
 

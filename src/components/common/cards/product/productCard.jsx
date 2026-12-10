@@ -289,7 +289,7 @@ const ProductCard = ({
                 {...linkProps}
                 className="relative z-10 inline-flex h-9 items-center gap-1 rounded-full bg-[#611192] px-3.5 text-[12.5px] font-semibold whitespace-nowrap text-white transition hover:bg-[#4C0D73]"
               >
-                Buy on {partner.name}
+                {isDemo ? `Find on ${partner.name}` : `Buy on ${partner.name}`}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </a>
             ) : isDemo ? (

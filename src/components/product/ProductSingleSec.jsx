@@ -237,70 +237,78 @@ const ProductSinglepage = ({
   const ofPrice = amount =>
     priceNum > 0 ? Math.round((Number(amount) / priceNum) * 100) : 0;
 
-  // Sample items look like normal listings but can't be bought yet (checkout refuses them too)
-  const buyButton = product.isDemo ? (
-    <button
-      type="button"
-      disabled
-      className="inline-flex h-13 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#EFEAF2] text-[15px] font-semibold text-[#8A888C]"
-    >
-      Coming soon
-    </button>
-  ) : isSold ? (
-    <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
-      <p className="text-[14px] font-semibold text-[#0B0112]">
-        This item has sold
-      </p>
-      <p className="mt-0.5 text-[12px] text-[#6B686E]">
-        Thank you for supporting charity. Similar finds are below.
-      </p>
-    </div>
-  ) : isOwnListing ? (
-    <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
-      <p className="text-[14px] font-medium text-[#0B0112]">
-        This is your listing
-      </p>
-      <p className="mt-0.5 text-[12px] text-[#6B686E]">
-        You can&apos;t buy your own item.
-      </p>
-    </div>
-  ) : partner ? (
-    <div>
-      <a
-        {...affiliateLinkProps(partner, resolvedProductId)}
-        className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#611192] text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(97,17,146,0.28)] transition hover:bg-[#4C0D73]"
+  // Sample items sold on Angelpage can't be bought yet (checkout refuses them too);
+  // sample partner items open the store's own search for that kind of item
+  const buyButton =
+    product.isDemo && !partner ? (
+      <button
+        type="button"
+        disabled
+        className="inline-flex h-13 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#EFEAF2] text-[15px] font-semibold text-[#8A888C]"
       >
-        Buy on {partner.name}
-        <ExternalLink className="h-4 w-4" aria-hidden />
-      </a>
-      <p className="mt-2 text-center text-[12px] text-[#6B686E] sm:hidden">
-        Opens {partner.name} in a new tab. Angelpage may earn a commission, at
-        no extra cost to you.{' '}
-        <Link href="/affiliate-disclosure" className="underline">
-          How this works
-        </Link>
-      </p>
-    </div>
-  ) : (
-    <button
-      type="button"
-      onClick={handleAddToCart}
-      disabled={isAddedToCart || adding}
-      aria-busy={adding}
-      className={`inline-flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition ${
-        isAddedToCart
-          ? 'bg-[#F2E8F8] text-[#611192]'
-          : 'bg-[#611192] text-white shadow-[0_10px_24px_rgba(97,17,146,0.28)] hover:bg-[#4C0D73]'
-      }`}
-    >
-      {isAddedToCart ? (
-        <Checkmark />
-      ) : (
-        <ShoppingBag className="h-5 w-5" aria-hidden />
-      )}
-      {isAddedToCart ? 'Added to basket' : adding ? 'Adding…' : 'Add to basket'}
-    </button>
-  );
+        Coming soon
+      </button>
+    ) : isSold ? (
+      <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
+        <p className="text-[14px] font-semibold text-[#0B0112]">
+          This item has sold
+        </p>
+        <p className="mt-0.5 text-[12px] text-[#6B686E]">
+          Thank you for supporting charity. Similar finds are below.
+        </p>
+      </div>
+    ) : isOwnListing ? (
+      <div className="rounded-2xl bg-[#F6F3F7] px-4 py-3 text-center">
+        <p className="text-[14px] font-medium text-[#0B0112]">
+          This is your listing
+        </p>
+        <p className="mt-0.5 text-[12px] text-[#6B686E]">
+          You can&apos;t buy your own item.
+        </p>
+      </div>
+    ) : partner ? (
+      <div>
+        <a
+          {...affiliateLinkProps(partner, resolvedProductId)}
+          className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#611192] text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(97,17,146,0.28)] transition hover:bg-[#4C0D73]"
+        >
+          {product.isDemo
+            ? `Find it on ${partner.name}`
+            : `Buy on ${partner.name}`}
+          <ExternalLink className="h-4 w-4" aria-hidden />
+        </a>
+        <p className="mt-2 text-center text-[12px] text-[#6B686E] sm:hidden">
+          Opens {partner.name} in a new tab. Angelpage may earn a commission, at
+          no extra cost to you.{' '}
+          <Link href="/affiliate-disclosure" className="underline">
+            How this works
+          </Link>
+        </p>
+      </div>
+    ) : (
+      <button
+        type="button"
+        onClick={handleAddToCart}
+        disabled={isAddedToCart || adding}
+        aria-busy={adding}
+        className={`inline-flex h-13 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold transition ${
+          isAddedToCart
+            ? 'bg-[#F2E8F8] text-[#611192]'
+            : 'bg-[#611192] text-white shadow-[0_10px_24px_rgba(97,17,146,0.28)] hover:bg-[#4C0D73]'
+        }`}
+      >
+        {isAddedToCart ? (
+          <Checkmark />
+        ) : (
+          <ShoppingBag className="h-5 w-5" aria-hidden />
+        )}
+        {isAddedToCart
+          ? 'Added to basket'
+          : adding
+            ? 'Adding…'
+            : 'Add to basket'}
+      </button>
+    );
 
   const sellerHref = product.charity?.storefrontId
     ? `/charity/store/${product.charity.storefrontId}`
@@ -399,6 +407,14 @@ const ProductSinglepage = ({
               {/* eyebrow + title */}
               <div className="mb-3">
                 <OriginBadge origin={origin} size="md" />
+                {product.isDemo ? (
+                  <span
+                    className="ml-2 inline-flex h-7 items-center rounded-full bg-[#F1EFF3] px-2.5 text-[12px] font-semibold text-[#6B6672]"
+                    title="A sample listing that shows how items appear on Angelpage"
+                  >
+                    Sample listing
+                  </span>
+                ) : null}
               </div>
               <div className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.14em] text-[#8A888C] uppercase">
                 {product.brand ? (
@@ -511,9 +527,11 @@ const ProductSinglepage = ({
                         </span>
                       </p>
                       <p className="mt-0.5 truncate text-[13px] text-white/75">
-                        {charityName
-                          ? `Supporting ${charityName}`
-                          : 'Supporting a verified charity'}
+                        {product.isDemo
+                          ? 'Sample listing: how a charity share is shown'
+                          : charityName
+                            ? `Supporting ${charityName}`
+                            : 'Supporting a verified charity'}
                       </p>
                     </div>
                   </div>
@@ -582,7 +600,7 @@ const ProductSinglepage = ({
               </div>
 
               {/* price-drop / back-in-stock alert */}
-              {resolvedProductId && !isOwnListing ? (
+              {resolvedProductId && !isOwnListing && !product.isDemo ? (
                 <PriceAlertButton
                   productId={String(resolvedProductId)}
                   price={priceNum}
@@ -598,12 +616,20 @@ const ProductSinglepage = ({
                   ? [
                       [ShieldCheck, `Sold by ${partner.name}`],
                       [Lock, `${partner.name} buyer protection`],
-                      [BadgeCheck, 'Store price, no markup'],
+                      [
+                        BadgeCheck,
+                        product.isDemo
+                          ? 'Sample listing'
+                          : 'Store price, no markup',
+                      ],
                     ]
                   : [
                       [ShieldCheck, 'Secure checkout'],
                       [Lock, 'Payment held until delivery'],
-                      [BadgeCheck, 'Verified charity'],
+                      [
+                        BadgeCheck,
+                        product.isDemo ? 'Sample listing' : 'Verified charity',
+                      ],
                     ]
                 ).map(([Icon, label]) => (
                   <li key={label} className="flex items-center gap-1.5">
