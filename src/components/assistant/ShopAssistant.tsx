@@ -29,7 +29,6 @@ import {
   useCreatePriceAlertMutation,
 } from '@/store/api/angelpageApi';
 import { productDeal, productOrigin } from '@/lib/productOrigin';
-import { affiliatePartner, affiliateLinkProps } from '@/lib/affiliate';
 import { readCountryCode } from '@/lib/marketPreference';
 import { ToastService } from '@/components/elements/notifications/ToastService';
 import { ASSISTANT_EVENT, type AssistantOpenDetail } from './openShopAssistant';
@@ -107,10 +106,7 @@ const STARTERS: Record<string, string[]> = {
 function ProductMini({ p }: { p: P }) {
   const o = productOrigin(p);
   const d = productDeal(p);
-  const partner = affiliatePartner(p);
-  const link = partner
-    ? affiliateLinkProps(partner, String(p._id))
-    : { href: `/product/${p.slug || p._id}` };
+  const link = { href: `/product/${p.slug || p._id}` }; // product page first, then the store
   return (
     <li className="ap-asst-card">
       <Link
@@ -156,8 +152,7 @@ function ProductMini({ p }: { p: P }) {
           {...link}
           className="mt-1.5 inline-flex h-7 items-center gap-1 rounded-full bg-[#611192] px-2.5 text-[11.5px] font-semibold text-white"
         >
-          {partner ? `Buy on ${partner.name}` : 'View'}
-          {partner ? <ArrowUpRight className="h-3 w-3" aria-hidden /> : null}
+          View details
         </Link>
       </div>
     </li>

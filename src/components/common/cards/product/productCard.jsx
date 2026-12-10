@@ -7,7 +7,7 @@ import {
   Check,
   HeartHandshake,
   ShoppingBag,
-  ArrowUpRight,
+  ArrowRight,
   Store,
 } from 'lucide-react';
 import FavoriteButton from '@/components/elements/button/FavoriteButton';
@@ -20,7 +20,7 @@ import { useLazyGetProductDetailsQuery } from '@/store/api/angelpageApi';
 import { calculateProfitSplit } from '@/lib/profitSplit';
 import { useLocale } from '@/i18n/LocaleProvider';
 import './product-card.css';
-import { affiliatePartner, affiliateLinkProps } from '@/lib/affiliate';
+import { affiliatePartner } from '@/lib/affiliate';
 import { productDeal, productOrigin } from '@/lib/productOrigin';
 import OriginBadge from '@/components/common/origin/OriginBadge';
 
@@ -94,9 +94,9 @@ const ProductCard = ({
     previousPrice,
     priceDroppedAt,
   });
-  const linkProps = partner
-    ? affiliateLinkProps(partner, id)
-    : { href: `/product/${detailSlug}` };
+  // every card opens the product page first; partner stores (Amazon, eBay…)
+  // are reached from the product page's "Buy on …" button
+  const linkProps = { href: `/product/${detailSlug}` };
   const { data: session } = useSession() || {};
   const userId = session?.user?.id;
   const token = session?.token;
@@ -178,9 +178,7 @@ const ProductCard = ({
 
   const hasCharityLogo =
     charitySrc && !charitySrc.includes('elisp-profile-default');
-  const linkLabel = partner
-    ? `${name || 'Product'} on ${partner.name} (opens in a new tab)`
-    : name || 'View product';
+  const linkLabel = name || 'View product';
 
   return (
     <article className="ap-pcard group relative flex h-full w-full flex-col">
@@ -285,13 +283,14 @@ const ProductCard = ({
               ) : null}
             </p>
             {partner ? (
-              <a
+              <Link
                 {...linkProps}
+                aria-label={`View details: ${name}`}
                 className="relative z-10 inline-flex h-9 items-center gap-1 rounded-full bg-[#611192] px-3.5 text-[12.5px] font-semibold whitespace-nowrap text-white transition hover:bg-[#4C0D73]"
               >
-                {isDemo ? `Find on ${partner.name}` : `Buy on ${partner.name}`}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-              </a>
+                View details
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
             ) : isDemo ? (
               // Sample items look like normal listings but can't be bought yet
               <button

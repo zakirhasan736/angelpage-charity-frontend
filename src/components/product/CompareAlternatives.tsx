@@ -7,7 +7,7 @@ import Image from '@/components/common/SafeImage';
 import { Sparkles, TrendingDown } from 'lucide-react';
 import { useGetAllProductsQuery } from '@/store/api/angelpageApi';
 import { productDeal, productOrigin, ORIGIN_META } from '@/lib/productOrigin';
-import { affiliatePartner, affiliateLinkProps } from '@/lib/affiliate';
+
 import OriginBadge, {
   originChipLabel,
 } from '@/components/common/origin/OriginBadge';
@@ -108,13 +108,7 @@ export default function CompareAlternatives({ product }: { product: P }) {
               {rows.map(r => {
                 const o = productOrigin(r);
                 const d = productDeal(r);
-                const partner = affiliatePartner(r);
-                const href = partner
-                  ? undefined
-                  : `/product/${r.slug || r._id}`;
-                const linkProps = partner
-                  ? affiliateLinkProps(partner, String(r._id))
-                  : { href: href! };
+                const linkProps = { href: `/product/${r.slug || r._id}` }; // product page first
                 const best = r === cheapest && rows.length > 1;
                 return (
                   <tr

@@ -11,7 +11,6 @@ import {
   useGetLatestProductsQuery,
 } from '@/store/api/angelpageApi';
 import { productDeal, productOrigin } from '@/lib/productOrigin';
-import { affiliateLinkProps, affiliatePartner } from '@/lib/affiliate';
 import { formatPrice } from '@/lib/price';
 import { useMarket } from '@/lib/useMarket';
 import { openShopAssistant } from '@/components/assistant/openShopAssistant';
@@ -80,10 +79,7 @@ type P = Record<string, any>;
 function DealTile({ p, priority }: { p: P; priority?: boolean }) {
   const d = productDeal(p);
   const o = productOrigin(p);
-  const partner = affiliatePartner(p);
-  const link = partner
-    ? affiliateLinkProps(partner, String(p._id))
-    : { href: `/product/${p.slug || p._id}` };
+  const link = { href: `/product/${p.slug || p._id}` }; // product page first, then the store
   return (
     <Link
       {...link}
